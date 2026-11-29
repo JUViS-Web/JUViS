@@ -11,7 +11,7 @@ alert("JUVIS app.js wurde gestartet");
   const JUVIS_MAINTENANCE = {
     enabled: true,
 
-    start: "2026-11-30T17:00:00",
+    start: "2026-11-29T18:55:00",
     end: "2026-12-18T19:00:00",
 
     message:
