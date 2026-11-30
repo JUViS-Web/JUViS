@@ -8,15 +8,15 @@
   max-width: 1100px;
   margin: 0 auto;
   padding-bottom: 30px;
+  color: var(--text);
 }
 
 #lockerInspection .panel {
-  background: var(--card, #ffffff);
-  border: 1px solid var(--border, #dedede);
-  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 15px;
   padding: 20px;
   margin-bottom: 18px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 #lockerInspection h2 {
@@ -25,12 +25,8 @@
   font-weight: 700;
 }
 
-#lockerInspection p {
-  line-height: 1.5;
-}
-
 #lockerInspection .muted {
-  color: var(--muted, #777777);
+  color: var(--muted);
   font-size: 0.9rem;
 }
 
@@ -43,12 +39,12 @@
 #lockerInspection select {
   display: block;
   width: 100%;
-  min-height: 46px;
+  min-height: 48px;
   padding: 10px 12px;
-  border: 1px solid var(--border, #cccccc);
-  border-radius: 9px;
-  background: var(--input-bg, #ffffff);
-  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #121416;
+  color: var(--text);
   font: inherit;
   margin-bottom: 14px;
 }
@@ -57,17 +53,17 @@
   min-height: 44px;
   padding: 10px 17px;
   border: 0;
-  border-radius: 9px;
-  background: #b5121b;
-  color: #ffffff;
+  border-radius: 10px;
+  background: var(--red);
+  color: white;
   font: inherit;
-  font-weight: 650;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.2s ease, opacity 0.2s ease;
 }
 
 #lockerInspection button:hover {
-  background: #920e16;
+  background: var(--red2);
 }
 
 #lockerInspection button:disabled {
@@ -76,17 +72,17 @@
 }
 
 #lockerInspection .dangertext {
-  color: #c62828;
+  color: #ff9296;
   font-weight: 600;
 }
 
 #lockerInspection .locker-inspection-card {
   padding: 15px;
   margin-top: 10px;
-  border: 1px solid var(--border, #dedede);
-  border-left: 4px solid #b5121b;
-  border-radius: 10px;
-  background: var(--surface, #fafafa);
+  border: 1px solid #34393e;
+  border-left: 4px solid var(--red);
+  border-radius: 12px;
+  background: var(--panel2);
 }
 
 #lockerInspection .locker-inspection-card strong {
@@ -99,12 +95,6 @@
   margin-bottom: 7px;
 }
 
-#lockerInspection .hidden {
-  display: none !important;
-}
-
-/* iPad und kleinere Bildschirme */
-
 @media (max-width: 700px) {
   #lockerInspection {
     padding: 0 0 24px;
@@ -112,7 +102,6 @@
 
   #lockerInspection .panel {
     padding: 16px;
-    border-radius: 12px;
   }
 
   #lockerInspection button {
