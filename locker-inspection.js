@@ -376,22 +376,26 @@ function message(text, error = false) {
     }).join("");
   }
 
-  async function startInspection() {
-    if (!currentUser || !["admin", "leader"].includes(currentRole)) {
-      message("Keine Berechtigung für diese Funktion.", true);
-      return;
-    }
+  
+async function startInspection() {
+  if (!currentUser || !["admin", "leader"].includes(currentRole)) {
+    message("Keine Berechtigung für diese Funktion.", true);
+    return;
+  }
 
-    const eventId = $("lockerEvent").value;
+  const eventId = $("lockerEvent").value;
 
-    if (!eventId) {
-      message("Bitte zuerst einen Dienst auswählen.", true);
-      return;
-    }
+  if (!eventId) {
+    message("Bitte zuerst einen Dienst auswählen.", true);
+    return;
+  }
 
-    const button = $("lockerStartInspection");
-    button.disabled = true;
+  const button = $("lockerStartInspection");
+  if (button.disabled) return;
 
+  button.disabled = true;
+
+  try {
     const { data, error } = await db
       .from("locker_inspections")
       .insert({
@@ -401,17 +405,21 @@ function message(text, error = false) {
       .select("id")
       .single();
 
-    button.disabled = false;
-
-    if (error) {
-      message("Kontrollgang konnte nicht gestartet werden: " + error.message, true);
-      return;
-    }
+    if (error) throw error;
 
     message("Kontrollgang wurde gestartet.");
+
     await loadInspections();
     await openInspection(data.id);
+
+  } catch (error) {
+    handleUnexpectedError("Kontrollgang starten", error);
+
+  } finally {
+    button.disabled = false;
   }
+}
+
 
   async function openInspection(id) {
     if (!["admin", "leader"].includes(currentRole)) return;
