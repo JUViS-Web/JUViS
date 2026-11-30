@@ -860,16 +860,26 @@ async function completeInspection() {
   button.disabled = true;
 
   try {
-    const { error } = await db
-      .from("locker_inspections")
-      .update({
-        status: "completed",
-        completed_at: new Date().toISOString()
-      })
-      .eq("id", activeInspectionId)
-      .eq("status", "in_progress");
+    const { data, error } = await db
+  .from("locker_inspections")
+  .update({
+    status: "completed",
+    completed_at: new Date().toISOString()
+  })
+  .eq("id", activeInspectionId)
+  .eq("status", "in_progress")
+  .select("id")
+  .maybeSingle();
 
-    if (error) throw error;
+if (error) throw error;
+
+if (!data) {
+  message(
+    "Der Kontrollgang wurde bereits abgeschlossen oder existiert nicht mehr.",
+    true
+  );
+  return;
+}
 
     message("Kontrollgang wurde abgeschlossen.");
 
