@@ -739,29 +739,65 @@ async function saveFinding(event) {
   }
 }
 
-  async function saveFindingStatus(id) {
-    const status = $("lockerStatus-" + id).value;
-    const note = $("lockerResolution-" + id).value.trim();
+  
+async function saveFindingStatus(id) {
+  if (!currentUser || !["admin", "leader"].includes(currentRole)) {
+    message("Keine Berechtigung zum Ändern des Befundes.", true);
+    return;
+  }
 
+  if (!activeInspectionId) {
+    message("Kein aktiver Kontrollgang vorhanden.", true);
+    return;
+  }
+
+  const statusElement = $("lockerStatus-" + id);
+  const noteElement = $("lockerResolution-" + id);
+
+  if (!statusElement || !noteElement) {
+    message("Befunddaten konnten nicht gefunden werden.", true);
+    return;
+  }
+
+  const status = statusElement.value;
+  const note = noteElement.value.trim();
+  const button = document.querySelector(
+    '[data-save-finding="' + id + '"]'
+  );
+
+  if (button?.disabled) return;
+  if (button) button.disabled = true;
+
+  try {
     const { error } = await db
       .from("locker_findings")
       .update({
         status,
         resolution_note: note || null,
-        resolved_at: status === "resolved" ? new Date().toISOString() : null,
-        resolved_by: status === "resolved" ? currentUser.id : null
+        resolved_at: status === "resolved"
+          ? new Date().toISOString()
+          : null,
+        resolved_by: status === "resolved"
+          ? currentUser.id
+          : null
       })
-      .eq("id", id);
+      .eq("id", id)
+      .eq("inspection_id", activeInspectionId);
 
-    if (error) {
-      message("Status konnte nicht gespeichert werden: " + error.message, true);
-      return;
-    }
+    if (error) throw error;
 
     message("Befund wurde aktualisiert.");
+
     await loadFindings(activeInspectionId);
     await loadInspections();
+
+  } catch (error) {
+    handleUnexpectedError("Statusänderung", error);
+  } finally {
+    if (button) button.disabled = false;
   }
+}
+
 
   async function completeInspection() {
     if (!activeInspectionId || !currentUser) return;
