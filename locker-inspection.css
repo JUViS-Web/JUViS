@@ -1,1 +1,125 @@
 
+/* ========================================
+   JUVIS – Spindkontrolle
+   ======================================== */
+
+#lockerInspection {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-bottom: 30px;
+}
+
+#lockerInspection .panel {
+  background: var(--card, #ffffff);
+  border: 1px solid var(--border, #dedede);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+#lockerInspection h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+#lockerInspection p {
+  line-height: 1.5;
+}
+
+#lockerInspection .muted {
+  color: var(--muted, #777777);
+  font-size: 0.9rem;
+}
+
+#lockerInspection label {
+  display: block;
+  margin: 18px 0 7px;
+  font-weight: 600;
+}
+
+#lockerInspection select {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--border, #cccccc);
+  border-radius: 9px;
+  background: var(--input-bg, #ffffff);
+  color: inherit;
+  font: inherit;
+  margin-bottom: 14px;
+}
+
+#lockerInspection button {
+  min-height: 44px;
+  padding: 10px 17px;
+  border: 0;
+  border-radius: 9px;
+  background: #b5121b;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+#lockerInspection button:hover {
+  background: #920e16;
+}
+
+#lockerInspection button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#lockerInspection .dangertext {
+  color: #c62828;
+  font-weight: 600;
+}
+
+#lockerInspection .locker-inspection-card {
+  padding: 15px;
+  margin-top: 10px;
+  border: 1px solid var(--border, #dedede);
+  border-left: 4px solid #b5121b;
+  border-radius: 10px;
+  background: var(--surface, #fafafa);
+}
+
+#lockerInspection .locker-inspection-card strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 1rem;
+}
+
+#lockerInspection .locker-inspection-card .muted {
+  margin-bottom: 7px;
+}
+
+#lockerInspection .hidden {
+  display: none !important;
+}
+
+/* iPad und kleinere Bildschirme */
+
+@media (max-width: 700px) {
+  #lockerInspection {
+    padding: 0 0 24px;
+  }
+
+  #lockerInspection .panel {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  #lockerInspection button {
+    width: 100%;
+  }
+
+  #lockerInspection h2 {
+    font-size: 1.15rem;
+  }
+}
