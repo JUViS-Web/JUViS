@@ -421,34 +421,34 @@ async function startInspection() {
 }
 
 
-  async function openInspection(id) {
-    if (!["admin", "leader"].includes(currentRole)) return;
+  
+async function openInspection(id) {
+  if (!["admin", "leader"].includes(currentRole)) return;
 
-    activeInspectionId = id;
-    const panel = $("lockerDetailPanel");
+  activeInspectionId = id;
+  const panel = $("lockerDetailPanel");
 
-    panel.classList.remove("hidden");
-    $("lockerFindingList").innerHTML =
-      '<p class="muted">Befunde werden geladen …</p>';
+  panel.classList.remove("hidden");
+  $("lockerFindingList").innerHTML =
+    '<p class="muted">Befunde werden geladen …</p>';
 
+  try {
     const { data, error } = await db
       .from("locker_inspections")
       .select("id,status,inspected_at,events(title,starts_at)")
       .eq("id", id)
       .single();
 
-    if (error) {
-      message("Kontrollgang konnte nicht geöffnet werden: " + error.message, true);
-      panel.classList.add("hidden");
-      return;
-    }
+    if (error) throw error;
 
     $("lockerDetailTitle").textContent =
       data.events?.title || "Kontrollgang";
 
     $("lockerDetailMeta").textContent =
       new Date(data.inspected_at).toLocaleString("de-DE") +
-      (data.status === "completed" ? " · Abgeschlossen" : " · In Bearbeitung");
+      (data.status === "completed"
+        ? " · Abgeschlossen"
+        : " · In Bearbeitung");
 
     const completed = data.status === "completed";
 
@@ -456,8 +456,19 @@ async function startInspection() {
     $("lockerCompleteInspection").classList.toggle("hidden", completed);
 
     await loadFindings(id);
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    panel.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+  } catch (error) {
+    handleUnexpectedError("Kontrollgang öffnen", error);
+    panel.classList.add("hidden");
+    activeInspectionId = null;
   }
+}
+
 
   async function loadFindings(inspectionId) {
     const list = $("lockerFindingList");
