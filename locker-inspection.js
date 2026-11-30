@@ -179,6 +179,17 @@
     }[char]));
   }
 
+
+function message(text, error = false) {
+  const element = $("lockerMessage");
+
+  if (!element) return;
+
+  element.textContent = text;
+  element.classList.toggle("error", error);
+}
+
+  
   function handleUnexpectedError(action, error) {
   console.error(
     "JUVIS Spindkontrolle – " + action + ":",
