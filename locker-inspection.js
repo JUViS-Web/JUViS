@@ -599,39 +599,54 @@
         : "Offen";
   }
 
-  async function saveFinding(event) {
-    event.preventDefault();
+  
+async function saveFinding(event) {
+  event.preventDefault();
 
-    if (!activeInspectionId || !currentUser) return;
+  if (!activeInspectionId || !currentUser) {
+    message("Kein aktiver Kontrollgang oder keine Anmeldung.", true);
+    return;
+  }
 
-    const memberId = $("lockerMember").value;
-    const member = members.find(item => item.id === memberId);
-    const lockerNumber = $("lockerNumber").value.trim();
-    const description = $("lockerDescription").value.trim();
-    const files = Array.from($("lockerPhotos").files || []);
+  if (!["admin", "leader"].includes(currentRole)) {
+    message("Keine Berechtigung zum Speichern.", true);
+    return;
+  }
 
-    if (!member || !lockerNumber || !description) {
-      message(
-        "Bitte Mitglied, Spindnummer und Beschreibung vollständig angeben.",
-        true
-      );
-      return;
-    }
+  const memberId = $("lockerMember").value;
+  const member = members.find(item => item.id === memberId);
+  const lockerNumber = $("lockerNumber").value.trim();
+  const description = $("lockerDescription").value.trim();
+  const files = Array.from($("lockerPhotos").files || []);
 
-    if (files.some(file =>
-      !allowedTypes.includes(file.type) ||
-      file.size > 10 * 1024 * 1024
-    )) {
-      message(
-        "Bitte nur JPG, PNG, WebP oder HEIC bis jeweils 10 MB auswählen.",
-        true
-      );
-      return;
-    }
+  if (!member || !lockerNumber || !description) {
+    message(
+      "Bitte Mitglied, Spindnummer und Beschreibung vollständig angeben.",
+      true
+    );
+    return;
+  }
 
-    const button = $("lockerSaveFinding");
-    button.disabled = true;
+  if (files.some(file =>
+    !allowedTypes.includes(file.type) ||
+    file.size > 10 * 1024 * 1024
+  )) {
+    message(
+      "Bitte nur JPG, PNG, WebP oder HEIC bis jeweils 10 MB auswählen.",
+      true
+    );
+    return;
+  }
 
+  const button = $("lockerSaveFinding");
+  if (button.disabled) return;
+
+  button.disabled = true;
+
+  let findingSaved = false;
+  const photoErrors = [];
+
+  try {
     const { data, error } = await db
       .from("locker_findings")
       .insert({
@@ -645,53 +660,54 @@
       .select("id")
       .single();
 
-    if (error) {
-      button.disabled = false;
-      message("Befund konnte nicht gespeichert werden: " + error.message, true);
-      return;
-    }
+    if (error) throw error;
 
-    const photoErrors = [];
+    findingSaved = true;
 
     for (const file of files) {
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      let path = null;
 
-      const unique = window.crypto?.randomUUID
-        ? window.crypto.randomUUID()
-        : Date.now() + "-" + Math.random().toString(36).slice(2);
+      try {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
 
-      const path =
-        activeInspectionId + "/" + data.id + "/" + unique + "-" + safeName;
+        const unique = window.crypto?.randomUUID
+          ? window.crypto.randomUUID()
+          : Date.now() + "-" + Math.random().toString(36).slice(2);
 
-      const upload = await db.storage
-        .from(BUCKET)
-        .upload(path, file, {
-          contentType: file.type,
-          upsert: false
-        });
+        path =
+          activeInspectionId + "/" + data.id + "/" +
+          unique + "-" + safeName;
 
-      if (upload.error) {
-        photoErrors.push(file.name + ": " + upload.error.message);
-        continue;
-      }
+        const upload = await db.storage
+          .from(BUCKET)
+          .upload(path, file, {
+            contentType: file.type,
+            upsert: false
+          });
 
-      const photoRow = await db
-        .from("locker_finding_photos")
-        .insert({
-          finding_id: data.id,
-          storage_path: path,
-          uploaded_by: currentUser.id
-        });
+        if (upload.error) throw upload.error;
 
-      if (photoRow.error) {
-        await db.storage.from(BUCKET).remove([path]);
-        photoErrors.push(file.name + ": " + photoRow.error.message);
+        const photoRow = await db
+          .from("locker_finding_photos")
+          .insert({
+            finding_id: data.id,
+            storage_path: path,
+            uploaded_by: currentUser.id
+          });
+
+        if (photoRow.error) {
+          await db.storage.from(BUCKET).remove([path]);
+          throw photoRow.error;
+        }
+      } catch (error) {
+        photoErrors.push(
+          file.name + ": " + (error.message || "Unbekannter Fehler")
+        );
       }
     }
 
     $("lockerFindingForm").reset();
     $("lockerNumber").value = "";
-    button.disabled = false;
 
     message(
       photoErrors.length
@@ -703,7 +719,25 @@
 
     await loadFindings(activeInspectionId);
     await loadInspections();
+
+  } catch (error) {
+    if (findingSaved) {
+      handleUnexpectedError(
+        "Fotoverarbeitung oder Aktualisierung",
+        error
+      );
+      message(
+        "Der Befund wurde gespeichert. Die weitere Verarbeitung ist fehlgeschlagen: " +
+        (error.message || "Unbekannter Fehler"),
+        true
+      );
+    } else {
+      handleUnexpectedError("Befund speichern", error);
+    }
+  } finally {
+    button.disabled = false;
   }
+}
 
   async function saveFindingStatus(id) {
     const status = $("lockerStatus-" + id).value;
