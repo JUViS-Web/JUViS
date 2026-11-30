@@ -254,6 +254,10 @@
 
   // Bestehende Navigation verwenden
   nav.addEventListener("click", event => {
+
+    const pageTitle = document.getElementById("pageTitle");
+if (pageTitle) pageTitle.textContent = "Spindkontrolle";
+    
     const button = event.target.closest('[data-page="lockerInspection"]');
     if (!button) return;
 
