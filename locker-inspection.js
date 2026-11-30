@@ -647,6 +647,23 @@ async function saveFinding(event) {
   const photoErrors = [];
 
   try {
+    const { data: inspection, error: inspectionError } = await db
+      .from("locker_inspections")
+      .select("status")
+      .eq("id", activeInspectionId)
+      .single();
+
+    if (inspectionError) throw inspectionError;
+
+    if (inspection.status !== "in_progress") {
+      message(
+        "Dieser Kontrollgang ist bereits abgeschlossen. " +
+        "Es können keine neuen Befunde hinzugefügt werden.",
+        true
+      );
+      return;
+    }
+
     const { data, error } = await db
       .from("locker_findings")
       .insert({
