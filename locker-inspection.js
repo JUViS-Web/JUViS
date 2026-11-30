@@ -179,13 +179,21 @@
     }[char]));
   }
 
-  function message(text, error = false) {
-    const element = $("lockerMessage");
-    if (!element) return;
+  function handleUnexpectedError(action, error) {
+  console.error(
+    "JUVIS Spindkontrolle – " + action + ":",
+    error
+  );
 
-    element.textContent = text || "";
-    element.classList.toggle("dangertext", !!error);
-  }
+  const detail = error?.message
+    ? " (" + error.message + ")"
+    : "";
+
+  message(
+    action + " fehlgeschlagen. Bitte erneut versuchen." + detail,
+    true
+  );
+}
 
   function updateAccess() {
     const allowed = ["admin", "leader"].includes(currentRole);
