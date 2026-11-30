@@ -799,33 +799,54 @@ async function saveFindingStatus(id) {
 }
 
 
-  async function completeInspection() {
-    if (!activeInspectionId || !currentUser) return;
+  
+async function completeInspection() {
+  if (!activeInspectionId || !currentUser) {
+    message("Kein aktiver Kontrollgang vorhanden.", true);
+    return;
+  }
 
-    const confirmed = window.confirm(
-      "Möchtest du diesen Kontrollgang wirklich abschließen? " +
-      "Danach können keine weiteren Befunde hinzugefügt werden."
-    );
+  if (!["admin", "leader"].includes(currentRole)) {
+    message("Keine Berechtigung zum Abschließen.", true);
+    return;
+  }
 
-    if (!confirmed) return;
+  const confirmed = window.confirm(
+    "Möchtest du diesen Kontrollgang wirklich abschließen? " +
+    "Danach können keine weiteren Befunde hinzugefügt werden."
+  );
 
+  if (!confirmed) return;
+
+  const button = $("lockerCompleteInspection");
+  if (button.disabled) return;
+
+  button.disabled = true;
+
+  try {
     const { error } = await db
       .from("locker_inspections")
       .update({
         status: "completed",
         completed_at: new Date().toISOString()
       })
-      .eq("id", activeInspectionId);
+      .eq("id", activeInspectionId)
+      .eq("status", "in_progress");
 
-    if (error) {
-      message("Kontrollgang konnte nicht abgeschlossen werden: " + error.message, true);
-      return;
-    }
+    if (error) throw error;
 
     message("Kontrollgang wurde abgeschlossen.");
+
     await loadInspections();
     await openInspection(activeInspectionId);
+
+  } catch (error) {
+    handleUnexpectedError("Kontrollgang abschließen", error);
+  } finally {
+    button.disabled = false;
   }
+}
+
 
   $("lockerStartInspection").addEventListener("click", startInspection);
   $("lockerFindingForm").addEventListener("submit", saveFinding);
