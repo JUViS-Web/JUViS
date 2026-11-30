@@ -470,9 +470,11 @@ async function openInspection(id) {
 }
 
 
-  async function loadFindings(inspectionId) {
-    const list = $("lockerFindingList");
+  
+async function loadFindings(inspectionId) {
+  const list = $("lockerFindingList");
 
+  try {
     const { data, error } = await db
       .from("locker_findings")
       .select(`
@@ -489,15 +491,7 @@ async function openInspection(id) {
       .eq("inspection_id", inspectionId)
       .order("created_at", { ascending: true });
 
-    if (error) {
-      list.innerHTML = `
-        <p class="dangertext">
-          Befunde konnten nicht geladen werden:
-          ${escapeHtml(error.message)}
-        </p>
-      `;
-      return;
-    }
+    if (error) throw error;
 
     const findings = data || [];
 
@@ -524,10 +518,8 @@ async function openInspection(id) {
       const photos = item.locker_finding_photos || [];
 
       return `
-        <article
-          class="locker-finding-card"
-          data-finding-id="${escapeHtml(item.id)}"
-        >
+        <article class="locker-finding-card"
+          data-finding-id="${escapeHtml(item.id)}">
           <div class="locker-finding-top">
             <div>
               <strong>${escapeHtml(name)}</strong>
@@ -555,10 +547,8 @@ async function openInspection(id) {
             Bearbeitungsstatus
           </label>
 
-          <select
-            id="lockerStatus-${escapeHtml(item.id)}"
-            class="locker-status-select"
-          >
+          <select id="lockerStatus-${escapeHtml(item.id)}"
+            class="locker-status-select">
             <option value="open"
               ${item.status === "open" ? "selected" : ""}>
               Offen
@@ -577,18 +567,14 @@ async function openInspection(id) {
             Lösungsvermerk (optional)
           </label>
 
-          <textarea
-            id="lockerResolution-${escapeHtml(item.id)}"
+          <textarea id="lockerResolution-${escapeHtml(item.id)}"
             class="locker-resolution"
             rows="2"
-            maxlength="2000"
-          >${escapeHtml(item.resolution_note || "")}</textarea>
+            maxlength="2000">${escapeHtml(item.resolution_note || "")}</textarea>
 
-          <button
-            type="button"
+          <button type="button"
             class="locker-secondary locker-save-status"
-            data-save-finding="${escapeHtml(item.id)}"
-          >
+            data-save-finding="${escapeHtml(item.id)}">
             Änderung speichern
           </button>
         </article>
@@ -600,11 +586,16 @@ async function openInspection(id) {
       if (!photos.length) continue;
 
       const urls = await Promise.all(photos.map(async photo => {
-        const signed = await db.storage
-          .from(BUCKET)
-          .createSignedUrl(photo.storage_path, 3600);
+        try {
+          const signed = await db.storage
+            .from(BUCKET)
+            .createSignedUrl(photo.storage_path, 3600);
 
-        return signed.error ? null : signed.data.signedUrl;
+          return signed.error ? null : signed.data.signedUrl;
+        } catch (error) {
+          console.error("Foto-Link konnte nicht erstellt werden:", error);
+          return null;
+        }
       }));
 
       const target = document.querySelector(
@@ -616,10 +607,19 @@ async function openInspection(id) {
           <a href="${escapeHtml(url)}" target="_blank" rel="noopener">
             Foto ${index + 1} ansehen
           </a>
-        `).join(" · ") || '<span class="muted">Fotos derzeit nicht verfügbar.</span>';
+        `).join(" · ") ||
+          '<span class="muted">Fotos derzeit nicht verfügbar.</span>';
       }
     }
+
+  } catch (error) {
+    list.innerHTML =
+      '<p class="dangertext">Befunde konnten nicht geladen werden.</p>';
+
+    handleUnexpectedError("Befunde laden", error);
   }
+}
+
 
   function statusLabel(status) {
     return status === "resolved"
