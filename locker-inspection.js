@@ -330,9 +330,11 @@ async function loadMembers() {
 }
 
 
-  async function loadInspections() {
-    const list = $("lockerInspectionList");
+  
+async function loadInspections() {
+  const list = $("lockerInspectionList");
 
+  try {
     const { data, error } = await db
       .from("locker_inspections")
       .select(`
@@ -346,15 +348,7 @@ async function loadMembers() {
       .order("inspected_at", { ascending: false })
       .limit(50);
 
-    if (error) {
-      list.innerHTML = `
-        <p class="dangertext">
-          Kontrollgänge konnten nicht geladen werden:
-          ${escapeHtml(error.message)}
-        </p>
-      `;
-      return;
-    }
+    if (error) throw error;
 
     if (!data?.length) {
       list.innerHTML =
@@ -388,7 +382,15 @@ async function loadMembers() {
         </article>
       `;
     }).join("");
+
+  } catch (error) {
+    list.innerHTML =
+      '<p class="dangertext">Kontrollgänge konnten nicht geladen werden.</p>';
+
+    handleUnexpectedError("Kontrollgänge laden", error);
   }
+}
+
 
   
 async function startInspection() {
