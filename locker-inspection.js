@@ -223,26 +223,24 @@ function message(text, error = false) {
   }
 
   async function checkUser(user) {
-    currentUser = user || null;
-    currentRole = "member";
+  currentUser = user || null;
+  currentRole = "member";
 
-    if (!user) {
-      members = [];
-      updateAccess();
-      return;
-    }
+  if (!user) {
+    members = [];
+    activeInspectionId = null;
+    updateAccess();
+    return;
+  }
 
+  try {
     const { data, error } = await db
       .from("profiles")
       .select("role")
       .eq("id", user.id)
       .maybeSingle();
 
-    if (error) {
-      console.error("JUVIS Spindkontrolle – Rollenprüfung:", error);
-      updateAccess();
-      return;
-    }
+    if (error) throw error;
 
     currentRole = data?.role || "member";
     updateAccess();
@@ -254,8 +252,13 @@ function message(text, error = false) {
         loadInspections()
       ]);
     }
-  }
 
+  } catch (error) {
+    currentRole = "member";
+    updateAccess();
+    handleUnexpectedError("Benutzer- und Rollenprüfung", error);
+  }
+}
   
 async function loadEvents() {
   const select = $("lockerEvent");
