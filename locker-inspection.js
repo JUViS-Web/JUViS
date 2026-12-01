@@ -391,7 +391,6 @@ async function loadInspections() {
   }
 }
 
-
   
 async function startInspection() {
   if (!currentUser || !["admin", "leader"].includes(currentRole)) {
