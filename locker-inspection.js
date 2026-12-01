@@ -991,18 +991,24 @@ if (!data) {
   });
 
   async function initialize() {
-    if (initialized) return;
-    initialized = true;
+  if (initialized) return;
+  initialized = true;
 
+  try {
     const { data, error } = await db.auth.getSession();
 
-    if (error) {
-      console.error("JUVIS Spindkontrolle – Sitzung:", error);
-      return;
-    }
+    if (error) throw error;
 
     await checkUser(data.session?.user || null);
+
+  } catch (error) {
+    currentUser = null;
+    currentRole = "member";
+    updateAccess();
+
+    handleUnexpectedError("Modulinitialisierung", error);
   }
+}
 
   initialize();
 })();
