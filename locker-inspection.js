@@ -256,22 +256,18 @@ function message(text, error = false) {
     }
   }
 
-  async function loadEvents() {
-    const select = $("lockerEvent");
+  
+async function loadEvents() {
+  const select = $("lockerEvent");
 
+  try {
     const { data, error } = await db
       .from("events")
       .select("id,title,starts_at")
       .order("starts_at", { ascending: false })
       .limit(100);
 
-    if (error) {
-      select.innerHTML =
-        '<option value="">Dienste konnten nicht geladen werden</option>';
-
-      message("Fehler beim Laden der Dienste: " + error.message, true);
-      return;
-    }
+    if (error) throw error;
 
     select.innerHTML =
       '<option value="">Dienst auswählen …</option>' +
@@ -286,7 +282,15 @@ function message(text, error = false) {
           </option>
         `;
       }).join("");
+
+  } catch (error) {
+    select.innerHTML =
+      '<option value="">Dienste konnten nicht geladen werden</option>';
+
+    handleUnexpectedError("Dienste laden", error);
   }
+}
+
 
   async function loadMembers() {
     const { data, error } = await db
