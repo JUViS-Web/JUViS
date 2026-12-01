@@ -292,7 +292,11 @@ async function loadEvents() {
 }
 
 
-  async function loadMembers() {
+  
+async function loadMembers() {
+  const select = $("lockerMember");
+
+  try {
     const { data, error } = await db
       .from("members")
       .select("id,first_name,last_name,locker_number")
@@ -300,15 +304,11 @@ async function loadEvents() {
       .order("last_name", { ascending: true })
       .order("first_name", { ascending: true });
 
-    if (error) {
-      console.error("JUVIS Spindkontrolle – Mitglieder:", error);
-      message("Mitglieder konnten nicht geladen werden: " + error.message, true);
-      return;
-    }
+    if (error) throw error;
 
     members = data || [];
 
-    $("lockerMember").innerHTML =
+    select.innerHTML =
       '<option value="">Mitglied auswählen …</option>' +
       members.map(member => `
         <option value="${escapeHtml(member.id)}">
@@ -318,7 +318,17 @@ async function loadEvents() {
             : ""}
         </option>
       `).join("");
+
+  } catch (error) {
+    members = [];
+
+    select.innerHTML =
+      '<option value="">Mitglieder konnten nicht geladen werden</option>';
+
+    handleUnexpectedError("Mitglieder laden", error);
   }
+}
+
 
   async function loadInspections() {
     const list = $("lockerInspectionList");
