@@ -816,22 +816,32 @@ async function saveFindingStatus(id) {
   if (button) button.disabled = true;
 
   try {
-    const { error } = await db
-      .from("locker_findings")
-      .update({
-        status,
-        resolution_note: note || null,
-        resolved_at: status === "resolved"
-          ? new Date().toISOString()
-          : null,
-        resolved_by: status === "resolved"
-          ? currentUser.id
-          : null
-      })
-      .eq("id", id)
-      .eq("inspection_id", activeInspectionId);
+    const { data, error } = await db
+  .from("locker_findings")
+  .update({
+    status,
+    resolution_note: note || null,
+    resolved_at: status === "resolved"
+      ? new Date().toISOString()
+      : null,
+    resolved_by: status === "resolved"
+      ? currentUser.id
+      : null
+  })
+  .eq("id", id)
+  .eq("inspection_id", activeInspectionId)
+  .select("id")
+  .maybeSingle();
 
-    if (error) throw error;
+if (error) throw error;
+
+if (!data) {
+  message(
+    "Der Befund wurde nicht gefunden oder gehört nicht zu diesem Kontrollgang.",
+    true
+  );
+  return;
+}
 
     message("Befund wurde aktualisiert.");
 
