@@ -64,6 +64,15 @@
     flex: 1;
   }
 
+  .attendance-member {
+    flex: 1;
+  }
+}
+
+/* Der folgende attendance-entry-Block bleibt unverändert */
+.attendance-entry {
+  display: flex;
+  
   .attendance-entry {
   display: flex;
   align-items: center;
