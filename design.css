@@ -64,9 +64,6 @@
     flex: 1;
   }
 }
-
-.attendance-entry {
-  display: flex;
   
   .attendance-entry {
   display: flex;
