@@ -1005,3 +1005,8 @@ input[type="time"] {
 .auth-submit-button {
   width: 100%;
 }
+
+.home-upcoming-panel {
+  margin-top: 12px;
+}
+
