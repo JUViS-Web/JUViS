@@ -764,24 +764,12 @@ async function saveFinding(event) {
           await db.storage.from(BUCKET).remove([path]);
           throw photoRow.error;
         }
-      }   } catch (error) {
-    if (findingSaved) {
-      message(
-        "Der Befund wurde gespeichert. Die weitere Verarbeitung ist fehlgeschlagen: " +
-        (error.message || "Unbekannter Fehler"),
-        true
-      );
 
-      console.error(
-        "JUVIS Spindkontrolle – Fotoverarbeitung oder Aktualisierung:",
-        error
-      );
-    } else {
-      handleUnexpectedError("Befund speichern", error);
-    }
-  } finally {
-    button.disabled = false;
-  }
+      } catch (error) {
+        photoErrors.push(
+          file.name + ": " + (error.message || "Unbekannter Fehler")
+        );
+      }
     }
 
     $("lockerFindingForm").reset();
@@ -800,18 +788,20 @@ async function saveFinding(event) {
 
   } catch (error) {
     if (findingSaved) {
-      handleUnexpectedError(
-        "Fotoverarbeitung oder Aktualisierung",
-        error
-      );
       message(
         "Der Befund wurde gespeichert. Die weitere Verarbeitung ist fehlgeschlagen: " +
         (error.message || "Unbekannter Fehler"),
         true
       );
+
+      console.error(
+        "JUVIS Spindkontrolle – Fotoverarbeitung oder Aktualisierung:",
+        error
+      );
     } else {
       handleUnexpectedError("Befund speichern", error);
     }
+
   } finally {
     button.disabled = false;
   }
