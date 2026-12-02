@@ -2375,7 +2375,6 @@ showPage(lastPage);
   }
 
     async function handleAuth() {
-   alert("handleAuth wurde gestartet");
       
       clearMsg(true);
 
