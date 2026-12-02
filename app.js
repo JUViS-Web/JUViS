@@ -1,5 +1,4 @@
 (() => {
-alert("JUVIS app.js wurde gestartet");
   
   const cfg = window.JUVIS_CONFIG || {};
  
