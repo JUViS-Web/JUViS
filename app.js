@@ -2557,6 +2557,24 @@ $("memberSearch").oninput = render;
 if ($("attendanceEvent")) {
   $("attendanceEvent").onchange = render;
 }
+
+
+$("attendanceOpenServiceBook").onclick = () => {
+  const eventId = $("attendanceEvent").value;
+
+  if (!eventId) {
+    $("attendanceMessage").textContent =
+      "Bitte zuerst einen Dienst auswählen.";
+    return;
+  }
+
+  window.currentServiceBookEventId = eventId;
+
+  showPage("serviceBook");
+  renderServiceBook();
+};
+
+
   
 $("saveAttendance").onclick = async () => {
   if (!admin()) {
