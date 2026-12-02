@@ -523,26 +523,6 @@ input[type="time"] {
   font-size: 16px;
 }
 
-  
-
-  nobody.onchange = updateMemberCheckboxes;
-
-  memberList.onchange = event => {
-    if (
-      event.target.matches('input[name="fegedienst_member"]') &&
-      event.target.checked
-    ) {
-      nobody.checked = false;
-      updateMemberCheckboxes();
-    }
-  };
-
-  form.querySelectorAll("input, select, textarea, button").forEach(control => {
-    control.disabled = !allowed;
-  });
-
-  updateMemberCheckboxes();
-}
 /* Formularregeln Fegedienst */
 #fegedienstMemberList label.fegedienst-member {
   display: flex !important;
