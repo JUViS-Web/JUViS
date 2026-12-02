@@ -1022,7 +1022,9 @@ input[type="time"] {
   margin-top: 10px;
 }
 
-
+.qr-reader {
+  max-width: 420px;
+}
 
 
 
