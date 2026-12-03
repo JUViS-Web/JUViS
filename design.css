@@ -1,5 +1,21 @@
 
-:root{--bg:#111315;--panel:#1b1e21;--panel2:#23272b;--red:#d9272e;--red2:#f04449;--text:#f6f7f8;--muted:#a8afb7;--line:#34393e}
+:root {
+  color-scheme: dark;
+
+  --bg: #090a0c;
+  --panel: rgba(29, 31, 35, 0.82);
+  --panel2: rgba(43, 45, 50, 0.88);
+
+  --red: #e1262f;
+  --red2: #ff454d;
+
+  --text: #f5f5f7;
+  --muted: #a1a1aa;
+  --line: rgba(255, 255, 255, 0.10);
+
+  --surface-blur: 22px;
+  --surface-radius: 22px;
+}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Inter,system-ui,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;background:var(--red);color:white;padding:11px 14px;font-weight:700}button.secondary{background:#30353a}button.danger{background:#592327}input,select,textarea{width:100%;background:#121416;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);margin:5px 0 10px}label{font-size:13px;color:var(--muted)}.app{max-width:1100px;margin:auto;padding:18px}.top{display:flex;align-items:center;gap:12px;padding:12px 0 18px}.logo{
   width:64px;
   height:64px;
