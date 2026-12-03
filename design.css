@@ -16,7 +16,31 @@
   --surface-blur: 22px;
   --surface-radius: 22px;
 }
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Inter,system-ui,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;background:var(--red);color:white;padding:11px 14px;font-weight:700}button.secondary{background:#30353a}button.danger{background:#592327}input,select,textarea{width:100%;background:#121416;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);margin:5px 0 10px}label{font-size:13px;color:var(--muted)}.app{max-width:1100px;margin:auto;padding:18px}.top{display:flex;align-items:center;gap:12px;padding:12px 0 18px}.logo{
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--bg);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(
+      ellipse at top,
+      rgba(225, 38, 47, 0.10),
+      transparent 55%
+    ),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;background:var(--red);color:white;padding:11px 14px;font-weight:700}button.secondary{background:#30353a}button.danger{background:#592327}input,select,textarea{width:100%;background:#121416;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);margin:5px 0 10px}label{font-size:13px;color:var(--muted)}.app{max-width:1100px;margin:auto;padding:18px}.top{display:flex;align-items:center;gap:12px;padding:12px 0 18px}.logo{
   width:64px;
   height:64px;
   object-fit:contain;
