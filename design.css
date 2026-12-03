@@ -1413,6 +1413,109 @@ textarea:focus-visible {
 }
 
 
+/* JUVIS – Liquid Glass Buttons */
+
+button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.22),
+      rgba(255, 255, 255, 0.07) 45%,
+      rgba(255, 255, 255, 0.035)
+    );
+
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 17px;
+
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.30),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    0 5px 18px rgba(0, 0, 0, 0.20);
+
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Lichtreflexion auf der Glasoberfläche */
+
+button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.22),
+    transparent 38%,
+    transparent 70%,
+    rgba(255, 255, 255, 0.07)
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Interaktion */
+
+button:active {
+  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.20);
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.18),
+    0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Rote Feuerwehr-Akzentflächen */
+
+button.primary,
+.auth-submit-button,
+#addMemberButton,
+#addEventButton {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 69, 77, 0.82),
+      rgba(180, 25, 34, 0.72)
+    );
+  border-color: rgba(255, 150, 155, 0.45);
+}
+
+/* Sekundäre Buttons */
+
+button.secondary {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
