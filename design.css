@@ -1093,28 +1093,330 @@ input[type="time"] {
   padding: 16px;
 }
 
+/* iOS 27 – Buttons */
 
+button {
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
 
+button:active {
+  transform: scale(0.97);
+}
 
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
 
+button:not(.secondary) {
+  background: linear-gradient(135deg, var(--red2), var(--red));
+  color: #ffffff;
+  border-color: transparent;
+}
 
+button.secondary {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+}
 
+button:focus-visible {
+  outline: 2px solid var(--red2);
+  outline-offset: 3px;
+}
 
+/* iOS 27 – Eingabefelder */
 
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 14px;
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font: inherit;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
 
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
 
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--red2);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 3px rgba(225, 38, 47, 0.16);
+}
 
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
 
+select option {
+  background: #1d1f23;
+  color: var(--text);
+}
 
+/* iOS 27 – Kopfbereich und Navigation */
 
+.top {
+  background: rgba(15, 16, 19, 0.78);
+  border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(var(--surface-blur));
+  backdrop-filter: blur(var(--surface-blur));
+}
 
+.logo {
+  border-radius: 14px;
+  overflow: hidden;
+}
 
+.brand {
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
 
+.nav {
+  gap: 8px;
+}
 
+.nav button {
+  min-height: 40px;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+}
 
+.nav button:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+}
 
+.nav button.active,
+.nav button[aria-current="page"] {
+  background: rgba(225, 38, 47, 0.16);
+  color: var(--red2);
+  border-color: rgba(225, 38, 47, 0.25);
+}
 
+/* iOS 27 – Statistik und Einträge */
 
+.stat {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  -webkit-backdrop-filter: blur(var(--surface-blur));
+  backdrop-filter: blur(var(--surface-blur));
+}
+
+.entry {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.entry:hover {
+  background: rgba(255, 255, 255, 0.065);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.mainhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.mainhead h1,
+.mainhead h2,
+.mainhead h3 {
+  margin: 0;
+  letter-spacing: -0.4px;
+}
+
+/* iOS 27 – Statusanzeigen */
+
+.beta-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border: 1px solid rgba(225, 38, 47, 0.35);
+  border-radius: 999px;
+  background: rgba(225, 38, 47, 0.14);
+  color: var(--red2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.attendance-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* iOS 27 – Mobile Optimierung */
+
+@media (max-width: 700px) {
+  .panel {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .stat {
+    padding: 13px;
+    border-radius: 16px;
+  }
+
+  .mainhead {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .nav {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* iOS 27 – Dialogfenster */
+
+dialog {
+  max-width: min(92vw, 560px);
+  max-height: 85vh;
+  padding: 22px;
+  overflow-y: auto;
+  background: rgba(29, 31, 35, 0.96);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(var(--surface-blur));
+  backdrop-filter: blur(var(--surface-blur));
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+@media (max-width: 700px) {
+  dialog {
+    width: calc(100% - 24px);
+    max-width: none;
+    border-radius: 22px;
+  }
+}
+
+/* iOS 27 – Anmeldebereich */
+
+.auth {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  padding: 26px;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(var(--surface-blur));
+  backdrop-filter: blur(var(--surface-blur));
+}
+
+.auth h1,
+.auth h2,
+.auth h3 {
+  letter-spacing: -0.5px;
+}
+
+.auth input {
+  margin-bottom: 12px;
+}
+
+.auth button {
+  width: 100%;
+  margin-top: 8px;
+}
+
+@media (max-width: 700px) {
+  .auth {
+    padding: 20px;
+    border-radius: 22px;
+  }
+}
+
+/* iOS 27 – Bedienkomfort und Barrierefreiheit */
+
+button,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--red2);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 
 
 
