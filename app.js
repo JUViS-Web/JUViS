@@ -334,23 +334,7 @@ window.JUVIS_CLOTHING_UI.updateMemberSelect();
 
     window.JUVIS_CLOTHING_UI.renderList();
 
-    $("docList").innerHTML =
-      cache.docs.map(doc => `
-        <div class="entry">
-          <div class="icon">▤</div>
-          <div class="grow">
-            <b>${esc(doc.title)}</b>
-            <small>${esc(doc.description || "")}</small>
-            ${doc.url
-              ? `<br><a href="${esc(doc.url)}"
-                    target="_blank"
-                    rel="noopener noreferrer">Link öffnen ↗</a>`
-              : ""}
-          </div>
-          ${removeButton("documents", doc.id)}
-        </div>
-      `).join("") ||
-      '<p class="muted">Keine Dokumente oder Links vorhanden.</p>';
+    window.JUVIS_DOCUMENTS_UI.render();
 
     renderAttendance();
     bindDeleteButtons();
@@ -1221,25 +1205,7 @@ window.JUVIS_FEGEDIENST_UI.bindFormSubmit({
 
 
 
-  $("docForm").onsubmit = async event => {
-    event.preventDefault();
 
-    const form = event.target;
-    const data = formObj(form);
-    let url = (data.url || "").trim();
-
-    if (url && !/^https?:\/\//i.test(url)) {
-      url = "https://" + url;
-    }
-
-    const saved = await add("documents", {
-      title: data.title,
-      url: url || null,
-      description: data.description || null
-    });
-
-    if (saved) form.reset();
-  };
 
   // QR-Code-Suche
   async function lookup(code) {
@@ -1441,6 +1407,13 @@ window.JUVIS_FEGEDIENST_UI.bindFormSubmit({
     "click",
     saveMaintenanceSettings
   );
+
+window.JUVIS_DOCUMENTS_UI.init({
+  getDocuments: () => cache.docs,
+  escapeHtml: esc,
+  makeRemoveButton: removeButton,
+  saveRecord: add
+});
 
 window.JUVIS_CLOTHING_UI.init({
   getMembers: () => cache.members,
