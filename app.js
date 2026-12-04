@@ -298,35 +298,7 @@ window.JUVIS_MEMBER_UI.renderMemberLists(
       awardMember.value = selectedMember;
     }
     
-const clothingMember = $("clothingMember");
-
-if (clothingMember) {
-  const selectedMember = clothingMember.value;
-
-  clothingMember.innerHTML =
-    '<option value="">Mitglied auswählen …</option>' +
-    cache.members.map(member => `
-      <option value="${esc(member.id)}">
-        ${esc(member.first_name)} ${esc(member.last_name)}
-      </option>
-    `).join("");
-
-  clothingMember.value = selectedMember;
-}
-
-if (clothingMember) {
-  clothingMember.onchange = () => {
-    const selectedMember = cache.members.find(
-      member => String(member.id) === clothingMember.value
-    );
-
-    const lockerInput = $("clothingForm").elements.locker_number;
-
-    if (selectedMember && lockerInput) {
-      lockerInput.value = selectedMember.locker_number || "";
-    }
-  };
-}
+window.JUVIS_CLOTHING_UI.updateMemberSelect();
 
     $("awardList").innerHTML =
       (cache.awards || []).map(award => {
@@ -360,45 +332,7 @@ if (clothingMember) {
 
     renderCalendar();
 
-    $("clothingList").innerHTML =
-      cache.clothing.map(item => {
-        const member = cache.members.find(
-          entry => entry.id === item.member_id
-        );
-
-        const qr = item.qr_code
-          ? `<div class="qr">
-               <img
-                 src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(item.qr_code)}"
-                 alt="QR-Code für ${esc(item.item)}"
-                 width="160" height="160">
-               <br><small>QR-Code: ${esc(item.qr_code)}</small>
-             </div>`
-          : "";
-
-        return `
-          <div class="entry" id="clothing-${esc(item.id)}">
-            <div class="icon">♧</div>
-            <div class="grow">
-              <b>${esc(item.item)}</b>
-              <small>
-                ${member
-                  ? esc(member.first_name + " " + member.last_name)
-                  : "Nicht zugeordnet"}
-                · Größe ${esc(item.size || "–")}
-                · Spind ${esc(item.locker_number || "–")}
-                · Code ${esc(item.qr_code || "–")}
-              </small>
-                          ${qr}
-          </div>
-          <div class="clothing-actions">
-            <button type="button" class="secondary" data-edit-clothing="${esc(item.id)}">Bearbeiten</button>
-            ${removeButton("clothing", item.id)}
-          </div>
-          </div>
-        `;
-          }).join("") ||
-    '<p class="muted">Keine Mitglieder vorhanden.</p>';
+    window.JUVIS_CLOTHING_UI.renderList();
 
     $("docList").innerHTML =
       cache.docs.map(doc => `
@@ -421,7 +355,7 @@ if (clothingMember) {
     renderAttendance();
     bindDeleteButtons();
     bindEditEventButtons();
-    bindEditClothingButtons();
+
     renderFegedienst();
   }
 
@@ -522,39 +456,7 @@ document.querySelectorAll("[data-calendar-mode]").forEach(button => {
   };
 });
   
-function bindEditClothingButtons() {
-  document.querySelectorAll("[data-edit-clothing]").forEach(button => {
-    button.onclick = () => {
-      const item = cache.clothing.find(
-        entry => String(entry.id) === button.dataset.editClothing
-      );
 
-      if (!item) {
-        msg("Bekleidungseintrag konnte nicht gefunden werden.");
-        return;
-      }
-
-      window.editingClothingId = item.id;
-      msg("Bearbeitungsmodus aktiv: " + window.editingClothingId);
-      $("cancelClothingEdit").hidden = false;
-
-      const form = $("clothingForm");
-      
-form.elements.member_id.value = item.member_id || "";
-
-form.querySelector('[name="item"]').value = item.item || "";
-
-if (window.updateClothingSizes) {
-  window.updateClothingSizes(item.size || "");
-}
-
-form.elements.locker_number.value = item.locker_number || "";
-
-      form.scrollIntoView({ behavior: "smooth", block: "start" });
-      msg("Bekleidung geladen. Änderungen sind noch nicht gespeichert.");
-    };
-  });
-}
   
   
 
@@ -1189,66 +1091,7 @@ $("saveServiceBookAttendance").onclick = async () => {
   }
 };
   
-  // Bekleidung drucken
-  $("printClothing").onclick = () => {
-    const rows = cache.clothing.map(item => {
-      const member = cache.members.find(
-        entry => entry.id === item.member_id
-      );
 
-      const qr = item.qr_code
-        ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(item.qr_code)}" alt="QR-Code">`
-        : "<p>Kein QR-Code vorhanden</p>";
-
-      return `
-        <article>
-          <div>
-            <h2>${esc(item.item)}</h2>
-            <p>Mitglied: ${member
-              ? esc(member.first_name + " " + member.last_name)
-              : "Nicht zugeordnet"}</p>
-            <p>Größe: ${esc(item.size || "–")}</p>
-            <p>Spind: ${esc(item.locker_number || "–")}</p>
-            <p>Code: ${esc(item.qr_code || "–")}</p>
-          </div>
-          ${qr}
-        </article>
-      `;
-    }).join("");
-
-    const html = `<!doctype html>
-      <html lang="de">
-      <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>JUVIS – Bekleidungsübersicht</title>
-        <style>
-          body{font:14px Arial,sans-serif;margin:20px;color:#111}
-          h1{font-size:22px}
-          article{display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid #aaa;padding:12px;margin-bottom:12px;break-inside:avoid}
-          article img{width:130px;height:130px}
-          p{margin:5px 0}
-          @media print{button{display:none}body{margin:10mm}}
-        </style>
-      </head>
-      <body>
-        <h1>JUVIS – Bekleidungsübersicht</h1>
-        ${rows}
-        <button onclick="window.print()">Drucken</button>
-      </body>
-      </html>`;
-
-    const blob = new Blob([html], { type: "text/html" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.target = "_blank";
-    link.rel = "noopener";
-    link.click();
-
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-  };
 
   // Formulare
   window.JUVIS_MEMBER_UI.init({
@@ -1376,71 +1219,7 @@ window.JUVIS_FEGEDIENST_UI.bindFormSubmit({
   }
 });
 
-$("cancelClothingEdit").onclick = () => {
-  window.editingClothingId = null;
 
-  const form = $("clothingForm");
-  form.reset();
-
-  $("cancelClothingEdit").hidden = true;
-  msg("Bearbeitung abgebrochen. Du kannst einen neuen Eintrag erstellen.");
-};
-
-$("clothingForm").onsubmit = async event => {
-  event.preventDefault();
-
-  const form = event.target;
-  const data = formObj(form);
-  const editingId = window.editingClothingId;
-
-  const clothingData = {
-    member_id: data.member_id || null,
-    item: form.elements.namedItem("item").value.trim(),
-    size: data.size || null,
-    locker_number: data.locker_number || null
-  };
-
-  try {
-    if (!admin()) {
-      msg("Du hast keine Berechtigung, Bekleidung zu speichern.");
-      return;
-    }
-
-    if (editingId) {
-      const { error } = await sb
-        .from("clothing")
-        .update(clothingData)
-        .eq("id", editingId);
-
-      if (error) throw error;
-
-      window.editingClothingId = null;
-      msg("Bekleidungseintrag erfolgreich aktualisiert.");
-    } else {
-      const code =
-        "JUV-" +
-        crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
-
-      const { error } = await sb
-        .from("clothing")
-        .insert({
-          ...clothingData,
-          qr_code: code,
-          created_by: user.id
-        });
-
-      if (error) throw error;
-
-      msg("Bekleidungseintrag erfolgreich angelegt.");
-    }
-
-    form.reset();
-    $("cancelClothingEdit").hidden = true;
-    await load();
-  } catch (error) {
-    msg("Speichern fehlgeschlagen: " + error.message);
-  }
-};
 
   $("docForm").onsubmit = async event => {
     event.preventDefault();
@@ -1662,6 +1441,19 @@ $("clothingForm").onsubmit = async event => {
     "click",
     saveMaintenanceSettings
   );
+
+window.JUVIS_CLOTHING_UI.init({
+  getMembers: () => cache.members,
+  getClothing: () => cache.clothing,
+  getSupabase: () => sb,
+  getUserId: () => user?.id,
+  canManage: admin,
+  escapeHtml: esc,
+  formObject: formObj,
+  makeRemoveButton: removeButton,
+  showMessage: msg,
+  reload: load
+});
 
   window.setupClothingSizes();
   boot();
