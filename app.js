@@ -459,68 +459,12 @@ const recommended = counts
       `).join("") ||
       '<p class="muted">Noch keine Dienste angelegt.</p>';
 
-const search = ($("memberSearch").value || "").toLowerCase();
+window.JUVIS_MEMBER_UI.renderMemberLists(
+  cache.members,
+  $("memberSearch").value,
+  $("formerMemberSearch").value
+);
 
-$("memberList").innerHTML = cache.members
-  .filter(member => !member.leave_date)
-  .filter(member =>
-    `${member.first_name} ${member.last_name}`
-      .toLowerCase()
-      .includes(search)
-  )
-  .map(member => `
-    <button
-      type="button"
-      class="member-card"
-      data-open-member="${esc(member.id)}"
-    >
-      <span class="member-card-icon">♙</span>
-      <span class="member-card-info">
-        <strong>${esc(member.first_name)} ${esc(member.last_name)}</strong>
-        <small>
-          ${member.leave_date ? "Ausgetreten" : "Aktives Mitglied"}
-          · Spind ${esc(member.locker_number || "–")}
-        </small>
-      </span>
-      <span class="member-card-arrow" aria-hidden="true">›</span>
-    </button>
-  `)
-  .join("") ||
-  '<p class="muted">Keine Mitglieder gefunden.</p>';
-
-    const formerSearch = (
-  $("formerMemberSearch").value || ""
-).toLowerCase();
-
-$("formerMemberList").innerHTML = cache.members
-  .filter(member => !!member.leave_date)
-  .filter(member =>
-    `${member.first_name} ${member.last_name}`
-      .toLowerCase()
-      .includes(formerSearch)
-  )
-  .map(member => `
-    <button
-      type="button"
-      class="member-card"
-      data-open-member="${esc(member.id)}"
-    >
-      <span class="member-card-icon">♙</span>
-      <span class="member-card-info">
-        <strong>${esc(member.first_name)} ${esc(member.last_name)}</strong>
-        <small>
-          Ausgetreten am ${esc(member.leave_date)}
-          · Spind ${esc(member.locker_number || "–")}
-        </small>
-      </span>
-      <span class="member-card-arrow" aria-hidden="true">›</span>
-    </button>
-  `)
-  .join("") ||
-  '<p class="muted">Keine ausgetretenen Mitglieder gefunden.</p>'
-    
-window.JUVIS_MEMBER_UI.bindMemberCardButtons();
-    
     const awardMember = $("awardMember");
 
     if (awardMember) {
@@ -2683,25 +2627,11 @@ window.JUVIS_MEMBER_UI.init({
         .eq("id", memberId);
       if (error) throw error;
     },
-    createAward: awardData => add("member_awards", awardData)
+    createAward: awardData => add("member_awards", awardData),
+    renderAll: render
   });
 
-  $("showFormerMembersButton").onclick = () => {
-  window.JUVIS_MEMBER_UI.hideMemberPanels();
-  $("formerMembersPanel").classList.remove("hidden");
-};
-
-$("closeFormerMembersButton").onclick = () => {
-  $("formerMembersPanel").classList.add("hidden");
-};
-
-$("formerMemberSearch").addEventListener("input", () => {
-  render();
-});
-  
-$("closeMemberDetail").onclick = () => {
-  $("memberDetailPanel").classList.add("hidden");
-};
+  window.JUVIS_MEMBER_UI.bindFormerMembersPanel();
 
 window.JUVIS_MEMBER_UI.bindDeleteMemberButton();
 
