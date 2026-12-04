@@ -6,6 +6,7 @@
   let getFormData = form => Object.fromEntries(new FormData(form));
   let saveMember = async () => false;
   let reloadMembers = async () => {};
+  let deleteMemberRecord = async () => { throw new Error("Löschfunktion nicht verfügbar."); };
 
   function hideMemberPanels() {
     document.getElementById("memberFormPanel")?.classList.add("hidden");
@@ -188,6 +189,48 @@
     if (form) form.onsubmit = handleMemberFormSubmit;
   }
 
+  async function handleDeleteMember() {
+    if (!canManageMembers()) {
+      showMessage("Nur Betreuer und Administratoren dürfen Mitglieder löschen.");
+      return;
+    }
+
+    const panel = document.getElementById("memberDetailPanel");
+    const member = getMember(panel?.dataset.memberId);
+
+    if (!member) {
+      showMessage("Mitglied konnte nicht gefunden werden.");
+      return;
+    }
+
+    const fullName = `${member.first_name} ${member.last_name}`;
+    const confirmed = confirm(
+      `Möchtest du das Mitglied ${fullName} wirklich endgültig löschen?\n\n` +
+      "Dieser Vorgang kann nicht rückgängig gemacht werden."
+    );
+
+    if (!confirmed) return;
+
+    const button = document.getElementById("deleteMemberButton");
+    button.disabled = true;
+
+    try {
+      await deleteMemberRecord(member.id);
+      panel.classList.add("hidden");
+      showMessage(`Mitglied ${fullName} wurde gelöscht.`);
+      await reloadMembers();
+    } catch (error) {
+      showMessage("Mitglied konnte nicht gelöscht werden: " + error.message);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function bindDeleteMemberButton() {
+    const button = document.getElementById("deleteMemberButton");
+    if (button) button.onclick = handleDeleteMember;
+  }
+
   function init(options = {}) {
     canManageMembers = options.canManageMembers || (() => false);
     showMessage = options.showMessage || (() => {});
@@ -196,6 +239,7 @@
     getFormData = options.getFormData || (form => Object.fromEntries(new FormData(form)));
     saveMember = options.saveMember || (async () => false);
     reloadMembers = options.reloadMembers || (async () => {});
+    deleteMemberRecord = options.deleteMemberRecord || (async () => { throw new Error("Löschfunktion nicht verfügbar."); });
 
     const addButton = document.getElementById("addMemberButton");
     if (addButton) addButton.onclick = openNewMemberForm;
@@ -206,6 +250,7 @@
     hideMemberPanels,
     bindMemberCardButtons,
     bindMemberFormButtons,
-    bindMemberFormSubmit
+    bindMemberFormSubmit,
+    bindDeleteMemberButton
   };
 })();
