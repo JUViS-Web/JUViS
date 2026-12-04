@@ -8,6 +8,7 @@
   let reloadMembers = async () => {};
   let deleteMemberRecord = async () => { throw new Error("Löschfunktion nicht verfügbar."); };
   let createAward = async () => false;
+  let renderAll = null;
 
   function hideMemberPanels() {
     document.getElementById("memberFormPanel")?.classList.add("hidden");
@@ -252,6 +253,70 @@
     if (form) form.onsubmit = handleAwardFormSubmit;
   }
 
+  function renderMemberLists(members, activeSearch, formerSearch) {
+    const activeQuery = String(activeSearch || "").toLowerCase();
+    const formerQuery = String(formerSearch || "").toLowerCase();
+
+    document.getElementById("memberList").innerHTML = members
+      .filter(member => !member.leave_date)
+      .filter(member => `${member.first_name} ${member.last_name}`.toLowerCase().includes(activeQuery))
+      .map(member => `
+        <button type="button" class="member-card" data-open-member="${escapeHtml(member.id)}">
+          <span class="member-card-icon">♙</span>
+          <span class="member-card-info">
+            <strong>${escapeHtml(member.first_name)} ${escapeHtml(member.last_name)}</strong>
+            <small>
+              ${member.leave_date ? "Ausgetreten" : "Aktives Mitglied"}
+              · Spind ${escapeHtml(member.locker_number || "–")}
+            </small>
+          </span>
+          <span class="member-card-arrow" aria-hidden="true">›</span>
+        </button>
+      `).join("") || '<p class="muted">Keine Mitglieder gefunden.</p>';
+
+    document.getElementById("formerMemberList").innerHTML = members
+      .filter(member => !!member.leave_date)
+      .filter(member => `${member.first_name} ${member.last_name}`.toLowerCase().includes(formerQuery))
+      .map(member => `
+        <button type="button" class="member-card" data-open-member="${escapeHtml(member.id)}">
+          <span class="member-card-icon">♙</span>
+          <span class="member-card-info">
+            <strong>${escapeHtml(member.first_name)} ${escapeHtml(member.last_name)}</strong>
+            <small>
+              Ausgetreten am ${escapeHtml(member.leave_date)}
+              · Spind ${escapeHtml(member.locker_number || "–")}
+            </small>
+          </span>
+          <span class="member-card-arrow" aria-hidden="true">›</span>
+        </button>
+      `).join("") || '<p class="muted">Keine ausgetretenen Mitglieder gefunden.</p>';
+
+    bindMemberCardButtons();
+  }
+
+  function bindFormerMembersPanel() {
+    const showButton = document.getElementById("showFormerMembersButton");
+    if (showButton) showButton.onclick = () => {
+      hideMemberPanels();
+      document.getElementById("formerMembersPanel").classList.remove("hidden");
+    };
+
+    const closeButton = document.getElementById("closeFormerMembersButton");
+    if (closeButton) closeButton.onclick = () => {
+      document.getElementById("formerMembersPanel").classList.add("hidden");
+    };
+
+    const searchInput = document.getElementById("formerMemberSearch");
+    if (searchInput) searchInput.addEventListener("input", () => {
+      if (typeof renderAll === "function") renderAll();
+    });
+
+    const closeDetailButton = document.getElementById("closeMemberDetail");
+    if (closeDetailButton) closeDetailButton.onclick = () => {
+      document.getElementById("memberDetailPanel").classList.add("hidden");
+    };
+  }
+
   function init(options = {}) {
     canManageMembers = options.canManageMembers || (() => false);
     showMessage = options.showMessage || (() => {});
@@ -262,6 +327,7 @@
     reloadMembers = options.reloadMembers || (async () => {});
     deleteMemberRecord = options.deleteMemberRecord || (async () => { throw new Error("Löschfunktion nicht verfügbar."); });
     createAward = options.createAward || (async () => false);
+    renderAll = options.renderAll || null;
 
     const addButton = document.getElementById("addMemberButton");
     if (addButton) addButton.onclick = openNewMemberForm;
@@ -274,6 +340,8 @@
     bindMemberFormButtons,
     bindMemberFormSubmit,
     bindDeleteMemberButton,
-    bindMemberAwardForm
+    bindMemberAwardForm,
+    renderMemberLists,
+    bindFormerMembersPanel
   };
 })();
