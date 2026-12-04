@@ -16,7 +16,6 @@
   let sb = null;
   let user = null;
   let profile = null;
-  let scan = null;
   
   const cache = {
   members: [],
@@ -1207,93 +1206,7 @@ window.JUVIS_FEGEDIENST_UI.bindFormSubmit({
 
 
 
-  // QR-Code-Suche
-  async function lookup(code) {
-    const result = $("scanResult");
-    result.classList.remove("hidden");
 
-    const normalized = code.trim().toLowerCase();
-
-    const found = cache.clothing.filter(item =>
-      (item.qr_code || "").toLowerCase() === normalized ||
-      String(item.id) === code.trim()
-    );
-
-    if (!found.length) {
-      result.textContent =
-        "Kein passender Bekleidungs-/Inventareintrag gefunden. Der Code muss zuerst einem Datensatz zugeordnet werden.";
-      return;
-    }
-
-    const item = found[0];
-    const member = cache.members.find(
-      entry => entry.id === item.member_id
-    );
-
-    result.textContent =
-      `Gefunden: ${item.item} · ${
-        member
-          ? member.first_name + " " + member.last_name
-          : "Nicht zugeordnet"
-      } · Größe ${item.size || "–"} · Spind ${item.locker_number || "–"}`;
-
-    showPage("clothing");
-
-    const entry = document.getElementById("clothing-" + item.id);
-
-    if (entry) {
-      entry.scrollIntoView({ behavior: "smooth", block: "center" });
-      entry.style.outline = "3px solid #d97706";
-      entry.style.borderRadius = "8px";
-
-      setTimeout(() => {
-        entry.style.outline = "";
-        entry.style.borderRadius = "";
-      }, 5000);
-    } else {
-      msg("Eintrag gefunden, aber nicht in der Liste sichtbar. Bitte lade die Bekleidungsliste neu.");
-    }
-  }
-
-  $("lookupCode").onclick = () => {
-    const code = $("manualCode").value.trim();
-    if (code) lookup(code);
-  };
-
-  $("startScan").onclick = async () => {
-    if (!window.Html5Qrcode) {
-      msg("QR-Bibliothek nicht geladen.");
-      return;
-    }
-
-    try {
-      if (!scan) scan = new Html5Qrcode("qr-reader");
-
-      await scan.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: 250 },
-        text => {
-          lookup(text);
-          scan.stop().catch(() => {});
-        },
-        () => {}
-      );
-    } catch (error) {
-      msg("Kamera konnte nicht gestartet werden: " + error.message);
-    }
-  };
-
-  $("stopScan").onclick = async () => {
-    if (!scan) return;
-
-    try {
-      if (scan.isScanning) {
-        await scan.stop();
-      }
-    } catch (error) {
-      msg("Scanner konnte nicht gestoppt werden: " + error.message);
-    }
-  };
 
   // Benutzerverwaltung
   async function loadAdminUsers() {
@@ -1407,6 +1320,13 @@ window.JUVIS_FEGEDIENST_UI.bindFormSubmit({
     "click",
     saveMaintenanceSettings
   );
+
+window.JUVIS_SCANNER_UI.init({
+  getClothing: () => cache.clothing,
+  getMembers: () => cache.members,
+  showPage,
+  showMessage: msg
+});
 
 window.JUVIS_DOCUMENTS_UI.init({
   getDocuments: () => cache.docs,
