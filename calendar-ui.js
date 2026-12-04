@@ -235,5 +235,56 @@
 }
 
 
-  window.JUVIS_CALENDAR_UI = { render: renderCalendar };
+  function bindEventForm(options = {}) {
+    const form = document.getElementById("eventForm");
+    if (!form) return;
+
+    form.onsubmit = async event => {
+      event.preventDefault();
+
+      if (!options.canManage?.()) {
+        options.showMessage?.("Keine Berechtigung zum Speichern.");
+        return;
+      }
+
+      const data = options.getFormData(form);
+      const startsAt = new Date(data.starts_at);
+      const endsAt = new Date(data.ends_at);
+
+      if (endsAt <= startsAt) {
+        alert("Die Endzeit muss nach der Anfangszeit liegen.");
+        return;
+      }
+
+      const eventData = {
+        title: data.title,
+        starts_at: startsAt.toISOString(),
+        ends_at: endsAt.toISOString(),
+        location: data.location || null,
+        description: data.description || null,
+        color: data.color || "#c62828"
+      };
+
+      try {
+        const editingId = window.editingEventId;
+        const saved = await options.saveEvent(eventData, editingId);
+        if (!saved) return;
+
+        if (editingId) {
+          window.editingEventId = null;
+          options.showMessage?.("Dienst erfolgreich aktualisiert.");
+        }
+
+        form.reset();
+        document.getElementById("eventFormPanel").classList.add("hidden");
+        document.getElementById("eventFormPanel").querySelector("h2").textContent = "Dienst erstellen";
+        form.querySelector('[type="submit"]').textContent = "Dienst speichern";
+        await options.reload();
+      } catch (error) {
+        options.showMessage?.("Speichern fehlgeschlagen: " + error.message);
+      }
+    };
+  }
+
+  window.JUVIS_CALENDAR_UI = { render: renderCalendar, bindEventForm };
 })();
