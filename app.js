@@ -588,6 +588,14 @@ window.JUVIS_SERVICE_BOOK_UI.init({
   renderServiceBookAttendance
 });
 
+window.JUVIS_SERVICE_BOOK_ATTENDANCE_UI.init({
+  getMembers: () => cache.members,
+  getAttendance: () => cache.attendance,
+  getSupabase: () => sb,
+  canManage: admin,
+  escapeHtml: esc
+});
+
 async function renderAbsences() {
   return window.JUVIS_ABSENCES_UI.render();
 }
