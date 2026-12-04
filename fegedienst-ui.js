@@ -180,5 +180,50 @@
     `;
   }
 
-  window.JUVIS_FEGEDIENST_UI = { setup, render };
+  function bindFormSubmit(options = {}) {
+    const form = document.getElementById("fegedienstForm");
+    if (!form) return;
+
+    form.onsubmit = async event => {
+      event.preventDefault();
+
+      if (!options.canManage?.()) {
+        options.showMessage?.("Keine Berechtigung für den Fegedienst.");
+        return;
+      }
+
+      const eventId = form.event_id.value;
+      const nobodySwept = document.getElementById("fegedienstNobody").checked;
+      const notes = document.getElementById("fegedienstNotes").value.trim();
+      const selectedMembers = [
+        ...form.querySelectorAll('input[name="fegedienst_member"]:checked')
+      ].map(input => input.value);
+
+      if (!eventId) {
+        options.showMessage?.("Bitte wähle einen Dienst aus.");
+        return;
+      }
+
+      if (nobodySwept && selectedMembers.length > 0) {
+        options.showMessage?.("Wähle entweder Mitglieder oder „Niemand hat gefegt“.");
+        return;
+      }
+
+      if (!nobodySwept && selectedMembers.length === 0) {
+        options.showMessage?.("Wähle mindestens ein Mitglied oder „Niemand hat gefegt“.");
+        return;
+      }
+
+      try {
+        await options.saveRecord({ eventId, nobodySwept, notes, selectedMembers });
+        options.showMessage?.("Fegedienst wurde gespeichert.");
+        form.reset();
+        await options.reload?.();
+      } catch (error) {
+        options.showMessage?.("Fegedienst konnte nicht gespeichert werden: " + error.message);
+      }
+    };
+  }
+
+  window.JUVIS_FEGEDIENST_UI = { setup, render, bindFormSubmit };
 })();
