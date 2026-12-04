@@ -2658,7 +2658,25 @@ $("memberNoteDialogCancel").onclick = () => {
   }
 };
   
-window.JUVIS_MEMBER_UI.init({ canManageMembers: admin, showMessage: msg, getMember: memberId => cache.members.find(item => String(item.id) === String(memberId)), escapeHtml: esc });
+window.JUVIS_MEMBER_UI.init({
+    canManageMembers: admin,
+    showMessage: msg,
+    getMember: memberId => cache.members.find(item => String(item.id) === String(memberId)),
+    escapeHtml: esc,
+    getFormData: formObj,
+    saveMember: async (memberData, editingId) => {
+      if (editingId) {
+        const { error } = await sb
+          .from("members")
+          .update(memberData)
+          .eq("id", editingId);
+        if (error) throw error;
+        return true;
+      }
+      return await add("members", memberData);
+    },
+    reloadMembers: load
+  });
 
   $("showFormerMembersButton").onclick = () => {
   window.JUVIS_MEMBER_UI.hideMemberPanels();
@@ -2730,55 +2748,7 @@ $("deleteMemberButton").onclick = async () => {
 };
 
 window.JUVIS_MEMBER_UI.bindMemberFormButtons();
-    $("memberForm").onsubmit = async event => {
-    event.preventDefault();
-
-    const form = event.target;
-    const data = formObj(form);
-
-    const memberData = {
-      first_name: data.first_name.trim(),
-      last_name: data.last_name.trim(),
-      birth_date: data.birth_date || null,
-      join_date: data.join_date || null,
-      leave_date: data.leave_date || null,
-      known_position: data.known_position.trim() || null,
-      locker_number: data.locker_number.trim() || null,
-      email: data.email || null,
-      notes: data.notes || null
-    };
-
-    try {
-      const editingId = window.editingMemberId;
-
-      if (editingId) {
-        const { error } = await sb
-          .from("members")
-          .update(memberData)
-          .eq("id", editingId);
-
-        if (error) throw error;
-
-        window.editingMemberId = null;
-        msg("Mitglied erfolgreich aktualisiert.");
-      } else {
-        const saved = await add("members", memberData);
-
-        if (!saved) return;
-
-        msg("Mitglied erfolgreich angelegt.");
-      }
-
-      form.reset();
-$("cancelMemberEdit").hidden = true;
-$("memberFormPanel").classList.add("hidden");
-$("memberDetailPanel").classList.add("hidden");
-$("memberFormTitle").textContent = "Neues Mitglied anlegen";
-await load();
-    } catch (error) {
-      msg("Speichern fehlgeschlagen: " + error.message);
-    }
-  };
+    window.JUVIS_MEMBER_UI.bindMemberFormSubmit();
   
   $("awardForm").onsubmit = async event => {
     event.preventDefault();
