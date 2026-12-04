@@ -83,6 +83,62 @@
     });
   }
 
+  function openEditMemberForm() {
+    const panel = document.getElementById("memberDetailPanel");
+    const member = getMember(panel?.dataset.memberId);
+
+    if (!member) {
+      showMessage("Mitglied konnte nicht gefunden werden.");
+      return;
+    }
+
+    if (!canManageMembers()) {
+      showMessage("Nur Betreuer und Administratoren dürfen Mitglieder bearbeiten.");
+      return;
+    }
+
+    hideMemberPanels();
+    window.editingMemberId = member.id;
+
+    const title = document.getElementById("memberFormTitle");
+    if (title) title.textContent = "Mitglied bearbeiten";
+
+    const form = document.getElementById("memberForm");
+    form.elements.first_name.value = member.first_name || "";
+    form.elements.last_name.value = member.last_name || "";
+    form.elements.birth_date.value = member.birth_date || "";
+    form.elements.join_date.value = member.join_date || "";
+    form.elements.leave_date.value = member.leave_date || "";
+    form.elements.known_position.value = member.known_position || "";
+    form.elements.locker_number.value = member.locker_number || "";
+    form.elements.email.value = member.email || "";
+    form.elements.notes.value = member.notes || "";
+
+    document.getElementById("memberFormPanel").classList.remove("hidden");
+    document.getElementById("cancelMemberEdit").hidden = false;
+    document.getElementById("memberFormPanel").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+
+  function cancelMemberEdit() {
+    window.editingMemberId = null;
+    document.getElementById("memberForm").reset();
+    document.getElementById("memberFormPanel").classList.add("hidden");
+    document.getElementById("cancelMemberEdit").hidden = true;
+    document.getElementById("memberFormTitle").textContent = "Neues Mitglied anlegen";
+    showMessage("Vorgang abgebrochen.");
+  }
+
+  function bindMemberFormButtons() {
+    const editButton = document.getElementById("editMemberButton");
+    if (editButton) editButton.onclick = openEditMemberForm;
+
+    const cancelButton = document.getElementById("cancelMemberEdit");
+    if (cancelButton) cancelButton.onclick = cancelMemberEdit;
+  }
+
   function init(options = {}) {
     canManageMembers = options.canManageMembers || (() => false);
     showMessage = options.showMessage || (() => {});
@@ -96,6 +152,7 @@
   window.JUVIS_MEMBER_UI = {
     init,
     hideMemberPanels,
-    bindMemberCardButtons
+    bindMemberCardButtons,
+    bindMemberFormButtons
   };
 })();
