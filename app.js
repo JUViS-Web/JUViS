@@ -3,63 +3,6 @@
   const cfg = window.JUVIS_CONFIG || {};
  
 
-  // ==========================================
-  // JUVIS – Zentrale Wartungssteuerung
-  // ==========================================
-
-  const JUVIS_MAINTENANCE = {
-    enabled: true,
-
-    start: "2026-11-29T18:55:00",
-    end: "2026-12-18T19:00:00",
-
-    message:
-      "JUVIS wird aufgrund von geplanten Update- und Wartungsarbeiten vorübergehed nicht erreichbar sein. Eitragungen die vorgenommen werden sollen, am den Administrator senden."
-  };
-
-  function updateMaintenanceNotice() {
-    const notice = $("maintenanceNotice");
-    const text = $("maintenanceText");
-    const dates = $("maintenanceDates");
-
-    if (!notice || !text || !dates) return;
-
-    const now = new Date();
-    const start = new Date(JUVIS_MAINTENANCE.start);
-    const end = new Date(JUVIS_MAINTENANCE.end);
-
-    const validDates =
-      !isNaN(start.getTime()) &&
-      !isNaN(end.getTime()) &&
-      end > start;
-
-    const show =
-      JUVIS_MAINTENANCE.enabled &&
-      validDates &&
-      now < end;
-
-    notice.classList.toggle("hidden", !show);
-
-    if (!show) return;
-
-    if (now >= start) {
-      notice.querySelector("h2").textContent =
-        "JUVIS befindet sich in Wartungsarbeiten";
-    } else {
-      notice.querySelector("h2").textContent =
-        "Wartungsarbeiten angekündigt";
-    }
-
-    text.textContent = JUVIS_MAINTENANCE.message;
-
-    dates.textContent =
-      "Offline ab: " +
-      start.toLocaleString("de-DE") +
-      " Uhr | Wieder verfügbar ab: " +
-      end.toLocaleString("de-DE") +
-      " Uhr";
-  }
-
   const configured =
     cfg.SUPABASE_URL?.includes("supabase.co") &&
     !cfg.SUPABASE_URL.includes("DEIN-PROJEKT") &&
@@ -68,7 +11,7 @@
 
   const $ = id => document.getElementById(id);
 
-    updateMaintenanceNotice();
+
   
   let sb = null;
   let user = null;
