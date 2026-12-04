@@ -2262,39 +2262,11 @@ window.JUVIS_CALENDAR_UI.bindEventForm({
   reload: load
 });
 
-$("fegedienstForm").onsubmit = async event => {
-  event.preventDefault();
-
-  if (!admin()) {
-    msg("Keine Berechtigung für den Fegedienst.");
-    return;
-  }
-
-  const form = event.target;
-  const eventId = form.event_id.value;
-  const nobodySwept = $("fegedienstNobody").checked;
-  const notes = $("fegedienstNotes").value.trim();
-
-  const selectedMembers = [
-    ...form.querySelectorAll('input[name="fegedienst_member"]:checked')
-  ].map(input => input.value);
-
-  if (!eventId) {
-    msg("Bitte wähle einen Dienst aus.");
-    return;
-  }
-
-  if (nobodySwept && selectedMembers.length > 0) {
-    msg("Wähle entweder Mitglieder oder „Niemand hat gefegt“.");
-    return;
-  }
-
-  if (!nobodySwept && selectedMembers.length === 0) {
-    msg("Wähle mindestens ein Mitglied oder „Niemand hat gefegt“.");
-    return;
-  }
-
-  try {
+window.JUVIS_FEGEDIENST_UI.bindFormSubmit({
+  canManage: admin,
+  showMessage: msg,
+  reload: load,
+  saveRecord: async ({ eventId, nobodySwept, notes, selectedMembers }) => {
     const { data: existing, error: findError } = await sb
       .from("fegedienst_records")
       .select("id")
@@ -2353,14 +2325,8 @@ $("fegedienstForm").onsubmit = async event => {
 
       if (membersError) throw membersError;
     }
-
-    msg("Fegedienst wurde gespeichert.");
-    form.reset();
-    await load();
-  } catch (error) {
-    msg("Fegedienst konnte nicht gespeichert werden: " + error.message);
   }
-};
+});
 
 $("cancelClothingEdit").onclick = () => {
   window.editingClothingId = null;
