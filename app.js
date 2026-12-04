@@ -437,62 +437,6 @@ const recommended = counts
   `;
 }
   
-function openMemberDetails(memberId) {
-  const member = cache.members.find(
-    item => String(item.id) === String(memberId)
-  );
-
-  if (!member) {
-    msg("Mitglied konnte nicht gefunden werden.");
-    return;
-  }
-
-  window.JUVIS_MEMBER_UI.hideMemberPanels();
-
-  const date = value => value
-    ? new Date(value + "T00:00:00").toLocaleDateString("de-DE")
-    : "–";
-
-  $("memberDetailName").textContent =
-    `${member.first_name} ${member.last_name}`;
-
-  const details = [
-    ["Vorname", member.first_name],
-    ["Nachname", member.last_name],
-    ["Geburtsdatum", date(member.birth_date)],
-    ["Eintrittsdatum", date(member.join_date)],
-    ["Austrittsdatum", date(member.leave_date)],
-    ["Einsatzposition", member.known_position || "Keine angegeben"],
-    ["Spindnummer", member.locker_number || "Keine angegeben"],
-    ["E-Mail", member.email || "Keine hinterlegt"],
-    ["Notiz", member.notes || "Keine Notiz"]
-  ];
-
-  $("memberDetailContent").innerHTML = details.map(([label, value]) => `
-    <div class="entry">
-      <div class="grow">
-        <small class="muted">${esc(label)}</small>
-        <b>${esc(value)}</b>
-      </div>
-    </div>
-  `).join("");
-
-  $("memberDetailPanel").dataset.memberId = member.id;
-  $("memberDetailPanel").classList.remove("hidden");
-
-  $("memberDetailPanel").scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-}
-
-function bindMemberCardButtons() {
-  document.querySelectorAll("[data-open-member]").forEach(button => {
-    button.onclick = () => {
-      openMemberDetails(button.dataset.openMember);
-    };
-  });
-}
 
   function render() {
     $("countMembers").textContent = cache.members.length;
@@ -575,7 +519,7 @@ $("formerMemberList").innerHTML = cache.members
   .join("") ||
   '<p class="muted">Keine ausgetretenen Mitglieder gefunden.</p>'
     
-bindMemberCardButtons();
+window.JUVIS_MEMBER_UI.bindMemberCardButtons();
     
     const awardMember = $("awardMember");
 
@@ -2714,7 +2658,7 @@ $("memberNoteDialogCancel").onclick = () => {
   }
 };
   
-window.JUVIS_MEMBER_UI.init({ canManageMembers: admin, showMessage: msg });
+window.JUVIS_MEMBER_UI.init({ canManageMembers: admin, showMessage: msg, getMember: memberId => cache.members.find(item => String(item.id) === String(memberId)), escapeHtml: esc });
 
   $("showFormerMembersButton").onclick = () => {
   window.JUVIS_MEMBER_UI.hideMemberPanels();
