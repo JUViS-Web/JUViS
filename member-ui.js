@@ -3,6 +3,9 @@
   let showMessage = () => {};
   let getMember = () => null;
   let escapeHtml = value => String(value ?? "");
+  let getFormData = form => Object.fromEntries(new FormData(form));
+  let saveMember = async () => false;
+  let reloadMembers = async () => {};
 
   function hideMemberPanels() {
     document.getElementById("memberFormPanel")?.classList.add("hidden");
@@ -139,11 +142,60 @@
     if (cancelButton) cancelButton.onclick = cancelMemberEdit;
   }
 
+  async function handleMemberFormSubmit(event) {
+    event.preventDefault();
+
+    const form = event.target;
+    const data = getFormData(form);
+
+    const memberData = {
+      first_name: data.first_name.trim(),
+      last_name: data.last_name.trim(),
+      birth_date: data.birth_date || null,
+      join_date: data.join_date || null,
+      leave_date: data.leave_date || null,
+      known_position: data.known_position.trim() || null,
+      locker_number: data.locker_number.trim() || null,
+      email: data.email || null,
+      notes: data.notes || null
+    };
+
+    try {
+      const editingId = window.editingMemberId;
+      const saved = await saveMember(memberData, editingId);
+      if (!saved) return;
+
+      if (editingId) {
+        window.editingMemberId = null;
+        showMessage("Mitglied erfolgreich aktualisiert.");
+      } else {
+        showMessage("Mitglied erfolgreich angelegt.");
+      }
+
+      form.reset();
+      document.getElementById("cancelMemberEdit").hidden = true;
+      document.getElementById("memberFormPanel").classList.add("hidden");
+      document.getElementById("memberDetailPanel").classList.add("hidden");
+      document.getElementById("memberFormTitle").textContent = "Neues Mitglied anlegen";
+      await reloadMembers();
+    } catch (error) {
+      showMessage("Speichern fehlgeschlagen: " + error.message);
+    }
+  }
+
+  function bindMemberFormSubmit() {
+    const form = document.getElementById("memberForm");
+    if (form) form.onsubmit = handleMemberFormSubmit;
+  }
+
   function init(options = {}) {
     canManageMembers = options.canManageMembers || (() => false);
     showMessage = options.showMessage || (() => {});
     getMember = options.getMember || (() => null);
     escapeHtml = options.escapeHtml || (value => String(value ?? ""));
+    getFormData = options.getFormData || (form => Object.fromEntries(new FormData(form)));
+    saveMember = options.saveMember || (async () => false);
+    reloadMembers = options.reloadMembers || (async () => {});
 
     const addButton = document.getElementById("addMemberButton");
     if (addButton) addButton.onclick = openNewMemberForm;
@@ -153,6 +205,7 @@
     init,
     hideMemberPanels,
     bindMemberCardButtons,
-    bindMemberFormButtons
+    bindMemberFormButtons,
+    bindMemberFormSubmit
   };
 })();
