@@ -2682,7 +2682,8 @@ window.JUVIS_MEMBER_UI.init({
         .delete()
         .eq("id", memberId);
       if (error) throw error;
-    }
+    },
+    createAward: awardData => add("member_awards", awardData)
   });
 
   $("showFormerMembersButton").onclick = () => {
@@ -2708,21 +2709,8 @@ window.JUVIS_MEMBER_UI.bindDeleteMemberButton();
 window.JUVIS_MEMBER_UI.bindMemberFormButtons();
     window.JUVIS_MEMBER_UI.bindMemberFormSubmit();
   
-  $("awardForm").onsubmit = async event => {
-    event.preventDefault();
+  window.JUVIS_MEMBER_UI.bindMemberAwardForm();
 
-    const form = event.target;
-    const data = formObj(form);
-
-    const saved = await add("member_awards", {
-      member_id: data.member_id,
-      title: data.title.trim(),
-      awarded_on: data.awarded_on || null,
-      notes: data.notes || null
-    });
-
-    if (saved) form.reset();
-  };
 
   function setupFegedienstForm() {
   const nobody = $("fegedienstNobody");
