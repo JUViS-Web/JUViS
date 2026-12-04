@@ -889,85 +889,18 @@ function renderServiceBookAttendance() {
 }
   
 async function renderServiceBook() {
-  const eventId = window.currentServiceBookEventId;
-
-  const title = $("serviceBookTitle");
-  const info = $("serviceBookInfo");
-  const entries = $("serviceBookEntries");
-  const form = $("serviceBookForm");
-
-  if (!eventId) {
-    title.textContent = "Kein Dienst ausgewählt";
-    return;
-  }
-
-  if (!admin()) {
-    info.textContent = "Nur Betreuer und Administratoren dürfen das Dienstbuch öffnen.";
-    form.hidden = true;
-    return;
-  }
-
-  form.hidden = false;
-
-  const service = cache.events.find(
-    event => String(event.id) === String(eventId)
-  );
-
-  if (!service) {
-    title.textContent = "Dienst nicht gefunden";
-    return;
-  }
-
-  title.textContent = service.title;
-
-  info.textContent =
-    `${new Date(service.starts_at).toLocaleString("de-DE")}` +
-    (service.location ? ` · ${service.location}` : "");
-
-  const attendanceEvent = $("attendanceEvent");
-
-if (attendanceEvent) {
-  attendanceEvent.innerHTML =
-    `<option value="${esc(eventId)}">${esc(service.title)}</option>`;
-
-  attendanceEvent.value = String(eventId);
+  return window.JUVIS_SERVICE_BOOK_UI.render();
 }
 
-renderAttendance();
-renderServiceBookAttendance();
-  
-  entries.textContent = "Dienstbucheinträge werden geladen …";
+window.JUVIS_SERVICE_BOOK_UI.init({
+  getEvents: () => cache.events,
+  getSupabase: () => sb,
+  canManage: admin,
+  escapeHtml: esc,
+  renderAttendance,
+  renderServiceBookAttendance
+});
 
-  const { data, error } = await sb
-    .from("service_book_entries")
-    .select("*")
-    .eq("event_id", eventId)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    entries.textContent = "Fehler beim Laden: " + error.message;
-    return;
-  }
-
-  entries.innerHTML = (data || []).map(entry => `
-  <div class="entry">
-    <div class="grow">
-      <small>${esc(new Date(entry.created_at).toLocaleString("de-DE"))}</small>
-      <p style="white-space:pre-wrap;">${esc(entry.entry)}</p>
-    </div>
-
-    <button type="button" class="tiny"
-      data-edit-service-entry="${esc(entry.id)}">
-      Bearbeiten
-    </button>
-
-    <button type="button" class="tiny"
-      data-delete-service-entry="${esc(entry.id)}">
-      Löschen
-    </button>
-  </div>
-`).join("") || '<p class="muted">Noch keine Einträge vorhanden.</p>';
-}
 async function renderAbsences() {
   return window.JUVIS_ABSENCES_UI.render();
 }
