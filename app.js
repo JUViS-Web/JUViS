@@ -596,6 +596,13 @@ window.JUVIS_SERVICE_BOOK_ATTENDANCE_UI.init({
   escapeHtml: esc
 });
 
+window.JUVIS_SERVICE_BOOK_ACTIONS.init({
+  getSupabase: () => sb,
+  getUserId: () => user?.id,
+  canManage: admin,
+  refreshServiceBook: renderServiceBook
+});
+
 async function renderAbsences() {
   return window.JUVIS_ABSENCES_UI.render();
 }
@@ -606,47 +613,6 @@ window.JUVIS_ABSENCES_UI.init({
   canManage: admin,
   escapeHtml: esc
 });
-$("serviceBookForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  if (!admin()) return;
-
-  const input = $("serviceBookEntry");
-  const message = $("serviceBookMessage");
-  const button = $("serviceBookForm").querySelector(
-    'button[type="submit"]'
-  );
-
-  const entry = input.value.trim();
-  const eventId = window.currentServiceBookEventId;
-
-  if (!entry || !eventId) return;
-
-  button.disabled = true;
-  message.textContent = "Eintrag wird gespeichert …";
-
-  try {
-    const { error } = await sb
-      .from("service_book_entries")
-      .insert({
-        event_id: eventId,
-        entry: entry,
-        created_by: user.id
-      });
-
-    if (error) throw error;
-
-    input.value = "";
-    message.textContent = "Eintrag erfolgreich gespeichert.";
-
-    await renderServiceBook();
-  } catch (error) {
-    message.textContent = "Fehler: " + error.message;
-  } finally {
-    button.disabled = false;
-  }
-});
-
 ["absenceMemberFilter", "absenceReasonFilter", "absenceFrom", "absenceTo"]
   .forEach(id => {
     $(id).addEventListener("change", () => {
@@ -654,73 +620,6 @@ $("serviceBookForm").addEventListener("submit", async event => {
     });
   });
 
-$("serviceBookEntries").addEventListener("click", async event => {
-  const editButton = event.target.closest("[data-edit-service-entry]");
-  const deleteButton = event.target.closest("[data-delete-service-entry]");
-
-  if (!editButton && !deleteButton) return;
-  if (!admin()) return;
-
-  const id = editButton
-    ? editButton.dataset.editServiceEntry
-    : deleteButton.dataset.deleteServiceEntry;
-
-  const message = $("serviceBookMessage");
-
-  if (editButton) {
-    const { data, error } = await sb
-      .from("service_book_entries")
-      .select("entry")
-      .eq("id", id)
-      .single();
-
-    if (error) {
-      message.textContent = "Fehler: " + error.message;
-      return;
-    }
-
-    const updated = prompt("Dienstbucheintrag bearbeiten:", data.entry);
-
-    if (updated === null) return;
-
-    if (!updated.trim()) {
-      message.textContent = "Der Eintrag darf nicht leer sein.";
-      return;
-    }
-
-    const { error: updateError } = await sb
-      .from("service_book_entries")
-      .update({
-        entry: updated.trim(),
-        updated_at: new Date().toISOString()
-      })
-      .eq("id", id);
-
-    if (updateError) {
-      message.textContent = "Fehler: " + updateError.message;
-      return;
-    }
-
-    message.textContent = "Eintrag erfolgreich geändert.";
-  } else {
-    if (!confirm("Dienstbucheintrag wirklich löschen?")) return;
-
-    const { error } = await sb
-      .from("service_book_entries")
-      .delete()
-      .eq("id", id);
-
-    if (error) {
-      message.textContent = "Fehler: " + error.message;
-      return;
-    }
-
-    message.textContent = "Eintrag erfolgreich gelöscht.";
-  }
-
-  await renderServiceBook();
-});
-  
 $("serviceBookBack").onclick = () => {
   showPage("events");
 };
@@ -1352,60 +1251,7 @@ $("saveServiceBookAttendance").onclick = async () => {
   };
 
   // Formulare
-  $("memberNoteDialogClose").onclick = () => {
-  $("memberNoteDialog").close();
-};
-
-$("memberNoteDialogCancel").onclick = () => {
-  $("memberNoteDialog").close();
-};
-
-  $("memberNoteDialogSave").onclick = async () => {
-  if (!admin()) return;
-
-  const memberId = window.currentServiceBookNoteMemberId;
-  const eventId = window.currentServiceBookEventId;
-  const note = $("memberNoteDialogText").value.trim();
-  const sentiment = $("memberNoteDialogSentiment").value;
-  const message = $("memberNoteDialogMessage");
-  const button = $("memberNoteDialogSave");
-
-  if (!memberId || !eventId || !note) {
-    message.textContent = "Bitte einen Eintrag verfassen.";
-    return;
-  }
-
-  button.disabled = true;
-  message.textContent = "Eintrag wird gespeichert …";
-
-  try {
-    const { error } = await sb
-      .from("service_book_member_notes")
-      .insert({
-  event_id: eventId,
-  member_id: memberId,
-  note: note,
-  sentiment: sentiment,
-  created_by: user.id,
-  updated_by: user.id
-});
-
-    if (error) throw error;
-
-    $("memberNoteDialog").close();
-    $("memberNoteDialogText").value = "";
-    window.currentServiceBookNoteMemberId = null;
-
-    await renderServiceBook();
-  } catch (error) {
-    message.textContent =
-      "Speichern fehlgeschlagen: " + error.message;
-  } finally {
-    button.disabled = false;
-  }
-};
-  
-window.JUVIS_MEMBER_UI.init({
+  window.JUVIS_MEMBER_UI.init({
     canManageMembers: admin,
     showMessage: msg,
     getMember: memberId => cache.members.find(item => String(item.id) === String(memberId)),
