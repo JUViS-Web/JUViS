@@ -973,16 +973,7 @@ function renderCalendar() {
   }
 }
 
-  function dateTimeLocalValue(value) {
-  if (!value) return "";
 
-  const date = new Date(value);
-  const offset = date.getTimezoneOffset();
-
-  return new Date(date.getTime() - offset * 60000)
-    .toISOString()
-    .slice(0, 16);
-}
 
 function bindEditEventButtons() {
   document.querySelectorAll("[data-edit-event]").forEach(button => {
@@ -1004,8 +995,8 @@ function bindEditEventButtons() {
       const form = $("eventForm");
 
       form.elements.title.value = service.title || "";
-      form.elements.starts_at.value = dateTimeLocalValue(service.starts_at);
-      form.elements.ends_at.value = dateTimeLocalValue(service.ends_at);
+      form.elements.starts_at.value = window.JUVIS_DATE_UTILS.dateTimeLocalValue(service.starts_at);
+      form.elements.ends_at.value = window.JUVIS_DATE_UTILS.dateTimeLocalValue(service.ends_at);
       form.elements.location.value = service.location || "";
       form.elements.color.value = service.color || "#c62828";
       form.elements.description.value = service.description || "";
