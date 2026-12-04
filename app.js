@@ -437,31 +437,6 @@ const recommended = counts
   `;
 }
   
-function hideMemberPanels() {
-  $("memberFormPanel").classList.add("hidden");
-  $("memberDetailPanel").classList.add("hidden");
-}
-
-function openNewMemberForm() {
-  if (!admin()) {
-    msg("Nur Betreuer und Administratoren dürfen Mitglieder anlegen.");
-    return;
-  }
-
-  hideMemberPanels();
-
-  window.editingMemberId = null;
-  $("memberForm").reset();
-  $("memberFormTitle").textContent = "Neues Mitglied anlegen";
-  $("memberFormPanel").classList.remove("hidden");
-  $("cancelMemberEdit").hidden = false;
-
-  $("memberFormPanel").scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-}
-
 function openMemberDetails(memberId) {
   const member = cache.members.find(
     item => String(item.id) === String(memberId)
@@ -472,7 +447,7 @@ function openMemberDetails(memberId) {
     return;
   }
 
-  hideMemberPanels();
+  window.JUVIS_MEMBER_UI.hideMemberPanels();
 
   const date = value => value
     ? new Date(value + "T00:00:00").toLocaleDateString("de-DE")
@@ -2739,10 +2714,10 @@ $("memberNoteDialogCancel").onclick = () => {
   }
 };
   
-$("addMemberButton").onclick = openNewMemberForm;
+window.JUVIS_MEMBER_UI.init({ canManageMembers: admin, showMessage: msg });
 
   $("showFormerMembersButton").onclick = () => {
-  hideMemberPanels();
+  window.JUVIS_MEMBER_UI.hideMemberPanels();
   $("formerMembersPanel").classList.remove("hidden");
 };
 
@@ -2826,7 +2801,7 @@ $("editMemberButton").onclick = () => {
     return;
   }
 
-  hideMemberPanels();
+  window.JUVIS_MEMBER_UI.hideMemberPanels();
 
   window.editingMemberId = member.id;
   $("memberFormTitle").textContent = "Mitglied bearbeiten";
