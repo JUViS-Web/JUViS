@@ -747,7 +747,8 @@ window.JUVIS_EVENT_ACTIONS.init({
 });
 
 window.JUVIS_ADMIN_UI.init({
-  getSupabase: () => sb, getUser: () => user, isAdmin, canManageUsers, escapeHtml: esc, showMessage: msg
+  getSupabase: () => sb, getUser: () => user, isAdmin, canManageUsers,
+  getMembers: () => cache.members, escapeHtml: esc, showMessage: msg
 });
 
 window.JUVIS_PUSH_ADMIN_UI.init({
