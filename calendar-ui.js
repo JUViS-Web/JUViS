@@ -4,6 +4,8 @@
     calendarDate,
     calendarMode,
     canManage,
+    getRegistrations = () => [],
+    canViewRegistrations = () => false,
     canOpenServiceBook = () => false,
     removeButton,
     escapeHtml
@@ -53,6 +55,7 @@
         –
         ${end.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
       </span>
+      ${canViewRegistrations() ? (() => { const rows = getRegistrations().filter(row => row.event_id === event.id); const registered = rows.filter(row => row.status === "registered").length; const declined = rows.filter(row => row.status === "declined").length; return `<span style="display:block;font-size:9px;white-space:nowrap;">${registered} angemeldet · ${declined} abgemeldet</span>`; })() : ""}
       ${actions}
     </div>
   `;
