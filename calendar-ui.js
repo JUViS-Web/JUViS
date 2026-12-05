@@ -240,6 +240,7 @@
 
     const addButton = $("addEventButton");
     if (addButton) {
+      addButton.hidden = !options.canCreate?.();
       addButton.onclick = () => {
         $("eventFormPanel")?.classList.remove("hidden");
       };
@@ -292,7 +293,11 @@
     form.onsubmit = async event => {
       event.preventDefault();
 
-      if (!options.canManage?.()) {
+      const editingId = window.editingEventId;
+      const allowed = editingId
+        ? options.canUpdate?.()
+        : options.canCreate?.();
+      if (!allowed) {
         options.showMessage?.("Keine Berechtigung zum Speichern.");
         return;
       }
@@ -316,7 +321,6 @@
       };
 
       try {
-        const editingId = window.editingEventId;
         const saved = await options.saveEvent(eventData, editingId);
         if (!saved) return;
 
