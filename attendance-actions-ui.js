@@ -1,6 +1,9 @@
 (() => {
   const $ = id => document.getElementById(id);
   let canManage = () => false;
+  let canEditExisting = () => false;
+  let canRequestCorrection = () => false;
+  let getAttendance = () => [];
   let showMessage = () => {};
   let getSupabase = () => null;
   let getUserId = () => null;
@@ -56,6 +59,10 @@
         const reasonInput = document.querySelector(`[data-excuse-reason="${memberId}"]`);
         const lateMinutes = Number(lateInput?.value || 0);
         const excuseReason = reasonInput?.value.trim() || "";
+        const existing = getAttendance().find(record =>
+          String(record.event_id) === String(eventId) &&
+          String(record.member_id) === String(memberId)
+        );
         if (!Number.isInteger(lateMinutes) || lateMinutes < 0 ||
             (status === "late" && lateMinutes < 1) ||
             (status !== "late" && lateMinutes > 0)) {
@@ -67,14 +74,43 @@
           if (error) throw error;
           continue;
         }
-        const { error } = await getSupabase().from("attendance").upsert({
-          event_id: eventId,
-          member_id: memberId,
-          status,
-          late_minutes: lateMinutes,
-          excuse_reason: status === "absent" ? excuseReason : null,
-          recorded_by: getUserId()
-        }, { onConflict: "event_id,member_id" });
+        if (existing && !canEditExisting()) {
+          const unchanged = existing.status === status &&
+            Number(existing.late_minutes || 0) === lateMinutes &&
+            String(existing.excuse_reason || "") === String(status === "absent" ? excuseReason : "");
+          if (unchanged) continue;
+          if (!canRequestCorrection()) {
+            throw new Error("Ein bestehender Eintrag darf nicht direkt geändert werden.");
+          }
+          const note = prompt("Begründung für die gewünschte Korrektur (optional):", "");
+          if (note === null) continue;
+          const { error } = await getSupabase().from("attendance_correction_requests").insert({
+            event_id: eventId,
+            member_id: memberId,
+            requested_by: getUserId(),
+            current_status: existing.status,
+            proposed_status: status,
+            proposed_late_minutes: lateMinutes,
+            proposed_excuse_reason: status === "absent" ? excuseReason : null,
+            request_note: note.trim() || null
+          });
+          if (error) throw error;
+          continue;
+        }
+
+        const query = existing
+          ? getSupabase().from("attendance").update({
+              status, late_minutes: lateMinutes,
+              excuse_reason: status === "absent" ? excuseReason : null,
+              recorded_by: getUserId()
+            }).eq("event_id", eventId).eq("member_id", memberId)
+          : getSupabase().from("attendance").insert({
+              event_id: eventId, member_id: memberId, status,
+              late_minutes: lateMinutes,
+              excuse_reason: status === "absent" ? excuseReason : null,
+              recorded_by: getUserId()
+            });
+        const { error } = await query;
         if (error) throw error;
       }
       await reload();
@@ -91,8 +127,8 @@
     const button = $("saveServiceBookAttendance");
     const message = $("serviceBookAttendanceMessage");
     const eventId = getCurrentEventId();
-    if (!canManage()) {
-      message.textContent = "Nur Betreuer und Administratoren dürfen Anwesenheit speichern.";
+    if (!canEditExisting()) {
+      message.textContent = "Diese Anwesenheitskontrolle ist nur zur Ansicht verfügbar. Korrekturen müssen beantragt werden.";
       return;
     }
     if (!eventId) {
@@ -140,6 +176,9 @@
 
   function init(options = {}) {
     canManage = options.canManage || canManage;
+    canEditExisting = options.canEditExisting || canEditExisting;
+    canRequestCorrection = options.canRequestCorrection || canRequestCorrection;
+    getAttendance = options.getAttendance || getAttendance;
     showMessage = options.showMessage || showMessage;
     getSupabase = options.getSupabase || getSupabase;
     getUserId = options.getUserId || getUserId;
