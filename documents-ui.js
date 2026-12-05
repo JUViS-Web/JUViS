@@ -14,6 +14,7 @@
         <div class="grow">
           <b>${escapeHtml(doc.title)}</b>
           <small>${escapeHtml(doc.description || "")}</small>
+          <small class="muted">Sichtbarkeit: ${escapeHtml(({staff:"Leitung und Betreuer",members:"Mitglieder",guardians:"Erziehungsberechtigte",all:"Alle"})[doc.audience] || "Leitung und Betreuer")}</small>
           ${doc.url
             ? `<br><a href="${escapeHtml(doc.url)}"
                   target="_blank"
@@ -36,7 +37,8 @@
       const saved = await saveRecord("documents", {
         title: data.title,
         url: url || null,
-        description: data.description || null
+        description: data.description || null,
+        audience: data.audience || "staff"
       });
       if (saved) form.reset();
     };
