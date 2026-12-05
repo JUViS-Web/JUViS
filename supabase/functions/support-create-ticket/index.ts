@@ -1,4 +1,3 @@
-
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -38,6 +37,26 @@ Deno.serve(async (req: Request) => {
 
   try {
     const body = await req.json();
+    // Unsichtbares Honeypot-Feld: echte Nutzer lassen es leer, einfache Bots füllen es aus.
+    if (typeof body.website === "string" && body.website.trim()) {
+      return json({ success: true, message: "Anfrage entgegengenommen." }, 201);
+    }
+
+    const ip = req.headers.get("cf-connecting-ip") ??
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+    if (!ip) return json({ error: "Anfrage konnte nicht geprüft werden. Bitte später erneut versuchen." }, 503);
+    const ipHash = await sha256("JUVIS-SUPPORT-RATE:" + ip);
+    const { data: allowed, error: rateError } = await db.rpc("support_check_rate_limit", {
+      p_ip_hash: ipHash,
+    });
+    if (rateError) {
+      console.error("support rate limit check failed", rateError.message);
+      return json({ error: "Support ist momentan nicht verfügbar." }, 503);
+    }
+    if (allowed !== true) {
+      return json({ error: "Zu viele Anfragen von diesem Anschluss. Bitte warte eine Stunde und versuche es erneut." }, 429);
+    }
+
     const categoryMap: Record<string, string> = {
       "Login / Anmeldung": "login",
       "Fehler auf der Webseite": "website_error",
