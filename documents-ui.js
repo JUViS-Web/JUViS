@@ -4,6 +4,8 @@
   let escapeHtml = value => String(value ?? "");
   let makeRemoveButton = () => "";
   let saveRecord = async () => false;
+  let canUpload = () => false;
+  let getAllowedAudiences = () => ["staff"];
 
   function render() {
     const target = $("docList");
@@ -29,9 +31,21 @@
   function bindForm() {
     const form = $("docForm");
     if (!form) return;
+    form.hidden = !canUpload();
+    const audience = form.elements.audience;
+    const allowed = getAllowedAudiences();
+    if (audience) {
+      [...audience.options].forEach(option => { option.hidden = !allowed.includes(option.value); });
+      if (allowed.length && !allowed.includes(audience.value)) audience.value = allowed[0];
+    }
     form.onsubmit = async event => {
       event.preventDefault();
+      if (!canUpload()) return;
       const data = Object.fromEntries(new FormData(form).entries());
+      if (!getAllowedAudiences().includes(data.audience)) {
+        alert("Für diese Dokumentensichtbarkeit fehlt die Berechtigung.");
+        return;
+      }
       let url = (data.url || "").trim();
       if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
       const saved = await saveRecord("documents", {
@@ -49,6 +63,8 @@
     escapeHtml = options.escapeHtml || escapeHtml;
     makeRemoveButton = options.makeRemoveButton || makeRemoveButton;
     saveRecord = options.saveRecord || saveRecord;
+    canUpload = options.canUpload || canUpload;
+    getAllowedAudiences = options.getAllowedAudiences || getAllowedAudiences;
     bindForm();
   }
 
