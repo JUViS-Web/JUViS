@@ -17,6 +17,39 @@
     select.value = String(data.maintenance_mode);
   }
 
+
+  async function handleMemberLinkClick(event) {
+    const button = event.target.closest("[data-save-member-link]");
+    if (!button) return;
+    if (!canManageUsers()) {
+      showMessage("Du hast keine Berechtigung zur Kontenzuordnung.");
+      return;
+    }
+    const id = button.dataset.saveMemberLink;
+    const select = $("adminUsers").querySelector(`[data-member-link-user="${CSS.escape(id)}"]`);
+    const memberId = select?.value;
+    if (!memberId) {
+      $("adminMessage").textContent = "Bitte ein Mitglied auswählen.";
+      return;
+    }
+    if (!confirm("Dieses Benutzerkonto dem ausgewählten Mitglied zuordnen?")) return;
+
+    button.disabled = true;
+    try {
+      const { error } = await getSupabase().rpc("juvis_admin_link_member_account", {
+        target_user_id: id,
+        target_member_id: memberId
+      });
+      if (error) throw error;
+      $("adminMessage").textContent = "Mitgliedskonto wurde zugeordnet.";
+      await reloadData();
+      await loadUsers();
+    } catch (error) {
+      $("adminMessage").textContent = "Zuordnung fehlgeschlagen: " + error.message;
+      button.disabled = false;
+    }
+  }
+
   async function saveMaintenanceSettings() {
     const select = $("maintenanceToggle"), output = $("adminMessage");
     const button = $("saveMaintenance"), user = getUser();
@@ -70,6 +103,11 @@
           roles.push(["admin", "Administrator"]);
         }
         const protectedAdmin = currentRole === "admin" && !isAdmin();
+        const linkedMember = getMembers().find(member => String(member.auth_user_id || "") === String(id));
+        const canLinkMember = ["member","sonstige_funktion"].includes(currentRole);
+        const memberOptions = getMembers().filter(member =>
+          !member.leave_date && (!member.auth_user_id || String(member.auth_user_id) === String(id))
+        );
         return `
           <div class="entry">
             <div class="grow"><b>${escapeHtml(email)}</b><small>Benutzerrolle</small></div>
@@ -77,6 +115,17 @@
               ${roles.map(([value, label]) => `<option value="${value}" ${currentRole === value ? "selected" : ""}>${label}</option>`).join("")}
             </select>
             <button type="button" class="tiny" data-save-role="${escapeHtml(id)}" ${protectedAdmin ? "disabled" : ""}>Rolle speichern</button>
+            ${canLinkMember ? `
+              <div class="member-account-link">
+                <label>Mitgliedsprofil zuordnen</label>
+                <select data-member-link-user="${escapeHtml(id)}">
+                  <option value="">Mitglied auswählen …</option>
+                  ${memberOptions.map(member => `<option value="${escapeHtml(member.id)}" ${linkedMember?.id === member.id ? "selected" : ""}>${escapeHtml(member.first_name + " " + member.last_name)}</option>`).join("")}
+                </select>
+                <button type="button" class="tiny" data-save-member-link="${escapeHtml(id)}" ${linkedMember ? "disabled" : ""}>Mitglied zuordnen</button>
+                ${linkedMember ? `<small>Verknüpft mit: ${escapeHtml(linkedMember.first_name + " " + linkedMember.last_name)}</small>` : ""}
+              </div>
+            ` : ""}
           </div>`;
       }).join("");
     } catch (error) {
@@ -224,6 +273,7 @@
     escapeHtml = options.escapeHtml || escapeHtml;
     showMessage = options.showMessage || showMessage;
     $("adminUsers")?.addEventListener("click", handleUserRoleClick);
+    $("adminUsers")?.addEventListener("click", handleMemberLinkClick);
     $("createJuvisUserForm")?.addEventListener("submit", createUser);
     $("newUserRole")?.addEventListener("change", updateAccountLinkFields);
     $("newUserAdminOption")?.classList.toggle("hidden", !isAdmin());
