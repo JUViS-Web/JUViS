@@ -75,6 +75,8 @@
       return;
     }
     const selectedGroupIds = (selection?.groupIds || []).map(String);
+    const field = $("eventParticipantSettings");
+    if (field) field.hidden = false;
     const activeGroups = (cache.serviceGroups || []).filter(g => g.is_active || selectedGroupIds.includes(String(g.id)));
     if (groupWrap) {
       const checked = selection?.groupIds || [];
