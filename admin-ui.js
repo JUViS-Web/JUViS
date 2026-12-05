@@ -106,7 +106,7 @@
         const currentUser = getUser();
         const canDeleteTarget = (!currentUser || String(currentUser.id) !== String(id)) && !protectedAdmin;
         const linkedMember = getMembers().find(member => String(member.auth_user_id || "") === String(id));
-        const canLinkMember = ["member","sonstige_funktion","jugendsprecher","stv_jugendsprecher"].includes(currentRole);
+        const canLinkMember = ["admin","member","sonstige_funktion","jugendsprecher","stv_jugendsprecher"].includes(currentRole);
         const memberOptions = getMembers().filter(member =>
           !member.leave_date && (!member.auth_user_id || String(member.auth_user_id) === String(id))
         );
@@ -207,7 +207,7 @@
     const childrenWrap = $("newUserChildrenLinkWrap");
     const memberSelect = $("newUserMemberId");
     const childSelect = $("newUserChildIds");
-    const needsMember = ["member","sonstige_funktion","jugendsprecher","stv_jugendsprecher"].includes(role);
+    const needsMember = ["admin","member","sonstige_funktion","jugendsprecher","stv_jugendsprecher"].includes(role);
     const needsChildren = role === "erziehungsberechtigte";
     if (memberWrap) memberWrap.classList.toggle("hidden", !needsMember);
     if (childrenWrap) childrenWrap.classList.toggle("hidden", !needsChildren);
@@ -247,10 +247,10 @@
     const childMemberIds = values.role === "erziehungsberechtigte" && $("newUserChildIds")
       ? [...$("newUserChildIds").selectedOptions].map(option => option.value)
       : [];
-    const memberId = ["member", "sonstige_funktion", "jugendsprecher", "stv_jugendsprecher"].includes(values.role)
+    const memberId = ["admin", "member", "sonstige_funktion", "jugendsprecher", "stv_jugendsprecher"].includes(values.role)
       ? (values.member_id || null)
       : null;
-    if (["member","sonstige_funktion","jugendsprecher","stv_jugendsprecher"].includes(values.role) && !memberId) {
+    if (["admin","member","sonstige_funktion","jugendsprecher","stv_jugendsprecher"].includes(values.role) && !memberId) {
       status.textContent = "Bitte das zugehörige Mitglied auswählen.";
       return;
     }
