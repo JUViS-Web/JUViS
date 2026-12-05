@@ -605,70 +605,17 @@ window.JUVIS_CALENDAR_UI.bindEventForm({
   reload: load
 });
 
+window.JUVIS_FEGEDIENST_ACTIONS.init({
+  getSupabase: () => sb,
+  getUserId: () => user?.id
+});
+
 window.JUVIS_FEGEDIENST_UI.bindFormSubmit({
   canManage: admin,
   showMessage: msg,
   reload: load,
-  saveRecord: async ({ eventId, nobodySwept, notes, selectedMembers }) => {
-    const { data: existing, error: findError } = await sb
-      .from("fegedienst_records")
-      .select("id")
-      .eq("event_id", eventId)
-      .maybeSingle();
+  saveRecord: data => window.JUVIS_FEGEDIENST_ACTIONS.saveRecord(data)
 
-    if (findError) throw findError;
-
-    let recordId;
-
-    if (existing) {
-      const { error: updateError } = await sb
-        .from("fegedienst_records")
-        .update({
-          nobody_swept: nobodySwept,
-          notes: notes || null,
-          recorded_by: user.id,
-          updated_at: new Date().toISOString()
-        })
-        .eq("id", existing.id);
-
-      if (updateError) throw updateError;
-      recordId = existing.id;
-
-      const { error: deleteError } = await sb
-        .from("fegedienst_members")
-        .delete()
-        .eq("record_id", recordId);
-
-      if (deleteError) throw deleteError;
-    } else {
-      const { data: inserted, error: insertError } = await sb
-        .from("fegedienst_records")
-        .insert({
-          event_id: eventId,
-          nobody_swept: nobodySwept,
-          notes: notes || null,
-          recorded_by: user.id
-        })
-        .select("id")
-        .single();
-
-      if (insertError) throw insertError;
-      recordId = inserted.id;
-    }
-
-    if (selectedMembers.length > 0) {
-      const rows = selectedMembers.map(memberId => ({
-        record_id: recordId,
-        member_id: memberId
-      }));
-
-      const { error: membersError } = await sb
-        .from("fegedienst_members")
-        .insert(rows);
-
-      if (membersError) throw membersError;
-    }
-  }
 });
 
 
