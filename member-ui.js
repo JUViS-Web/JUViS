@@ -7,7 +7,6 @@
   let saveMember = async () => false;
   let reloadMembers = async () => {};
   let deleteMemberRecord = async () => { throw new Error("Löschfunktion nicht verfügbar."); };
-  let createAward = async () => false;
   let renderAll = null;
 
   function hideMemberPanels() {
@@ -233,26 +232,6 @@
     if (button) button.onclick = handleDeleteMember;
   }
 
-  async function handleAwardFormSubmit(event) {
-    event.preventDefault();
-
-    const form = event.target;
-    const data = getFormData(form);
-    const saved = await createAward({
-      member_id: data.member_id,
-      title: data.title.trim(),
-      awarded_on: data.awarded_on || null,
-      notes: data.notes || null
-    });
-
-    if (saved) form.reset();
-  }
-
-  function bindMemberAwardForm() {
-    const form = document.getElementById("awardForm");
-    if (form) form.onsubmit = handleAwardFormSubmit;
-  }
-
   function renderMemberLists(members, activeSearch, formerSearch) {
     const activeQuery = String(activeSearch || "").toLowerCase();
     const formerQuery = String(formerSearch || "").toLowerCase();
@@ -326,7 +305,6 @@
     saveMember = options.saveMember || (async () => false);
     reloadMembers = options.reloadMembers || (async () => {});
     deleteMemberRecord = options.deleteMemberRecord || (async () => { throw new Error("Löschfunktion nicht verfügbar."); });
-    createAward = options.createAward || (async () => false);
     renderAll = options.renderAll || null;
 
     const addButton = document.getElementById("addMemberButton");
@@ -340,7 +318,6 @@
     bindMemberFormButtons,
     bindMemberFormSubmit,
     bindDeleteMemberButton,
-    bindMemberAwardForm,
     renderMemberLists,
     bindFormerMembersPanel
   };
