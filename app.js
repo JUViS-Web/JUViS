@@ -80,11 +80,6 @@
     return permissions.hasPermission(role(), permission);
   }
 
-  function admin() {
-    // Übergangsfunktion für Module, deren Einzelrechte noch migriert werden.
-    return ["admin", "leader"].includes(profile?.role || "member");
-  }
-
   function isAdmin() {
     return hasPermission("system.manage");
   }
@@ -194,7 +189,7 @@
   }
 
 function renderFegedienst() {
-  window.JUVIS_FEGEDIENST_UI.render(cache, esc, admin());
+  window.JUVIS_FEGEDIENST_UI.render(cache, esc, hasPermission("services.create"));
 }
 
   function render() {
