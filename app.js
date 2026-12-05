@@ -778,6 +778,8 @@ window.JUVIS_CALENDAR_UI.bindEventForm({
       if (error) throw error;
       savedEventId = data.id;
     }
+    // Nicht berechtigte Terminbearbeiter dürfen den gespeicherten Teilnehmerkreis nicht verändern.
+    if (editingId && !hasPermission("events.manage_participants")) return true;
     const selection = window.JUVIS_SERVICE_GROUPS_UI.getEventSelection();
     const { error: participantError } = await sb.rpc("juvis_set_event_participants", {
       p_event_id: savedEventId,
