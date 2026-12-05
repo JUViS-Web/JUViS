@@ -31,83 +31,29 @@
     ? new Date(event.ends_at)
     : new Date(start.getTime() + 2 * 60 * 60 * 1000);
 
-  return `
-    <div style="
-      position:relative;
-      height:100%;
-      box-sizing:border-box;
-      margin:0;
-      padding:2px 25px 2px 4px;
-      background:${esc(event.color || "#c62828")};
-      color:white;
-      border-radius:5px;
-      font-size:11px;
-      line-height:12px;
-      overflow:visible;
-    ">
-      <b style="
-        display:block;
-        font-weight:800;
-        white-space:nowrap;
-        overflow:hidden;
-        text-overflow:ellipsis;
-      ">${esc(event.title)}</b>
+  const actions = showActions() ? `
+    <details style="position:absolute;right:3px;top:2px;z-index:20;">
+      <summary aria-label="Weitere Aktionen" style="cursor:pointer;list-style:none;font-size:19px;font-weight:bold;line-height:18px;padding:0 3px;">…</summary>
+      <div style="position:absolute;right:0;top:100%;min-width:145px;padding:6px;background:#222;border:1px solid #666;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:5px;">
+        ${canOpenServiceBook() ? `
+          <button type="button" data-open-service-book="${esc(event.id)}">Dienstbuch öffnen</button>
+        ` : ""}
+        ${admin() ? `
+          <button type="button" data-edit-event="${esc(event.id)}">Bearbeiten</button>
+          ${removeButton("events", event.id)}
+        ` : ""}
+      </div>
+    </details>` : "";
 
-      <span style="
-        display:block;
-        font-size:10px;
-        white-space:nowrap;
-      ">
+  return `
+    <div style="position:relative;height:100%;box-sizing:border-box;margin:0;padding:2px 25px 2px 4px;background:${esc(event.color || "#c62828")};color:white;border-radius:5px;font-size:11px;line-height:12px;overflow:visible;">
+      <b style="display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(event.title)}</b>
+      <span style="display:block;font-size:10px;white-space:nowrap;">
         ${start.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
         –
         ${end.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
       </span>
-
-      ${showActions() ? `
-      <details style="
-        position:absolute;
-        right:3px;
-        top:2px;
-        z-index:20;
-      ">
-        <summary aria-label="Weitere Aktionen" style="
-          cursor:pointer;
-          list-style:none;
-          font-size:19px;
-          font-weight:bold;
-          line-height:18px;
-          padding:0 3px;
-        ">…</summary>
-
-        <div style="
-          position:absolute;
-          right:0;
-          top:100%;
-          min-width:145px;
-          padding:6px;
-          background:#222;
-          border:1px solid #666;
-          border-radius:6px;
-          box-shadow:0 3px 10px rgba(0,0,0,.35);
-          display:flex;
-          flex-direction:column;
-          gap:5px;
-        ">
-          <button type="button"
-            data-open-service-book="${esc(event.id)}">
-            Dienstbuch öffnen
-          </button>
-          ` : ""}
-
-          ${admin() ? `
-            <button type="button" data-edit-event="${esc(event.id)}">
-              Bearbeiten
-            </button>
-            ${removeButton("events", event.id)}
-          ` : ""}
-        </div>
-      </details>
-      ` : ""}
+      ${actions}
     </div>
   `;
 };
