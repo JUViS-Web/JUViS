@@ -38,7 +38,8 @@
     clothing: "Bekleidung",
     docs: "Dokumente & Links",
     scanner: "QR-Scanner",
-    admin: "Administration"
+    admin: "Administration",
+    pushAdmin: "Mitteilungen senden"
   };
 
   window.addEventListener("error", e => {
@@ -93,6 +94,11 @@
   console.warn("Reiter konnte nicht gespeichert werden:", error);
 }
     
+    if (page === "pushAdmin" && !admin()) {
+      msg("Du hast keine Berechtigung, Push-Mitteilungen zu versenden.");
+      return;
+    }
+
     if (page === "admin" && !isAdmin()) {
       msg("Du hast keine Berechtigung für die Administration.");
       return;
@@ -294,6 +300,7 @@ window.JUVIS_SERVICE_BOOK_UI.bindBackButton(showPage);
       $("appView").classList.remove("hidden");
 
       $("adminNav").classList.toggle("hidden", !isAdmin());
+      $("pushAdminNav")?.classList.toggle("hidden", !admin());
 
       $("welcome").textContent =
         (authUser.email || "Angemeldet") +
@@ -324,7 +331,8 @@ const allowedPages = [
   "clothing",
   "docs",
   "scanner",
-  "admin"
+  "admin",
+  "pushAdmin"
 ];
 
 if (!allowedPages.includes(lastPage)) {
@@ -332,6 +340,9 @@ if (!allowedPages.includes(lastPage)) {
 }
 
 if (lastPage === "admin" && !isAdmin()) {
+  lastPage = "home";
+}
+if (lastPage === "pushAdmin" && !admin()) {
   lastPage = "home";
 }
 
@@ -669,6 +680,12 @@ window.JUVIS_EVENT_ACTIONS.init({
 
 window.JUVIS_ADMIN_UI.init({
   getSupabase: () => sb, getUser: () => user, isAdmin, escapeHtml: esc, showMessage: msg
+});
+
+window.JUVIS_PUSH_ADMIN_UI.init({
+  getSupabase: () => sb,
+  canSend: admin,
+  escapeHtml: esc
 });
 
 window.JUVIS_AWARDS_UI.init({
