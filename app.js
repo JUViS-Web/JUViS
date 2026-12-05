@@ -408,6 +408,7 @@ if (lastPage === "pushAdmin" && !canSendPush()) {
 
 showPage(lastPage);
       await load();
+      await window.JUVIS_ATTENDANCE_CORRECTIONS_UI?.load();
 
       if (isAdmin()) {
         await window.JUVIS_ADMIN_UI.loadMaintenanceSettings();
@@ -708,6 +709,14 @@ window.JUVIS_FEGEDIENST_UI.bindFormSubmit({
 
 
 
+
+window.JUVIS_ATTENDANCE_CORRECTIONS_UI.init({
+  getSupabase: () => sb,
+  canReview: () => hasPermission("attendance.correction_approve"),
+  getMember: memberId => cache.members.find(member => String(member.id) === String(memberId)),
+  getEvent: eventId => cache.events.find(event => String(event.id) === String(eventId)),
+  reloadData: load
+});
 
 window.JUVIS_ATTENDANCE_ACTIONS.init({
   canManage: () => hasPermission("attendance.create"),
