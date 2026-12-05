@@ -106,6 +106,32 @@
     return hasPermission("push.send_members");
   }
 
+  function canManageEvents() {
+    return hasPermission("events.create") || hasPermission("events.update");
+  }
+
+  function canAddTable(table) {
+    const permissions = {
+      events: "events.create",
+      exercises: "services.create",
+      clothing: "clothing.assign",
+      documents: "documents.upload",
+      member_awards: "members.update"
+    };
+    return Boolean(permissions[table] && hasPermission(permissions[table]));
+  }
+
+  function canDeleteTable(table) {
+    const permissions = {
+      events: "events.delete",
+      exercises: "services.delete",
+      clothing: "clothing.return",
+      documents: "documents.delete",
+      member_awards: "members.update"
+    };
+    return Boolean(permissions[table] && hasPermission(permissions[table]));
+  }
+
   function esc(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
       "&": "&amp;",
@@ -225,7 +251,7 @@ function renderCalendar() {
     getEvents: () => cache.events,
     calendarDate,
     calendarMode,
-    canManage: admin,
+    canManage: canManageEvents,
     removeButton,
     escapeHtml: esc
   });
@@ -239,6 +265,7 @@ function renderCalendar() {
   setCalendarDate: value => { calendarDate = value; },
   getCalendarMode: () => calendarMode,
   setCalendarMode: value => { calendarMode = value; },
+  canCreate: () => hasPermission("events.create"),
   render: renderCalendar
 });
 
@@ -249,7 +276,7 @@ function renderAttendance() {
 window.JUVIS_ATTENDANCE_UI.init({
   getMembers: () => cache.members,
   getAttendance: () => cache.attendance,
-  canManage: admin,
+  canManage: () => hasPermission("attendance.create"),
   escapeHtml: esc
 });
 
@@ -266,7 +293,7 @@ async function renderServiceBook() {
 window.JUVIS_SERVICE_BOOK_UI.init({
   getEvents: () => cache.events,
   getSupabase: () => sb,
-  canManage: admin,
+  canManage: () => hasPermission("services.update"),
   escapeHtml: esc,
   renderAttendance,
   renderServiceBookAttendance
@@ -276,14 +303,14 @@ window.JUVIS_SERVICE_BOOK_ATTENDANCE_UI.init({
   getMembers: () => cache.members,
   getAttendance: () => cache.attendance,
   getSupabase: () => sb,
-  canManage: admin,
+  canManage: () => hasPermission("attendance.update"),
   escapeHtml: esc
 });
 
 window.JUVIS_SERVICE_BOOK_ACTIONS.init({
   getSupabase: () => sb,
   getUserId: () => user?.id,
-  canManage: admin,
+  canManage: () => hasPermission("services.update"),
   refreshServiceBook: renderServiceBook
 });
 
@@ -294,7 +321,7 @@ async function renderAbsences() {
 window.JUVIS_ABSENCES_UI.init({
   getMembers: () => cache.members,
   getSupabase: () => sb,
-  canManage: admin,
+  canManage: () => hasPermission("attendance.view_all"),
   escapeHtml: esc
 });
 window.JUVIS_ABSENCES_UI.bindFilters(renderAbsences);
@@ -642,7 +669,8 @@ window.JUVIS_MEMBER_UI.bindMemberFormButtons();
 
 
 window.JUVIS_CALENDAR_UI.bindEventForm({
-  canManage: admin,
+  canCreate: () => hasPermission("events.create"),
+  canUpdate: () => hasPermission("events.update"),
   showMessage: msg,
   getFormData: formObj,
   saveEvent: async (eventData, editingId) => {
@@ -665,7 +693,7 @@ window.JUVIS_FEGEDIENST_ACTIONS.init({
 });
 
 window.JUVIS_FEGEDIENST_UI.bindFormSubmit({
-  canManage: admin,
+  canManage: () => hasPermission("services.create"),
   showMessage: msg,
   reload: load,
   saveRecord: data => window.JUVIS_FEGEDIENST_ACTIONS.saveRecord(data)
@@ -679,7 +707,7 @@ window.JUVIS_FEGEDIENST_UI.bindFormSubmit({
 
 
 window.JUVIS_ATTENDANCE_ACTIONS.init({
-  canManage: admin,
+  canManage: () => hasPermission("attendance.create"),
   showMessage: msg,
   getSupabase: () => sb,
   getUserId: () => user?.id,
@@ -694,7 +722,8 @@ window.JUVIS_ATTENDANCE_ACTIONS.init({
 window.JUVIS_DATA_LOADER.init({
   getSupabase: () => sb,
   getCache: () => cache,
-  canManage: admin,
+  canViewAttendance: () => hasPermission("attendance.view_all"),
+  canManageFegedienst: () => hasPermission("services.create"),
   render,
   showMessage: msg
 });
@@ -702,7 +731,8 @@ window.JUVIS_DATA_LOADER.init({
 window.JUVIS_DATA_ACTIONS.init({
   getSupabase: () => sb,
   getUserId: () => user?.id,
-  canManage: admin,
+  canAdd: canAddTable,
+  canDelete: canDeleteTable,
   showMessage: msg,
   clearMessage: clearMsg,
   reload: load,
@@ -711,7 +741,7 @@ window.JUVIS_DATA_ACTIONS.init({
 
 window.JUVIS_EVENT_ACTIONS.init({
   getEvents: () => cache.events,
-  canManage: admin,
+  canManage: () => hasPermission("events.update"),
   showMessage: msg,
   dateTimeLocalValue: value => window.JUVIS_DATE_UTILS.dateTimeLocalValue(value)
 });
@@ -752,7 +782,7 @@ window.JUVIS_CLOTHING_UI.init({
   getClothing: () => cache.clothing,
   getSupabase: () => sb,
   getUserId: () => user?.id,
-  canManage: admin,
+  canManage: () => hasPermission("clothing.assign"),
   escapeHtml: esc,
   formObject: formObj,
   makeRemoveButton: removeButton,
