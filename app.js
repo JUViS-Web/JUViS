@@ -95,10 +95,15 @@
   }
 
   function canSendPush() {
-    // Bis zur rollenabhängigen Empfängerbegrenzung nur Leitung/Admin freischalten.
-    // Jugendsprecher erhalten den Versand erst, wenn ausschließlich JF-Mitglieder
-    // als Empfänger technisch erzwungen werden.
+    return hasPermission("push.send_groups") || hasPermission("push.send_members");
+  }
+
+  function canSendPushBroad() {
     return hasPermission("push.send_groups");
+  }
+
+  function canSendPushMembers() {
+    return hasPermission("push.send_members");
   }
 
   function esc(value) {
@@ -717,7 +722,9 @@ window.JUVIS_ADMIN_UI.init({
 
 window.JUVIS_PUSH_ADMIN_UI.init({
   getSupabase: () => sb,
-  canSend: admin,
+  canSend: canSendPush,
+  canSendBroad: canSendPushBroad,
+  canSendMembers: canSendPushMembers,
   escapeHtml: esc
 });
 
