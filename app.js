@@ -505,6 +505,9 @@ showPage(lastPage);
     cache.clothing = [];
     cache.docs = [];
     cache.attendance = [];
+    cache.serviceGroups = [];
+    cache.serviceGroupMembers = [];
+    cache.eventParticipants = [];
 
     $("appView").classList.add("hidden");
     $("authView").classList.remove("hidden");
