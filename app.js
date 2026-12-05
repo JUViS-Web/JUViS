@@ -119,73 +119,13 @@
   }
 
   async function db(table) {
-    const orderColumn =
-      table === "events" ? "starts_at" :
-      table === "exercises" ? "planned_date" :
-      "created_at";
-
-    const { data, error } = await sb
-      .from(table)
-      .select("*")
-      .order(orderColumn, {
-        ascending: true,
-        nullsFirst: false
-      });
-
-    if (error) throw error;
-    return data || [];
+    return window.JUVIS_DATA_LOADER.db(table);
   }
 
-
-    
-  
-async function load() {
-  try {
-    [
-      cache.members,
-      cache.events,
-      cache.exercises,
-      cache.clothing,
-      cache.docs
-    ] = await Promise.all([
-      db("members"),
-      db("events"),
-      db("exercises"),
-      db("clothing"),
-      db("documents")
-    ]);
-
-    if (admin()) {
-      cache.attendance = await db("attendance");
-
-      const [records, members] = await Promise.all([
-        db("fegedienst_records"),
-        db("fegedienst_members")
-      ]);
-
-      cache.fegedienstRecords = records;
-      cache.fegedienstMembers = members;
-    } else {
-      cache.attendance = [];
-      cache.fegedienstRecords = [];
-      cache.fegedienstMembers = [];
-    }
-
-    try {
-      cache.awards = await db("member_awards");
-    } catch (error) {
-      cache.awards = [];
-      console.error(
-        "Auszeichnungen konnten nicht geladen werden:",
-        error
-      );
-    }
-
-    render();
-  } catch (error) {
-    msg("Daten konnten nicht geladen werden: " + error.message);
+  async function load() {
+    return window.JUVIS_DATA_LOADER.load();
   }
-}
+
 
   function removeButton(table, id) {
     return window.JUVIS_DATA_ACTIONS.removeButton(table, id);
@@ -825,6 +765,14 @@ window.JUVIS_ATTENDANCE_ACTIONS.init({
   render,
   renderServiceBook,
   showPage
+});
+
+window.JUVIS_DATA_LOADER.init({
+  getSupabase: () => sb,
+  getCache: () => cache,
+  canManage: admin,
+  render,
+  showMessage: msg
 });
 
 window.JUVIS_DATA_ACTIONS.init({
