@@ -158,6 +158,13 @@
   });
 }
 
+  function bindFilters(render) {
+    ["absenceMemberFilter", "absenceReasonFilter", "absenceFrom", "absenceTo"]
+      .forEach(id => {
+        document.getElementById(id)?.addEventListener("change", render);
+      });
+  }
+
   function init(options = {}) {
     getMembers = options.getMembers || (() => []);
     getSupabase = options.getSupabase || (() => null);
@@ -165,5 +172,5 @@
     escapeHtml = options.escapeHtml || (value => String(value ?? ""));
   }
 
-  window.JUVIS_ABSENCES_UI = { init, render };
+  window.JUVIS_ABSENCES_UI = { init, render, bindFilters };
 })();
