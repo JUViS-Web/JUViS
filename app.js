@@ -33,7 +33,7 @@
 };
 
   const labels = {
-    home: "Übersicht",
+    home: "Übersicht",\n    memberPortal: "Mein Bereich",
     messages: "Mitteilungen",
     members: "Mitglieder",
     events: "Dienstplan",
@@ -153,7 +153,7 @@
 
   function canAccessPage(page) {
     const rules = {
-      home: true,
+      home: true,\n      memberPortal: true,
       messages: hasPermission("messages.receive"),
       members: hasPermission("members.view_list") ||
         hasPermission("profile.view_own") || hasPermission("children.view_assigned"),
@@ -201,7 +201,7 @@
   console.warn("Reiter konnte nicht gespeichert werden:", error);
 }
     
-    if (page === "messages") {
+    if (page === "memberPortal") {\n      window.JUVIS_MEMBER_PORTAL_UI?.load().catch(error => msg("Mitgliederbereich konnte nicht geladen werden: " + error.message));\n    }\n\n    if (page === "messages") {
       window.JUVIS_MESSAGES_UI?.load();
     }
 
@@ -885,7 +885,7 @@ window.JUVIS_GUARDIAN_ABSENCE_UI.init({
   canReview: () => hasPermission("attendance.update")
 });
 
-window.JUVIS_MESSAGES_UI.init({
+window.JUVIS_MEMBER_PORTAL_UI.init({\n  getSupabase: () => sb,\n  getUser: () => user,\n  getRole: role,\n  getMembers: () => cache.members,\n  getEvents: () => cache.events,\n  getParticipants: () => cache.eventParticipants,\n  escapeHtml: esc\n});\n\nwindow.JUVIS_MESSAGES_UI.init({
   getSupabase: () => sb,
   getUser: () => user,
   canSend: () => hasPermission("messages.send_members") || hasPermission("messages.send_groups"),
