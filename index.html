@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="locker-inspection.css">
 <link rel="stylesheet" href="design.css?v=iphone-drawer-closefix-20261205-4">
 <link rel="stylesheet" href="support-admin.css">
+<link rel="stylesheet" href="dienstgruppen.css">
 </head>
 <body>
 <div id="authView" class="app auth">
@@ -53,6 +54,7 @@
     <button data-page="home" class="active"><span class="nav-icon">▦</span><span class="nav-label">Übersicht</span></button>
     <button data-page="members"><span class="nav-icon">♙</span><span class="nav-label">Mitglieder</span></button>
     <button data-page="events"><span class="nav-icon">▣</span><span class="nav-label">Dienstplan</span></button>
+    <button data-page="serviceGroups" id="serviceGroupsNav" class="hidden"><span class="nav-icon">▤</span><span class="nav-label">Dienstgruppen</span></button>
     <button data-page="messages"><span class="nav-icon">✉</span><span class="nav-label">Mitteilungen</span></button>
     <button data-page="attendance"><span class="nav-icon">✓</span><span class="nav-label">Anwesenheit</span></button>
     <button data-page="absences"><span class="nav-icon">◷</span><span class="nav-label">Fehlzeiten</span></button>
@@ -309,6 +311,34 @@
   </div>
 
 </section>
+<section id="serviceGroups" class="page hidden">
+  <div class="panel">
+    <h2>Dienstgruppen</h2>
+    <p class="muted">Erstelle dauerhafte Gruppen, die du bei mehreren Diensten und Veranstaltungen wiederverwenden kannst.</p>
+    <div class="service-group-layout">
+      <div class="panel">
+        <h3 id="serviceGroupFormTitle">Dienstgruppe erstellen</h3>
+        <form id="serviceGroupForm">
+          <label for="serviceGroupName">Name der Dienstgruppe</label>
+          <input id="serviceGroupName" maxlength="100" required placeholder="z. B. Leistungsspange">
+          <label for="serviceGroupDescription">Beschreibung (optional)</label>
+          <textarea id="serviceGroupDescription" rows="2" maxlength="500" placeholder="Wofür wird die Gruppe verwendet?"></textarea>
+          <label>Mitglieder zuordnen</label>
+          <div id="serviceGroupMemberPicker" class="service-group-member-picker"></div>
+          <div class="row">
+            <button type="submit" id="saveServiceGroupButton">Dienstgruppe speichern</button>
+            <button type="button" class="secondary" id="cancelServiceGroupEdit">Abbrechen</button>
+          </div>
+        </form>
+      </div>
+      <div>
+        <h3>Gespeicherte Dienstgruppen</h3>
+        <div id="serviceGroupList"><p class="muted">Dienstgruppen werden geladen …</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="events" class="page hidden">
 
   <div class="panel">
@@ -366,6 +396,24 @@
 
       <label>Beschreibung</label>
       <textarea name="description" rows="2"></textarea>
+
+      <div id="eventParticipantSettings" class="service-group-picker">
+        <label for="participantScope">Wer nimmt an diesem Termin teil?</label>
+        <select id="participantScope" name="participant_scope">
+          <option value="all">Alle Mitglieder</option>
+          <option value="groups">Bestimmte Dienstgruppen</option>
+          <option value="selected">Einzelne Mitglieder auswählen</option>
+        </select>
+        <div id="eventGroupPicker" class="service-group-picker" hidden>
+          <label>Dienstgruppen auswählen</label>
+          <div id="eventGroupOptions" class="service-group-member-picker"></div>
+        </div>
+        <div id="eventMemberPicker" class="service-group-picker" hidden>
+          <label>Mitglieder auswählen</label>
+          <div id="eventMemberOptions" class="service-group-member-picker"></div>
+        </div>
+        <p class="muted tiny">Die Teilnehmer werden für diesen Termin gespeichert. Spätere Änderungen an einer Dienstgruppe verändern bestehende Termine nicht.</p>
+      </div>
 
       <button type="submit">Dienst speichern</button>
     </form>
@@ -922,6 +970,7 @@
   <script src="member-ui.js?v=roles-20261205-2"></script>
   <script src="fegedienst-ui.js"></script>
 <script src="fegedienst-actions.js"></script>
+  <script src="dienstgruppen-ui.js?v=service-groups-20261205-1"></script>
   <script src="calendar-ui.js?v=roles-20261205-2"></script>
   <script src="attendance-ui.js?v=roles-20261205-2"></script>
   <script src="absences-ui.js?v=roles-20261205-2"></script>
