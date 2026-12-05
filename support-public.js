@@ -11,7 +11,7 @@
   $("createTicketForm").addEventListener("submit",async event=>{
     event.preventDefault();if(!client&&!ready())return;
     const button=$("createTicketButton");button.disabled=true;showStatus("createTicketStatus","Anfrage wird übermittelt …");
-    const payload={category:$("ticketCategory").value,subject:$("ticketSubject").value.trim(),description:$("ticketDescription").value.trim(),submitter_name:$("ticketName").value.trim(),contact_email:$("ticketEmail").value.trim()};
+    const payload={category:$("ticketCategory").value,subject:$("ticketSubject").value.trim(),description:$("ticketDescription").value.trim(),submitter_name:$("ticketName").value.trim(),contact_email:$("ticketEmail").value.trim(),website:$("ticketWebsite").value};
     try{
       const {data,error}=await client.functions.invoke("support-create-ticket",{body:payload});
       if(error)throw error;if(!data?.success||!data.ticket_number)throw new Error(data?.error||"Ticket konnte nicht erstellt werden.");
