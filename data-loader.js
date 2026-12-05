@@ -43,6 +43,7 @@
       ]);
 
       cache.eventParticipants = await db("event_participants");
+      cache.eventRegistrations = await db("event_registrations");
 
       if (canManageServiceGroups()) {
         const [groups, groupMembers] = await Promise.all([
