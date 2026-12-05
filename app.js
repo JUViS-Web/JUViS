@@ -765,6 +765,7 @@ window.JUVIS_FEGEDIENST_UI.bindFormSubmit({
 window.JUVIS_ATTENDANCE_CORRECTIONS_UI.init({
   getSupabase: () => sb,
   canReview: () => hasPermission("attendance.correction_approve"),
+  canView: () => ["admin","jf_wart","jf_stellvertreter"].includes(role()),
   getMember: memberId => cache.members.find(member => String(member.id) === String(memberId)),
   getEvent: eventId => cache.events.find(event => String(event.id) === String(eventId)),
   reloadData: load
