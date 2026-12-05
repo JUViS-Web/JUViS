@@ -2,6 +2,8 @@
   const $ = id => document.getElementById(id);
   let getSupabase = () => null;
   let canSend = () => false;
+  let canSendBroad = () => false;
+  let canSendMembers = () => false;
   let escapeHtml = value => String(value ?? "");
 
   function setStatus(message, isError = false) {
@@ -39,10 +41,22 @@
   }
 
   function updateTargetFields() {
-    const type = $("pushTargetType")?.value;
+    const select = $("pushTargetType");
+    if (!select) return;
+    const broad = canSendBroad();
+    [...select.options].forEach(option => {
+      option.hidden = !broad && option.value !== "roles";
+    });
+    if (!broad) select.value = "roles";
+    const type = select.value;
     $("pushRoleTargets")?.classList.toggle("hidden", type !== "roles");
     $("pushUserTargets")?.classList.toggle("hidden", type !== "users");
-    if (type === "users") loadUsers();
+    document.querySelectorAll('input[name="pushRole"]').forEach(input => {
+      const label = input.closest("label");
+      if (label) label.hidden = !broad && input.value !== "member";
+      input.checked = false;
+    });
+    if (type === "users" && broad) loadUsers();
   }
 
   async function send() {
@@ -61,15 +75,27 @@
 
     let target;
     if (type === "all") {
+      if (!canSendBroad()) {
+        setStatus("Du darfst nur an Mitglieder senden.", true);
+        return;
+      }
       target = { type: "all" };
     } else if (type === "roles") {
       const roles = [...document.querySelectorAll('input[name="pushRole"]:checked')].map(input => input.value);
+      if (!canSendBroad() && (roles.length !== 1 || roles[0] !== "member")) {
+        setStatus("Du darfst ausschließlich die Rolle Mitglied auswählen.", true);
+        return;
+      }
       if (!roles.length) {
         setStatus("Bitte mindestens eine Empfängerrolle auswählen.", true);
         return;
       }
       target = { type: "roles", roles };
     } else {
+      if (!canSendBroad()) {
+        setStatus("Du darfst keine einzelnen Benutzer auswählen.", true);
+        return;
+      }
       const userIds = [...document.querySelectorAll('input[name="pushUser"]:checked')].map(input => input.value);
       if (!userIds.length) {
         setStatus("Bitte mindestens einen Benutzer auswählen.", true);
@@ -102,11 +128,14 @@
   function init(options = {}) {
     getSupabase = options.getSupabase || getSupabase;
     canSend = options.canSend || canSend;
+    canSendBroad = options.canSendBroad || canSendBroad;
+    canSendMembers = options.canSendMembers || canSendMembers;
     escapeHtml = options.escapeHtml || escapeHtml;
     const nav = $("pushAdminNav");
     if (nav) nav.classList.toggle("hidden", !canSend());
     $("pushTargetType")?.addEventListener("change", updateTargetFields);
     $("sendPushNotification")?.addEventListener("click", send);
+    updateTargetFields();
   }
 
   window.JUVIS_PUSH_ADMIN_UI = { init, loadUsers };
