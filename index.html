@@ -52,6 +52,7 @@
   <nav class="nav" id="nav">
     <button type="button" id="mobileNavClose" class="secondary nav-close" aria-label="Menü schließen">✕ Menü schließen</button>
     <button data-page="home" class="active"><span class="nav-icon">▦</span><span class="nav-label">Übersicht</span></button>
+    <button data-page="memberPortal"><span class="nav-icon">♙</span><span class="nav-label">Mein Bereich</span></button>
     <button data-page="members"><span class="nav-icon">♙</span><span class="nav-label">Mitglieder</span></button>
     <button data-page="events"><span class="nav-icon">▣</span><span class="nav-label">Dienstplan</span></button>
     <button data-page="serviceGroups" id="serviceGroupsNav" class="hidden"><span class="nav-icon">▤</span><span class="nav-label">Dienstgruppen</span></button>
@@ -141,6 +142,17 @@
     <p id="guardianAbsenceStatus" class="muted" aria-live="polite"></p>
   </div>
   <div class="stats"><div class="stat">Mitglieder<b id="countMembers">–</b><span class="muted tiny">Datensätze</span></div><div class="stat">Dienste<b id="countEvents">–</b><span class="muted tiny">geplant</span></div><div class="stat">Bekleidung<b id="countClothing">–</b><span class="muted tiny">Einträge</span></div><div class="stat">Übungen<b id="countExercises">–</b><span class="muted tiny">geplant</span></div></div><div class="panel"><h2>Push-Mitteilungen</h2><p class="muted">Aktiviere Mitteilungen auf diesem Gerät, um wichtige Informationen der Jugendfeuerwehr direkt zu erhalten.</p><p id="pushNotificationStatus" class="muted" aria-live="polite">Status wird geprüft …</p><div class="row"><button type="button" id="enablePushNotifications">Mitteilungen aktivieren</button><button type="button" id="disablePushNotifications" class="secondary" disabled>Auf diesem Gerät ausschalten</button></div></div><div class="panel home-upcoming-panel"><h2>Nächste Dienste</h2><div id="upcoming"></div></div><div class="panel"><h2>Systemstatus</h2><p class="muted">JUVIS ist mit Supabase verbunden, sobald du die Zugangsdaten in <code>config.js</code> einträgst und das Datenbankschema ausführst.</p></div></section>
+<section id="memberPortal" class="page hidden">
+  <div class="panel">
+    <div class="row row-space-between">
+      <div><h2>Mein Bereich</h2><p class="muted">Persönliche Mitgliedsdaten und Rückmeldungen zu Veranstaltungen</p></div>
+      <button type="button" class="secondary" id="refreshMemberPortal">Aktualisieren</button>
+    </div>
+    <p id="memberPortalStatus" class="muted" aria-live="polite"></p>
+    <div id="memberPortalContent"><p class="muted">Mitgliedsdaten werden geladen …</p></div>
+  </div>
+</section>
+
 <section id="members" class="page hidden">
 
   <div class="panel">
@@ -967,7 +979,7 @@
 <script src="clothing-sizes.js"></script>
 <script src="clothing-ui.js"></script>
   <script src="date-utils.js"></script>
-  <script src="member-ui.js?v=roles-20261205-2"></script>
+  <script src="member-ui.js?v=roles-20261205-2"></script>\n  <script src="member-portal-ui.js?v=member-portal-20261205-1"></script>
   <script src="fegedienst-ui.js"></script>
 <script src="fegedienst-actions.js"></script>
   <script src="dienstgruppen-ui.js?v=service-groups-20261205-5"></script>
