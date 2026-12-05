@@ -774,7 +774,14 @@ window.JUVIS_DOCUMENTS_UI.init({
   getDocuments: () => cache.docs,
   escapeHtml: esc,
   makeRemoveButton: removeButton,
-  saveRecord: add
+  saveRecord: add,
+  canUpload: () => hasPermission("documents.upload"),
+  getAllowedAudiences: () => {
+    if (hasPermission("documents.update")) return ["staff","members","guardians","all"];
+    if (role() === "betreuer") return ["staff","members"];
+    if (["jugendsprecher","stv_jugendsprecher"].includes(role())) return ["members"];
+    return [];
+  }
 });
 
 window.JUVIS_CLOTHING_UI.init({
