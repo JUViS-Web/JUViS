@@ -4,11 +4,13 @@
     calendarDate,
     calendarMode,
     canManage,
+    canOpenServiceBook = () => false,
     removeButton,
     escapeHtml
   } = options;
   const $ = id => document.getElementById(id);
   const admin = canManage;
+  const showActions = () => admin() || canOpenServiceBook();
   const esc = escapeHtml;
   const container = $("calendarView");
   if (!container) return;
@@ -61,6 +63,7 @@
         ${end.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
       </span>
 
+      ${showActions() ? `
       <details style="
         position:absolute;
         right:3px;
@@ -94,6 +97,7 @@
             data-open-service-book="${esc(event.id)}">
             Dienstbuch öffnen
           </button>
+          ` : ""}
 
           ${admin() ? `
             <button type="button" data-edit-event="${esc(event.id)}">
@@ -103,6 +107,7 @@
           ` : ""}
         </div>
       </details>
+      ` : ""}
     </div>
   `;
 };
