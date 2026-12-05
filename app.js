@@ -345,7 +345,8 @@ window.JUVIS_ATTENDANCE_UI.init({
     msg("Korrekturantrag wurde an den Jugendfeuerwehrwart übermittelt.");
     return true;
   },
-  escapeHtml: esc
+  escapeHtml: esc,
+  getEventParticipants: () => cache.eventParticipants
 });
 
 
@@ -846,8 +847,7 @@ window.JUVIS_DATA_ACTIONS.init({
   showMessage: msg,
   clearMessage: clearMsg,
   reload: load,
-  escapeHtml: esc,
-  getEventParticipants: () => cache.eventParticipants
+  escapeHtml: esc
 });
 
 window.JUVIS_SERVICE_GROUPS_UI.init({
