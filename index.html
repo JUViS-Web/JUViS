@@ -9,7 +9,7 @@
 </head>
 <body>
 <div id="authView" class="app auth">
- <div class="top"><img class="logo" src="juvis-logo.png" alt="JUVIS-Logo"><div><div class="brand">JUVIS <span class="beta-badge">BETA</span></div><div class="sub">JUGENDFEUERWEHR · VERWALTUNG</div></div></div>
+ <div class="top"><img class="logo" src="juvis-logo.png" alt="JUVIS-Logo"><div><div class="brand">JUVIS <span class="beta-badge">BETA</span></div><div class="sub">JUGENDFEUERWEHR · VERWALTUNG</div></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Darstellung wechseln">Dark Mode</button></div>
  <div class="panel"><h1 id="authTitle">Anmelden</h1><p class="muted">Melde dich mit deinem persönlichen Konto an.</p><div id="authMessage" class="status hidden"></div>
   <label>E-Mail</label>
   <input id="username" type="email" autocomplete="username" placeholder="name@example.com">
@@ -37,7 +37,7 @@
   </div>
 </div>
 <div id="appView" class="app hidden">
- <header class="top"><img class="logo" src="juvis-logo.png" alt="JUVIS-Logo"><div><div class="brand">JUVIS <span class="beta-badge">BETA</span></div><div class="sub">JUGENDFEUERWEHR · VERWALTUNG</div></div><div class="pill" id="connection">Verbunden</div></header>
+ <header class="top"><img class="logo" src="juvis-logo.png" alt="JUVIS-Logo"><div><div class="brand">JUVIS <span class="beta-badge">BETA</span></div><div class="sub">JUGENDFEUERWEHR · VERWALTUNG</div></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Darstellung wechseln">Dark Mode</button><div class="pill" id="connection">Verbunden</div></header>
 <div class="layout" id="appLayout">
   <nav class="nav" id="nav">
     <button data-page="home" class="active"><span class="nav-icon">▦</span><span class="nav-label">Übersicht</span></button>
@@ -713,6 +713,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/html5-qrcode"></script>
+<script src="theme.js"></script>
 <script src="config.js"></script>
 <script src="maintenance.js"></script>
 <script src="clothing-sizes.js"></script>
