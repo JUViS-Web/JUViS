@@ -2362,3 +2362,14 @@ button.secondary,
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Der Schließen-Button darf nur im geöffneten Seitenmenü erscheinen */
+@media screen and (max-width: 720px) {
+  #appLayout.layout > nav#nav #mobileNavClose {
+    display: none !important;
+  }
+  #appLayout.layout.nav-open > nav#nav #mobileNavClose {
+    display: flex !important;
+  }
+}
