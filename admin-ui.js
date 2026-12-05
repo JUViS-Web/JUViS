@@ -103,6 +103,8 @@
           roles.push(["admin", "Administrator"]);
         }
         const protectedAdmin = currentRole === "admin" && !isAdmin();
+        const currentUser = getUser();
+        const canDeleteTarget = (!currentUser || String(currentUser.id) !== String(id)) && !protectedAdmin;
         const linkedMember = getMembers().find(member => String(member.auth_user_id || "") === String(id));
         const canLinkMember = ["member","sonstige_funktion","jugendsprecher","stv_jugendsprecher"].includes(currentRole);
         const memberOptions = getMembers().filter(member =>
@@ -115,6 +117,7 @@
               ${roles.map(([value, label]) => `<option value="${value}" ${currentRole === value ? "selected" : ""}>${label}</option>`).join("")}
             </select>
             <button type="button" class="tiny" data-save-role="${escapeHtml(id)}" ${protectedAdmin ? "disabled" : ""}>Rolle speichern</button>
+            ${canDeleteTarget ? `<button type="button" class="tiny danger" data-delete-user="${escapeHtml(id)}" data-delete-label="${escapeHtml(account.display_name || account.username || email)}">Benutzer löschen</button>` : ""}
             ${canLinkMember ? `
               <div class="member-account-link">
                 <label>Mitgliedsprofil zuordnen</label>
@@ -134,6 +137,32 @@
     }
   }
 
+  async function handleUserDeleteClick(event) {
+    const button = event.target.closest("[data-delete-user]");
+    if (!button) return;
+    if (!canManageUsers()) {
+      showMessage("Du hast keine Berechtigung, Benutzerkonten zu löschen.");
+      return;
+    }
+    const id = button.dataset.deleteUser;
+    const label = button.dataset.deleteLabel || "dieses Benutzerkonto";
+    if (!confirm("Benutzerkonto von " + label + " wirklich dauerhaft löschen? Der Mitgliederdatensatz bleibt erhalten.")) return;
+    button.disabled = true;
+    try {
+      const { data, error } = await getSupabase().functions.invoke("juvis-admin-delete-user", { body: { user_id: id } });
+      if (error) {
+        const detail = error.context?.json?.error || error.message;
+        throw new Error(detail || "Benutzerkonto konnte nicht gelöscht werden.");
+      }
+      if (!data?.success) throw new Error(data?.error || "Benutzerkonto konnte nicht gelöscht werden.");
+      $("adminMessage").textContent = data.warning || "Benutzerkonto wurde gelöscht.";
+      await reloadData();
+      await loadUsers();
+    } catch (error) {
+      $("adminMessage").textContent = "Löschen fehlgeschlagen: " + error.message;
+      button.disabled = false;
+    }
+  }
   async function handleUserRoleClick(event) {
     const button = event.target.closest("[data-save-role]");
     if (!button) return;
@@ -274,6 +303,7 @@
     showMessage = options.showMessage || showMessage;
     $("adminUsers")?.addEventListener("click", handleUserRoleClick);
     $("adminUsers")?.addEventListener("click", handleMemberLinkClick);
+    $("adminUsers")?.addEventListener("click", handleUserDeleteClick);
     $("createJuvisUserForm")?.addEventListener("submit", createUser);
     $("newUserRole")?.addEventListener("change", updateAccountLinkFields);
     $("newUserAdminOption")?.classList.toggle("hidden", !isAdmin());
