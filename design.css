@@ -2072,3 +2072,105 @@ button.secondary,
     font-size: 13px;
   }
 }
+
+
+/* iPhone: dauerhaft sichtbare, seitliche Mini-Navigation */
+@media (max-width: 720px) {
+  #appLayout.layout {
+    position: relative;
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+    align-items: start;
+    gap: 9px;
+  }
+
+  #appLayout > .nav {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 8px;
+    align-self: start;
+    width: 54px;
+    min-width: 0;
+    max-width: 54px;
+    gap: 7px;
+    margin: 0;
+    padding: 6px 3px;
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    background: var(--panel);
+    -webkit-backdrop-filter: saturate(115%) blur(var(--surface-blur));
+    backdrop-filter: saturate(115%) blur(var(--surface-blur));
+  }
+
+  #appLayout > .nav button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 4px;
+    margin: 0;
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  #appLayout > .nav .nav-icon {
+    flex: 0 0 auto;
+    width: auto;
+    font-size: 19px;
+  }
+
+  #appLayout > .nav .nav-label {
+    display: none;
+  }
+
+  #appLayout > main {
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* Menü-Button öffnet die Beschriftungen als seitliches Overlay */
+  #appLayout.nav-open > .nav {
+    position: absolute;
+    z-index: 20;
+    top: 0;
+    left: 0;
+    width: min(205px, calc(100vw - 80px));
+    max-width: min(205px, calc(100vw - 80px));
+    padding: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .22);
+  }
+
+  #appLayout.nav-open > .nav button {
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 10px 11px;
+    text-align: left;
+  }
+
+  #appLayout.nav-open > .nav .nav-icon {
+    flex: 0 0 22px;
+    width: 22px;
+  }
+
+  #appLayout.nav-open > .nav .nav-label {
+    display: inline;
+    overflow-wrap: anywhere;
+  }
+
+  #appLayout.nav-open > main {
+    grid-column: 2;
+  }
+
+  #appLayout .mainhead {
+    flex-wrap: wrap;
+  }
+
+  #appLayout .nav-toggle {
+    min-height: 36px;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+}
