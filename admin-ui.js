@@ -117,6 +117,47 @@
     }
   }
 
+
+  async function createUser(event) {
+    event.preventDefault();
+    const form = $("createJuvisUserForm");
+    const button = $("createJuvisUserButton");
+    const status = $("createJuvisUserStatus");
+    if (!form || !button || !status || !canManageUsers()) return;
+
+    const values = Object.fromEntries(new FormData(form).entries());
+    if (values.role === "admin" && !isAdmin()) {
+      status.textContent = "Nur Administratoren dürfen Administratorrechte vergeben.";
+      return;
+    }
+
+    button.disabled = true;
+    status.textContent = "Benutzerkonto wird erstellt …";
+    try {
+      const { data, error } = await getSupabase().functions.invoke("juvis-admin-create-user", {
+        body: {
+          display_name: values.display_name,
+          username: values.username,
+          email: values.email,
+          password: values.password,
+          role: values.role
+        }
+      });
+      if (error) {
+        const detail = error.context?.json?.error || error.message;
+        throw new Error(detail || "Benutzerkonto konnte nicht erstellt werden.");
+      }
+      if (!data?.success) throw new Error(data?.error || "Benutzerkonto konnte nicht erstellt werden.");
+      form.reset();
+      status.textContent = "Benutzerkonto wurde erstellt. Zugangsdaten sicher an die betreffende Person übermitteln.";
+      await loadUsers();
+    } catch (error) {
+      status.textContent = "Erstellen fehlgeschlagen: " + error.message;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   function init(options = {}) {
     getSupabase = options.getSupabase || getSupabase;
     getUser = options.getUser || getUser;
@@ -125,6 +166,8 @@
     escapeHtml = options.escapeHtml || escapeHtml;
     showMessage = options.showMessage || showMessage;
     $("adminUsers")?.addEventListener("click", handleUserRoleClick);
+    $("createJuvisUserForm")?.addEventListener("submit", createUser);
+    $("newUserAdminOption")?.classList.toggle("hidden", !isAdmin());
     $("saveMaintenance")?.addEventListener("click", saveMaintenanceSettings);
   }
 
