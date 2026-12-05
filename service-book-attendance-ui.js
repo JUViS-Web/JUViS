@@ -5,6 +5,7 @@
   let getAttendance = () => [];
   let getSupabase = () => null;
   let canManage = () => false;
+  let canView = () => false;
   let escapeHtml = value => String(value ?? "");
 
   function renderServiceBookAttendance() {
@@ -13,7 +14,7 @@
 
   if (!list) return;
 
-  if (!canManage()) {
+  if (!canView()) {
     list.innerHTML = '<p class="muted">Keine Berechtigung zur Anwesenheitskontrolle.</p>';
     return;
   }
@@ -65,6 +66,7 @@
           </div>
 
           <div class="sb-attendance-actions">
+${canManage() ? `
             <button type="button"
   class="sb-attendance-note"
   aria-label="Dienstbucheintrag erstellen">
@@ -77,6 +79,7 @@
               aria-label="Abwesenheit oder Verspätung bearbeiten">
               ◷
             </button>
+            ` : ""}
           </div>
         </div>
 
@@ -91,7 +94,7 @@
     `;
   }).join("") || '<p class="muted">Keine Mitglieder vorhanden.</p>';
 
-  list.querySelectorAll(".sb-attendance-note").forEach(button => {
+  if (canManage()) list.querySelectorAll(".sb-attendance-note").forEach(button => {
   button.addEventListener("click", async () => {
     const entry = button.closest("[data-service-book-entry]");
     const memberId = entry.dataset.serviceBookEntry;
@@ -221,7 +224,7 @@
   dialog.showModal();
 }
 
-  list.querySelectorAll("[data-service-book-clock]").forEach(button => {
+  if (canManage()) list.querySelectorAll("[data-service-book-clock]").forEach(button => {
     button.addEventListener("click", () => {
       openAttendanceDialog(
         button.closest("[data-service-book-entry]")
@@ -283,7 +286,7 @@
   $("serviceBookAttendanceDialogCancel").onclick = closeDialog;
 
   // Wischen: rechts = anwesend, links = abwesend.
-  list.querySelectorAll("[data-service-book-entry]").forEach(entry => {
+  if (canManage()) list.querySelectorAll("[data-service-book-entry]").forEach(entry => {
     let startX = null;
     let startY = null;
 
@@ -329,6 +332,7 @@
     getAttendance = options.getAttendance || (() => []);
     getSupabase = options.getSupabase || (() => null);
     canManage = options.canManage || (() => false);
+    canView = options.canView || (() => false);
     escapeHtml = options.escapeHtml || (value => String(value ?? ""));
   }
 
