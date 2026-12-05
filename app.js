@@ -510,6 +510,15 @@ if (calendarView) {
   });
 }
 
+
+$("mobileNavClose").addEventListener("click", () => {
+  const layout = $("appLayout");
+  layout.classList.remove("nav-open");
+  $("navToggle").setAttribute("aria-expanded", "false");
+  $("navToggle").setAttribute("aria-label", "Navigationsmenü öffnen");
+  $("navToggle").textContent = "☰ Menü";
+});
+
 $("navToggle").addEventListener("click", () => {
   const layout = $("appLayout");
   const mobile = window.matchMedia("(max-width: 720px)").matches;
