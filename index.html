@@ -696,6 +696,31 @@
   <div class="panel">
     <h2>Benutzerverwaltung</h2>
     <p class="muted">Verwalte die Konten und Berechtigungen der JUVIS-Benutzer.</p>
+    <form id="createJuvisUserForm" class="form-grid">
+      <h3>Neues Benutzerkonto</h3>
+      <label for="newUserDisplayName">Anzeigename</label>
+      <input id="newUserDisplayName" name="display_name" maxlength="100" required placeholder="Vorname Nachname">
+      <label for="newUserUsername">Benutzername</label>
+      <input id="newUserUsername" name="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9._-]+" required autocomplete="off">
+      <label for="newUserEmail">E-Mail-Adresse</label>
+      <input id="newUserEmail" name="email" type="email" maxlength="254" required autocomplete="email">
+      <label for="newUserPassword">Startpasswort (mindestens 10 Zeichen)</label>
+      <input id="newUserPassword" name="password" type="password" minlength="10" maxlength="256" required autocomplete="new-password">
+      <label for="newUserRole">Rolle</label>
+      <select id="newUserRole" name="role" required>
+        <option value="member">Mitglied</option>
+        <option value="jf_wart">Jugendfeuerwehrwart</option>
+        <option value="jf_stellvertreter">Stellvertreter Jugendfeuerwehrwart</option>
+        <option value="betreuer">Betreuer</option>
+        <option value="jugendsprecher">Jugendsprecher</option>
+        <option value="stv_jugendsprecher">Stellvertreter Jugendsprecher</option>
+        <option value="erziehungsberechtigte">Erziehungsberechtigte</option>
+        <option value="sonstige_funktion">Sonstige Funktion</option>
+        <option value="admin" id="newUserAdminOption" class="hidden">Administrator</option>
+      </select>
+      <button type="submit" id="createJuvisUserButton">Benutzerkonto erstellen</button>
+      <p id="createJuvisUserStatus" class="muted" aria-live="polite"></p>
+    </form>
     <div id="adminUsers">
       <p class="muted">Benutzerliste wird geladen …</p>
     </div>
