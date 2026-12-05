@@ -1710,3 +1710,195 @@ dialog {
     border-radius: 18px;
   }
 }
+
+
+/* JUVIS – iOS 27: dezentes Liquid-Glass, ohne harte Lichtakzente */
+:root {
+  --bg: #eef0f3;
+  --panel: rgba(255, 255, 255, .86);
+  --panel2: rgba(246, 247, 249, .92);
+  --line: rgba(105, 115, 128, .18);
+  --surface: rgba(226, 230, 235, .82);
+  --surface-blur: 16px;
+}
+:root[data-theme="dark"] {
+  --bg: #191c20;
+  --panel: rgba(39, 43, 48, .90);
+  --panel2: rgba(47, 52, 58, .94);
+  --line: rgba(220, 226, 234, .13);
+  --surface: rgba(60, 66, 73, .88);
+  --surface-blur: 16px;
+}
+
+/* Ruhiger Hintergrund mit sehr geringer Farbvariation */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100%;
+  background: var(--bg);
+}
+body {
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(128, 139, 154, .075), transparent 58%),
+    var(--bg);
+}
+.app {
+  width: 100%;
+  max-width: 1100px;
+  min-width: 0;
+  margin-inline: auto;
+  overflow-x: clip;
+}
+
+/* Verhindert, dass Grid- und Flex-Spalten den iPhone-Bildschirm verbreitern */
+.layout {
+  grid-template-columns: minmax(0, 215px) minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.layout > *,
+.grid2 > *,
+.stats > *,
+.row > *,
+.entry > *,
+.mainhead > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.grid2,
+.stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  max-width: 100%;
+}
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+table {
+  max-width: 100%;
+}
+.panel,
+.card,
+.entry,
+.member-card,
+form,
+fieldset {
+  min-width: 0;
+  max-width: 100%;
+}
+pre,
+code,
+.entry,
+.member-card,
+.panel,
+.card {
+  overflow-wrap: anywhere;
+}
+.table-wrap,
+.table-container,
+[role="table"] {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 720px) {
+  .app {
+    padding-inline: 10px;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .layout.nav-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid2,
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .row {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .mainhead {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+}
+
+/* Sanfte Glasflächen: dezente Transparenz und Unschärfe, keine Glanzkante */
+.top,
+.panel,
+.card,
+.stat,
+.auth,
+.juvis-dialog,
+dialog {
+  background-color: var(--panel);
+  border-color: var(--line);
+  -webkit-backdrop-filter: saturate(115%) blur(var(--surface-blur));
+  backdrop-filter: saturate(115%) blur(var(--surface-blur));
+}
+.top {
+  border-radius: 0 0 20px 20px;
+}
+.panel,
+.auth {
+  border-radius: 22px;
+  box-shadow: 0 5px 22px rgba(30, 38, 48, .055);
+}
+.card,
+.stat {
+  border-radius: 18px;
+  box-shadow: 0 3px 14px rgba(30, 38, 48, .04);
+}
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .stat,
+:root[data-theme="dark"] .auth {
+  box-shadow: 0 5px 22px rgba(0, 0, 0, .13);
+}
+.entry,
+.member-card,
+#serviceBookAttendanceList .sb-attendance-card {
+  background: var(--panel2);
+  border-color: var(--line);
+  border-radius: 17px;
+  box-shadow: none;
+}
+input,
+select,
+textarea {
+  background: var(--panel2);
+  border-color: var(--line);
+  border-radius: 15px;
+}
+button {
+  border-radius: 16px;
+  box-shadow: 0 2px 7px rgba(30, 38, 48, .08);
+}
+button.secondary,
+.theme-toggle {
+  background: var(--panel2);
+  border-color: var(--line);
+  border-radius: 15px;
+  box-shadow: none;
+}
+.nav button {
+  border-radius: 15px;
+}
+.nav button.active,
+.nav button[aria-current="page"] {
+  background: rgba(181, 35, 45, .095);
+  border-color: rgba(181, 35, 45, .18);
+}
+:root[data-theme="dark"] .nav button.active,
+:root[data-theme="dark"] .nav button[aria-current="page"] {
+  background: rgba(223, 66, 75, .16);
+  border-color: rgba(223, 66, 75, .23);
+}
