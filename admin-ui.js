@@ -3,6 +3,7 @@
   let getSupabase = () => null, getUser = () => null, isAdmin = () => false, canManageUsers = () => false;
   let escapeHtml = value => String(value ?? ""), showMessage = () => {};
   let getMembers = () => [];
+  let reloadData = async () => {};
 
   async function loadMaintenanceSettings() {
     const select = $("maintenanceToggle"), output = $("adminMessage");
@@ -110,6 +111,7 @@
       });
       if (error) throw error;
       $("adminMessage").textContent = "Benutzerrolle erfolgreich geändert.";
+      await reloadData();
       updateAccountLinkFields();
       await loadUsers();
     } catch (error) {
@@ -209,6 +211,7 @@
     isAdmin = options.isAdmin || isAdmin;
     canManageUsers = options.canManageUsers || canManageUsers;
     getMembers = options.getMembers || getMembers;
+    reloadData = options.reloadData || reloadData;
     escapeHtml = options.escapeHtml || escapeHtml;
     showMessage = options.showMessage || showMessage;
     $("adminUsers")?.addEventListener("click", handleUserRoleClick);
