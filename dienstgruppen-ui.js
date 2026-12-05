@@ -15,7 +15,7 @@
     }
     const [groups, memberships] = await Promise.all([
       getSupabase().from("service_groups").select("*").order("name"),
-      sb.from("service_group_members").select("*")
+      getSupabase().from("service_group_members").select("*")
     ]);
     if (groups.error) throw groups.error;
     if (memberships.error) throw memberships.error;
@@ -132,17 +132,17 @@
     try {
       let groupId = editingGroupId;
       if (groupId) {
-        const result = await sb.from("service_groups").update({name, description: description || null, updated_at: new Date().toISOString()}).eq("id", groupId);
+        const result = await getSupabase().from("service_groups").update({name, description: description || null, updated_at: new Date().toISOString()}).eq("id", groupId);
         if (result.error) throw result.error;
       } else {
-        const result = await sb.from("service_groups").insert({name, description: description || null}).select("id").single();
+        const result = await getSupabase().from("service_groups").insert({name, description: description || null}).select("id").single();
         if (result.error) throw result.error;
         groupId = result.data.id;
       }
-      const del = await sb.from("service_group_members").delete().eq("group_id", groupId);
+      const del = await getSupabase().from("service_group_members").delete().eq("group_id", groupId);
       if (del.error) throw del.error;
       if (memberIds.length) {
-        const ins = await sb.from("service_group_members").insert(memberIds.map(member_id => ({group_id: groupId, member_id})));
+        const ins = await getSupabase().from("service_group_members").insert(memberIds.map(member_id => ({group_id: groupId, member_id})));
         if (ins.error) throw ins.error;
       }
       showMessage(editingGroupId ? "Dienstgruppe aktualisiert." : "Dienstgruppe erstellt.");
@@ -176,7 +176,7 @@
       }
       if (del) {
         if (!confirm("Dienstgruppe wirklich löschen? Bereits erstellte Veranstaltungsteilnehmer bleiben unverändert.")) return;
-        const result = await sb.from("service_groups").delete().eq("id", del.dataset.deleteServiceGroup);
+        const result = await getSupabase().from("service_groups").delete().eq("id", del.dataset.deleteServiceGroup);
         if (result.error) showMessage("Dienstgruppe konnte nicht gelöscht werden: " + result.error.message);
         else { showMessage("Dienstgruppe gelöscht."); await reload(); }
       }
