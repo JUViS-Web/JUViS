@@ -242,7 +242,16 @@
     if (addButton) {
       addButton.hidden = !options.canCreate?.();
       addButton.onclick = () => {
-        $("eventFormPanel")?.classList.remove("hidden");
+        const form = $("eventForm");
+        if (form) form.reset();
+        window.editingEventId = null;
+        const panel = $("eventFormPanel");
+        if (panel) {
+          panel.classList.remove("hidden");
+          panel.querySelector("h2").textContent = "Dienst erstellen";
+          form?.querySelector('[type="submit"]') && (form.querySelector('[type="submit"]').textContent = "Dienst speichern");
+        }
+        window.JUVIS_SERVICE_GROUPS_UI?.renderEventPicker({scope:"all",groupIds:[],memberIds:[]});
       };
     }
 
