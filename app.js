@@ -309,6 +309,7 @@ function renderCalendar() {
     calendarDate,
     calendarMode,
     canManage: canManageEvents,
+    canOpenServiceBook: () => hasPermission("attendance.view_all"),
     removeButton,
     escapeHtml: esc
   });
