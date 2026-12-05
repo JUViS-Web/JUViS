@@ -2300,3 +2300,65 @@ button.secondary,
     pointer-events: none;
   }
 }
+
+
+/* iPhone-Menü: klarer Abstand zum Kopfbereich, mehr Platz und eigener Schließen-Knopf */
+@media screen and (max-width: 720px) {
+  #appLayout.layout.nav-open > nav#nav {
+    top: calc(env(safe-area-inset-top, 0px) + 150px) !important;
+    bottom: 12px !important;
+    left: 10px !important;
+    width: min(258px, calc(100vw - 76px)) !important;
+    max-width: min(258px, calc(100vw - 76px)) !important;
+    padding: 10px !important;
+    gap: 7px !important;
+    border-radius: 20px !important;
+  }
+
+  #mobileNavClose {
+    display: none;
+  }
+
+  #appLayout.layout.nav-open > nav#nav #mobileNavClose {
+    display: flex !important;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    align-items: center;
+    justify-content: center !important;
+    flex: 0 0 auto;
+    width: 100% !important;
+    min-height: 42px !important;
+    margin: 0 0 5px !important;
+    padding: 9px 10px !important;
+    border-radius: 12px !important;
+    background: var(--surface) !important;
+    font-size: 13px !important;
+  }
+
+  #appLayout.layout.nav-open > nav#nav button:not(#mobileNavClose) {
+    display: grid !important;
+    grid-template-columns: 24px minmax(0, 1fr);
+    align-items: center;
+    justify-content: start !important;
+    gap: 9px !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    padding: 9px 10px !important;
+    text-align: left !important;
+    white-space: normal !important;
+  }
+
+  #appLayout.layout.nav-open > nav#nav button:not(#mobileNavClose) .nav-icon {
+    width: 24px !important;
+    min-width: 24px;
+    text-align: center;
+  }
+
+  #appLayout.layout.nav-open > nav#nav button:not(#mobileNavClose) .nav-label {
+    display: block !important;
+    min-width: 0;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+}
