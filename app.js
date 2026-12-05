@@ -183,6 +183,8 @@
       if (page === "admin" || page === "pushAdmin") return;
       button.classList.toggle("hidden", !canAccessPage(page));
     });
+    const addEventButton = $("addEventButton");
+    if (addEventButton) addEventButton.hidden = !hasPermission("events.create");
     $("adminNav")?.classList.toggle("hidden", !canAccessPage("admin"));
     $("pushAdminNav")?.classList.toggle("hidden", !canAccessPage("pushAdmin"));
     $("supportAdminNav")?.classList.toggle("hidden", !canAccessPage("supportAdmin"));
