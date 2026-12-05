@@ -85,6 +85,28 @@
       <p id="guardianProfileStatus" class="muted" aria-live="polite"></p>
     </form>
   </div>
+  <div class="panel hidden" id="guardianAbsencePanel">
+    <h2>Abwesenheit melden</h2>
+    <p class="muted">Melde eine Abwesenheit für eines deiner zugeordneten Kinder.</p>
+    <form id="guardianAbsenceForm">
+      <label for="guardianAbsenceChild">Kind</label>
+      <select id="guardianAbsenceChild" name="member_id" required></select>
+      <label for="guardianAbsenceEvent">Dienst / Veranstaltung</label>
+      <select id="guardianAbsenceEvent" name="event_id" required></select>
+      <label for="guardianAbsenceReason">Grund</label>
+      <select id="guardianAbsenceReason" name="reason" required>
+        <option value="Krank">Krank</option>
+        <option value="Urlaub">Urlaub</option>
+        <option value="Familiärer Termin">Familiärer Termin</option>
+        <option value="Sonstiges">Sonstiges</option>
+      </select>
+      <label for="guardianAbsenceNote">Zusätzliche Angaben (optional)</label>
+      <textarea id="guardianAbsenceNote" name="note" maxlength="500" rows="2"></textarea>
+      <button type="submit" id="guardianAbsenceSubmit">Abwesenheit melden</button>
+    </form>
+    <div id="guardianAbsenceOwnList"></div>
+    <p id="guardianAbsenceStatus" class="muted" aria-live="polite"></p>
+  </div>
   <div class="stats"><div class="stat">Mitglieder<b id="countMembers">–</b><span class="muted tiny">Datensätze</span></div><div class="stat">Dienste<b id="countEvents">–</b><span class="muted tiny">geplant</span></div><div class="stat">Bekleidung<b id="countClothing">–</b><span class="muted tiny">Einträge</span></div><div class="stat">Übungen<b id="countExercises">–</b><span class="muted tiny">geplant</span></div></div><div class="panel"><h2>Push-Mitteilungen</h2><p class="muted">Aktiviere Mitteilungen auf diesem Gerät, um wichtige Informationen der Jugendfeuerwehr direkt zu erhalten.</p><p id="pushNotificationStatus" class="muted" aria-live="polite">Status wird geprüft …</p><div class="row"><button type="button" id="enablePushNotifications">Mitteilungen aktivieren</button><button type="button" id="disablePushNotifications" class="secondary" disabled>Auf diesem Gerät ausschalten</button></div></div><div class="panel home-upcoming-panel"><h2>Nächste Dienste</h2><div id="upcoming"></div></div><div class="panel"><h2>Systemstatus</h2><p class="muted">JUVIS ist mit Supabase verbunden, sobald du die Zugangsdaten in <code>config.js</code> einträgst und das Datenbankschema ausführst.</p></div></section>
 <section id="members" class="page hidden">
 
@@ -437,6 +459,10 @@
 
     <div id="absenceSummary"></div>
     <div id="absenceList"></div>
+    <div class="panel hidden" id="guardianAbsenceAdminPanel">
+      <h3>Abwesenheitsmeldungen der Erziehungsberechtigten</h3>
+      <div id="guardianAbsenceAdminList"></div>
+    </div>
   </div>
 </section>
 
@@ -855,6 +881,7 @@
 <script src="attendance-actions-ui.js"></script>
 <script src="attendance-corrections-ui.js"></script>
 <script src="profile-ui.js"></script>
+<script src="guardian-absence-ui.js"></script>
 <script src="push-ui.js?v=push-device-20261205-1"></script>
 <script src="push-admin-ui.js?v=push-admin-20261205-1"></script>
 <script src="app.js?v=push-device-20261205-1"></script>
