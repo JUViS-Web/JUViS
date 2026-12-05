@@ -39,7 +39,11 @@
       status.textContent = result?.emailPending
         ? "Profil gespeichert. Für die neue E-Mail-Adresse wurde eine Bestätigung angefordert."
         : "Kontaktdaten erfolgreich gespeichert.";
-      show();
+      if (result?.emailPending) {
+        form.elements.email.value = data.email;
+      } else {
+        show();
+      }
     } catch (error) {
       status.textContent = "Speichern fehlgeschlagen: " + error.message;
     } finally {
