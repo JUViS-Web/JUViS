@@ -90,11 +90,10 @@
   }
 
   function canSendPush() {
-    return (
-      hasPermission("push.send_members") ||
-      hasPermission("push.send_guardians") ||
-      hasPermission("push.send_groups")
-    );
+    // Bis zur rollenabhängigen Empfängerbegrenzung nur Leitung/Admin freischalten.
+    // Jugendsprecher erhalten den Versand erst, wenn ausschließlich JF-Mitglieder
+    // als Empfänger technisch erzwungen werden.
+    return hasPermission("push.send_groups");
   }
 
   function esc(value) {
