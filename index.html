@@ -67,7 +67,23 @@
       </div>
     </div>
     <div id="message" class="status hidden"></div>
- <section id="home" class="page"><div class="stats"><div class="stat">Mitglieder<b id="countMembers">–</b><span class="muted tiny">Datensätze</span></div><div class="stat">Dienste<b id="countEvents">–</b><span class="muted tiny">geplant</span></div><div class="stat">Bekleidung<b id="countClothing">–</b><span class="muted tiny">Einträge</span></div><div class="stat">Übungen<b id="countExercises">–</b><span class="muted tiny">geplant</span></div></div><div class="panel"><h2>Push-Mitteilungen</h2><p class="muted">Aktiviere Mitteilungen auf diesem Gerät, um wichtige Informationen der Jugendfeuerwehr direkt zu erhalten.</p><p id="pushNotificationStatus" class="muted" aria-live="polite">Status wird geprüft …</p><div class="row"><button type="button" id="enablePushNotifications">Mitteilungen aktivieren</button><button type="button" id="disablePushNotifications" class="secondary" disabled>Auf diesem Gerät ausschalten</button></div></div><div class="panel home-upcoming-panel"><h2>Nächste Dienste</h2><div id="upcoming"></div></div><div class="panel"><h2>Systemstatus</h2><p class="muted">JUVIS ist mit Supabase verbunden, sobald du die Zugangsdaten in <code>config.js</code> einträgst und das Datenbankschema ausführst.</p></div></section>
+ <section id="home" class="page">
+  <div class="panel hidden" id="guardianProfilePanel">
+    <h2>Mein Erziehungsberechtigten-Profil</h2>
+    <p class="muted">Hier kannst du deine eigenen Kontaktdaten pflegen.</p>
+    <form id="guardianProfileForm">
+      <label for="guardianDisplayName">Name</label>
+      <input id="guardianDisplayName" name="display_name" maxlength="100" required>
+      <label for="guardianEmail">E-Mail-Adresse</label>
+      <input id="guardianEmail" name="email" type="email" autocomplete="email">
+      <small class="muted">Eine neue E-Mail-Adresse muss anschließend bestätigt werden.</small>
+      <label for="guardianPhone">Telefonnummer</label>
+      <input id="guardianPhone" name="phone" type="tel" maxlength="40">
+      <button type="submit" id="saveGuardianProfile">Kontaktdaten speichern</button>
+      <p id="guardianProfileStatus" class="muted" aria-live="polite"></p>
+    </form>
+  </div>
+  <div class="stats"><div class="stat">Mitglieder<b id="countMembers">–</b><span class="muted tiny">Datensätze</span></div><div class="stat">Dienste<b id="countEvents">–</b><span class="muted tiny">geplant</span></div><div class="stat">Bekleidung<b id="countClothing">–</b><span class="muted tiny">Einträge</span></div><div class="stat">Übungen<b id="countExercises">–</b><span class="muted tiny">geplant</span></div></div><div class="panel"><h2>Push-Mitteilungen</h2><p class="muted">Aktiviere Mitteilungen auf diesem Gerät, um wichtige Informationen der Jugendfeuerwehr direkt zu erhalten.</p><p id="pushNotificationStatus" class="muted" aria-live="polite">Status wird geprüft …</p><div class="row"><button type="button" id="enablePushNotifications">Mitteilungen aktivieren</button><button type="button" id="disablePushNotifications" class="secondary" disabled>Auf diesem Gerät ausschalten</button></div></div><div class="panel home-upcoming-panel"><h2>Nächste Dienste</h2><div id="upcoming"></div></div><div class="panel"><h2>Systemstatus</h2><p class="muted">JUVIS ist mit Supabase verbunden, sobald du die Zugangsdaten in <code>config.js</code> einträgst und das Datenbankschema ausführst.</p></div></section>
 <section id="members" class="page hidden">
 
   <div class="panel">
@@ -836,6 +852,7 @@
 <script src="data-loader.js"></script>
 <script src="attendance-actions-ui.js"></script>
 <script src="attendance-corrections-ui.js"></script>
+<script src="profile-ui.js"></script>
 <script src="push-ui.js?v=push-device-20261205-1"></script>
 <script src="push-admin-ui.js?v=push-admin-20261205-1"></script>
 <script src="app.js?v=push-device-20261205-1"></script>
