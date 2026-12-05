@@ -53,8 +53,9 @@
     $("pushUserTargets")?.classList.toggle("hidden", type !== "users");
     document.querySelectorAll('input[name="pushRole"]').forEach(input => {
       const label = input.closest("label");
-      if (label) label.hidden = !broad && input.value !== "member";
-      input.checked = false;
+      const memberGroupRole = input.value === "member" || input.value === "sonstige_funktion";
+      if (label) label.hidden = !broad && !memberGroupRole;
+      input.checked = !broad && memberGroupRole;
     });
     if (type === "users" && broad) loadUsers();
   }
@@ -82,7 +83,7 @@
       target = { type: "all" };
     } else if (type === "roles") {
       const roles = [...document.querySelectorAll('input[name="pushRole"]:checked')].map(input => input.value);
-      if (!canSendBroad() && (roles.length !== 1 || roles[0] !== "member")) {
+      if (!canSendBroad() && (!roles.length || roles.some(role => !["member","sonstige_funktion"].includes(role)))) {
         setStatus("Du darfst ausschließlich die Rolle Mitglied auswählen.", true);
         return;
       }
