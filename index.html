@@ -60,7 +60,7 @@
       </div>
     </div>
     <div id="message" class="status hidden"></div>
- <section id="home" class="page"><div class="stats"><div class="stat">Mitglieder<b id="countMembers">–</b><span class="muted tiny">Datensätze</span></div><div class="stat">Dienste<b id="countEvents">–</b><span class="muted tiny">geplant</span></div><div class="stat">Bekleidung<b id="countClothing">–</b><span class="muted tiny">Einträge</span></div><div class="stat">Übungen<b id="countExercises">–</b><span class="muted tiny">geplant</span></div></div><div class="panel home-upcoming-panel"><h2>Nächste Dienste</h2><div id="upcoming"></div></div><div class="panel"><h2>Systemstatus</h2><p class="muted">JUVIS ist mit Supabase verbunden, sobald du die Zugangsdaten in <code>config.js</code> einträgst und das Datenbankschema ausführst.</p></div></section>
+ <section id="home" class="page"><div class="stats"><div class="stat">Mitglieder<b id="countMembers">–</b><span class="muted tiny">Datensätze</span></div><div class="stat">Dienste<b id="countEvents">–</b><span class="muted tiny">geplant</span></div><div class="stat">Bekleidung<b id="countClothing">–</b><span class="muted tiny">Einträge</span></div><div class="stat">Übungen<b id="countExercises">–</b><span class="muted tiny">geplant</span></div></div><div class="panel"><h2>Push-Mitteilungen</h2><p class="muted">Aktiviere Mitteilungen auf diesem Gerät, um wichtige Informationen der Jugendfeuerwehr direkt zu erhalten.</p><p id="pushNotificationStatus" class="muted" aria-live="polite">Status wird geprüft …</p><div class="row"><button type="button" id="enablePushNotifications">Mitteilungen aktivieren</button><button type="button" id="disablePushNotifications" class="secondary" disabled>Auf diesem Gerät ausschalten</button></div></div><div class="panel home-upcoming-panel"><h2>Nächste Dienste</h2><div id="upcoming"></div></div><div class="panel"><h2>Systemstatus</h2><p class="muted">JUVIS ist mit Supabase verbunden, sobald du die Zugangsdaten in <code>config.js</code> einträgst und das Datenbankschema ausführst.</p></div></section>
 <section id="members" class="page hidden">
 
   <div class="panel">
@@ -737,6 +737,7 @@
 <script src="data-actions-ui.js"></script>
 <script src="data-loader.js"></script>
 <script src="attendance-actions-ui.js"></script>
-  <script src="app.js?v=iphone-drawer-close-20261205-3"></script>
+<script src="push-ui.js?v=push-device-20261205-1"></script>
+<script src="app.js?v=push-device-20261205-1"></script>
 <script src="locker-inspection.js"></script>
 </body></html>
