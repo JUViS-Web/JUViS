@@ -1,7 +1,8 @@
 (() => {
   let getSupabase = () => null;
   let getCache = () => ({});
-  let canManage = () => false;
+  let canViewAttendance = () => false;
+  let canManageFegedienst = () => false;
   let render = () => {};
   let showMessage = () => {};
 
@@ -40,8 +41,13 @@
         db("documents")
       ]);
 
-      if (canManage()) {
+      if (canViewAttendance()) {
         cache.attendance = await db("attendance");
+      } else {
+        cache.attendance = [];
+      }
+
+      if (canManageFegedienst()) {
         const [records, members] = await Promise.all([
           db("fegedienst_records"),
           db("fegedienst_members")
@@ -49,7 +55,6 @@
         cache.fegedienstRecords = records;
         cache.fegedienstMembers = members;
       } else {
-        cache.attendance = [];
         cache.fegedienstRecords = [];
         cache.fegedienstMembers = [];
       }
@@ -70,7 +75,8 @@
   function init(options = {}) {
     getSupabase = options.getSupabase || getSupabase;
     getCache = options.getCache || getCache;
-    canManage = options.canManage || canManage;
+    canViewAttendance = options.canViewAttendance || canViewAttendance;
+    canManageFegedienst = options.canManageFegedienst || canManageFegedienst;
     render = options.render || render;
     showMessage = options.showMessage || showMessage;
   }
