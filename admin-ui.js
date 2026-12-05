@@ -1,0 +1,117 @@
+(() => {
+  const $ = id => document.getElementById(id);
+  let getSupabase = () => null, getUser = () => null, isAdmin = () => false;
+  let escapeHtml = value => String(value ?? ""), showMessage = () => {};
+
+  async function loadMaintenanceSettings() {
+    const select = $("maintenanceToggle"), output = $("adminMessage");
+    if (!select || !isAdmin()) return;
+    const { data, error } = await getSupabase().from("app_settings")
+      .select("maintenance_mode").eq("id", true).single();
+    if (error) {
+      if (output) output.textContent = "Einstellung konnte nicht geladen werden: " + error.message;
+      return;
+    }
+    select.value = String(data.maintenance_mode);
+  }
+
+  async function saveMaintenanceSettings() {
+    const select = $("maintenanceToggle"), output = $("adminMessage");
+    const button = $("saveMaintenance"), user = getUser();
+    if (!select || !output || !button || !isAdmin() || !user) return;
+    button.disabled = true;
+    output.textContent = "Wird gespeichert …";
+    try {
+      const { error } = await getSupabase().from("app_settings").update({
+        maintenance_mode: select.value === "true",
+        updated_at: new Date().toISOString(), updated_by: user.id
+      }).eq("id", true);
+      if (error) throw error;
+      output.textContent = "Einstellung erfolgreich gespeichert.";
+    } catch (error) {
+      output.textContent = "Speichern fehlgeschlagen: " + error.message;
+    } finally {
+      button.disabled = !getSupabase()?.auth;
+    }
+  }
+
+  async function loadUsers() {
+    const container = $("adminUsers");
+    if (!container || !isAdmin()) return;
+    container.innerHTML = '<p class="muted">Benutzer werden geladen …</p>';
+    try {
+      const { data, error } = await getSupabase().rpc("juvis_admin_list_users");
+      if (error) throw error;
+      if (!Array.isArray(data) || data.length === 0) {
+        container.innerHTML = '<p class="muted">Keine Benutzer gefunden.</p>';
+        return;
+      }
+      container.innerHTML = data.map(account => {
+        const id = account.user_id || account.id;
+        const email = account.email || "Keine E-Mail";
+        const currentRole = account.user_role || account.role || "member";
+        if (!id) return "";
+        return `
+          <div class="entry">
+            <div class="grow"><b>${escapeHtml(email)}</b><small>Benutzerrolle</small></div>
+            <select data-role-user="${escapeHtml(id)}">
+              <option value="member" ${currentRole === "member" ? "selected" : ""}>Mitglied</option>
+              <option value="leader" ${currentRole === "leader" ? "selected" : ""}>Betreuer</option>
+              <option value="admin" ${currentRole === "admin" ? "selected" : ""}>Administrator</option>
+            </select>
+            <button type="button" class="tiny" data-save-role="${escapeHtml(id)}">Rolle speichern</button>
+          </div>`;
+      }).join("");
+    } catch (error) {
+      container.innerHTML = '<p class="dangertext">Benutzer konnten nicht geladen werden.</p>';
+      $("adminMessage").textContent = "Benutzerverwaltung: " + error.message;
+    }
+  }
+
+  async function handleUserRoleClick(event) {
+    const button = event.target.closest("[data-save-role]");
+    if (!button) return;
+    if (!isAdmin()) {
+      showMessage("Nur Administratoren dürfen Benutzerrollen ändern.");
+      return;
+    }
+    const id = button.dataset.saveRole;
+    const select = $("adminUsers").querySelector(`[data-role-user="${CSS.escape(id)}"]`);
+    const user = getUser();
+    if (!select) return;
+    if (user && id === user.id && select.value !== "admin") {
+      $("adminMessage").textContent = "Du kannst dir selbst nicht die Administratorrolle entziehen.";
+      await loadUsers();
+      return;
+    }
+    if (!confirm("Benutzerrolle wirklich ändern?")) {
+      await loadUsers();
+      return;
+    }
+    button.disabled = true;
+    try {
+      const { error } = await getSupabase().rpc("juvis_admin_set_role", {
+        target_user_id: id, new_role: select.value
+      });
+      if (error) throw error;
+      $("adminMessage").textContent = "Benutzerrolle erfolgreich geändert.";
+      await loadUsers();
+    } catch (error) {
+      $("adminMessage").textContent = "Rollenänderung fehlgeschlagen: " + error.message;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function init(options = {}) {
+    getSupabase = options.getSupabase || getSupabase;
+    getUser = options.getUser || getUser;
+    isAdmin = options.isAdmin || isAdmin;
+    escapeHtml = options.escapeHtml || escapeHtml;
+    showMessage = options.showMessage || showMessage;
+    $("adminUsers")?.addEventListener("click", handleUserRoleClick);
+    $("saveMaintenance")?.addEventListener("click", saveMaintenanceSettings);
+  }
+
+  window.JUVIS_ADMIN_UI = { init, loadUsers, loadMaintenanceSettings };
+})();
