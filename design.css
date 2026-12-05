@@ -1520,3 +1520,71 @@ button.secondary {
 
 
 
+
+
+/* JUVIS – sachliches Farbsystem mit Light und Dark Mode */
+:root {
+  color-scheme: light;
+  --bg: #f2f3f5;
+  --panel: #ffffff;
+  --panel2: #f7f7f8;
+  --red: #b4232d;
+  --red2: #c52b35;
+  --text: #202329;
+  --muted: #68707a;
+  --line: #d9dde2;
+  --surface-blur: 0px;
+  --surface-radius: 9px;
+  --border: #d9dde2;
+  --surface: #f1f2f4;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17191c;
+  --panel: #222529;
+  --panel2: #292d32;
+  --red: #c52b35;
+  --red2: #df424b;
+  --text: #f0f1f2;
+  --muted: #a4aab2;
+  --line: #3a3f45;
+  --border: #3a3f45;
+  --surface: #30353a;
+}
+html, body { background: var(--bg); color: var(--text); }
+body { background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.top { background: var(--panel); border-bottom: 1px solid var(--line); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.panel, .card, .stat, .auth { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.panel { padding: 18px; }
+.card { padding: 14px; }
+.stat { background: var(--panel2); padding: 14px; border-radius: 8px; }
+button { background: var(--red); color: #fff; border: 1px solid var(--red); border-radius: 7px; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-weight: 600; }
+button::before { display: none; }
+button:active { transform: none; background: var(--red2); }
+button.primary, .auth-submit-button, #addMemberButton, #addEventButton { background: var(--red); border-color: var(--red); }
+button.secondary { background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
+button.secondary:active, button.secondary:hover { background: var(--surface); }
+input, select, textarea { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 7px; box-shadow: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--red); background: var(--panel); box-shadow: 0 0 0 2px rgba(181, 35, 45, .12); }
+select option { background: var(--panel); color: var(--text); }
+.nav button { border-radius: 7px; }
+.nav button:hover { background: var(--panel2); }
+.nav button.active, .nav button[aria-current="page"] { background: rgba(181, 35, 45, .10); color: var(--red2); border-color: rgba(181, 35, 45, .22); }
+.entry, .member-card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: none; }
+.entry:hover, .member-card:hover { background: var(--panel2); border-color: var(--red); }
+.member-card-icon { background: var(--panel2); color: var(--red); border-radius: 7px; }
+.beta-badge { background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; }
+.pill { background: var(--panel2); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; }
+.status { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 7px; }
+.juvis-dialog, dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 35px rgba(0,0,0,.18); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.juvis-dialog::backdrop, dialog::backdrop { background: rgba(0,0,0,.45); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.maintenance-notice { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--red); border-radius: 8px; box-shadow: none; }
+.maintenance-icon { background: var(--panel2); color: var(--red); border-radius: 7px; }
+.maintenance-notice h2, .maintenance-dates { color: var(--red) !important; }
+#serviceBookAttendanceList .sb-attendance-card { background: var(--panel); border-radius: 8px; box-shadow: none; }
+:root[data-theme="dark"] .attendance-entry.swipe-absent { background: #48272a; }
+:root[data-theme="dark"] .attendance-entry.swipe-present { background: #203b2d; }
+:root[data-theme="light"] .attendance-entry.swipe-absent { background: #f9e9ea; }
+:root[data-theme="light"] .attendance-entry.swipe-present { background: #e8f2eb; }
+.theme-toggle { flex: 0 0 auto; width: auto; min-width: 42px; min-height: 38px; margin-left: auto; padding: 7px 10px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 7px; font-size: 13px; font-weight: 500; box-shadow: none; }
+.theme-toggle:hover { background: var(--surface); }
