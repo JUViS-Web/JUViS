@@ -38,6 +38,7 @@
   }
 
   async function loadUsers() {
+    updateAccountLinkFields();
     const container = $("adminUsers");
     if (!container || !canManageUsers()) return;
     container.innerHTML = '<p class="muted">Benutzer werden geladen …</p>';
