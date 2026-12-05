@@ -39,6 +39,7 @@
   function render() {
     if (!canManage()) return;
     const cache = getCache();
+    memberCheckboxes($("serviceGroupMemberPicker"));
     const list = $("serviceGroupList");
     if (list) {
       list.innerHTML = (cache.serviceGroups || []).filter(g => g.is_active).map(group => {
@@ -73,12 +74,13 @@
       scope.value = "all";
       return;
     }
-    const activeGroups = (cache.serviceGroups || []).filter(g => g.is_active);
+    const selectedGroupIds = (selection?.groupIds || []).map(String);
+    const activeGroups = (cache.serviceGroups || []).filter(g => g.is_active || selectedGroupIds.includes(String(g.id)));
     if (groupWrap) {
       const checked = selection?.groupIds || [];
       groupWrap.innerHTML = activeGroups.map(g => {
         const count = (cache.serviceGroupMembers || []).filter(x => x.group_id === g.id).length;
-        return `<label class="service-group-member-option"><input type="checkbox" name="event-group" value="${esc(g.id)}" ${checked.includes(g.id) ? "checked" : ""}><span>${esc(g.name)} <small class="muted">(${count})</small></span></label>`;
+        return `<label class="service-group-member-option"><input type="checkbox" name="event-group" value="${esc(g.id)}" ${checked.includes(g.id) ? "checked" : ""}><span>${esc(g.name)}${g.is_active ? "" : " (archiviert)"} <small class="muted">(${count})</small></span></label>`;
       }).join("") || '<p class="muted">Es gibt noch keine aktiven Dienstgruppen.</p>';
     }
     if (memberWrap) memberCheckboxes(memberWrap, selection?.memberIds || [], "event-member");
@@ -175,10 +177,10 @@
         $("serviceGroupForm").scrollIntoView({behavior:"smooth",block:"start"});
       }
       if (del) {
-        if (!confirm("Dienstgruppe wirklich löschen? Bereits erstellte Veranstaltungsteilnehmer bleiben unverändert.")) return;
+        if (!confirm("Dienstgruppe archivieren? Bereits erstellte Veranstaltungsteilnehmer bleiben unverändert.")) return;
         const result = await getSupabase().from("service_groups").delete().eq("id", del.dataset.deleteServiceGroup);
         if (result.error) showMessage("Dienstgruppe konnte nicht gelöscht werden: " + result.error.message);
-        else { showMessage("Dienstgruppe gelöscht."); await reload(); }
+        else { showMessage("Dienstgruppe archiviert."); await reload(); }
       }
     };
   }
