@@ -584,7 +584,13 @@ $("navToggle").addEventListener("click", () => {
 
   // Formulare
   window.JUVIS_MEMBER_UI.init({
-    canManageMembers: admin,
+    canViewList: () => hasPermission("members.view_list"),
+    canCreateMembers: () => hasPermission("members.create"),
+    canEditAnyMember: () => hasPermission("members.update"),
+    canEditOwnProfile: () => hasPermission("profile.update_own_personal_data"),
+    canDeleteMembers: () => hasPermission("members.deactivate"),
+    canViewFormerMembers: () => hasPermission("members.view_former"),
+    canManageAwards: () => hasPermission("members.create"),
     showMessage: msg,
     getMember: memberId => cache.members.find(item => String(item.id) === String(memberId)),
     escapeHtml: esc,
