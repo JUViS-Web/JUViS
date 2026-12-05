@@ -3,6 +3,7 @@
   let getAttendance = () => [];
   let canManage = () => false;
   let escapeHtml = value => String(value ?? "");
+  const $ = id => document.getElementById(id);
 
   function render() {
   const list = $("attendanceList");
