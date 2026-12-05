@@ -373,6 +373,7 @@ window.JUVIS_SERVICE_BOOK_UI.init({
 window.JUVIS_SERVICE_BOOK_ATTENDANCE_UI.init({
   getMembers: () => cache.members,
   getAttendance: () => cache.attendance,
+  getEventParticipants: () => cache.eventParticipants,
   getSupabase: () => sb,
   canManage: () => hasPermission("attendance.update"),
   canView: () => hasPermission("attendance.view_all"),
