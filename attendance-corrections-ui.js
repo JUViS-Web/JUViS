@@ -2,6 +2,7 @@
   const $ = id => document.getElementById(id);
   let getSupabase = () => null;
   let canReview = () => false;
+  let canView = () => false;
   let getMember = () => null;
   let getEvent = () => null;
   let reloadData = async () => {};
@@ -20,8 +21,8 @@
     const panel = $("attendanceCorrectionPanel");
     const list = $("attendanceCorrectionList");
     if (!panel || !list) return;
-    panel.classList.toggle("hidden", !canReview());
-    if (!canReview()) return;
+    panel.classList.toggle("hidden", !canView());
+    if (!canView()) return;
 
     list.innerHTML = '<p class="muted">Korrekturanträge werden geladen …</p>';
     const { data, error } = await getSupabase()
@@ -62,14 +63,17 @@
             <p>Gewünscht: ${labelStatus(request.proposed_status)}${proposedDetails}</p>
             ${request.request_note ? '<small>Begründung: ' + esc(request.request_note) + '</small>' : ""}
           </div>
+          ${canReview() ? `
           <div class="row">
             <button type="button" data-correction-approve="${request.id}">Freigeben</button>
             <button type="button" class="secondary" data-correction-reject="${request.id}">Ablehnen</button>
           </div>
+          ` : '<small>Wartet auf Freigabe durch Jugendfeuerwehrwart oder Administrator.</small>'}
         </article>
       `;
     }).join("");
 
+    if (!canReview()) return;
     list.querySelectorAll("[data-correction-approve]").forEach(button => {
       button.addEventListener("click", () => review(button.dataset.correctionApprove, true));
     });
@@ -107,11 +111,12 @@
   function init(options = {}) {
     getSupabase = options.getSupabase || getSupabase;
     canReview = options.canReview || canReview;
+    canView = options.canView || canView;
     getMember = options.getMember || getMember;
     getEvent = options.getEvent || getEvent;
     reloadData = options.reloadData || reloadData;
     $("loadAttendanceCorrections")?.addEventListener("click", load);
-    $("attendanceCorrectionPanel")?.classList.toggle("hidden", !canReview());
+    $("attendanceCorrectionPanel")?.classList.toggle("hidden", !canView());
   }
 
   window.JUVIS_ATTENDANCE_CORRECTIONS_UI = { init, load };
