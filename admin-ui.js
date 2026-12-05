@@ -106,7 +106,7 @@
         const currentUser = getUser();
         const canDeleteTarget = (!currentUser || String(currentUser.id) !== String(id)) && !protectedAdmin;
         const linkedMember = getMembers().find(member => String(member.auth_user_id || "") === String(id));
-        const canLinkMember = ["admin","member","sonstige_funktion","jugendsprecher","stv_jugendsprecher"].includes(currentRole);
+        const canLinkMember = ["admin","member","sonstige_funktion","jugendsprecher","stv_jugendsprecher"].includes(currentRole) || storedRole === "leader";
         const memberOptions = getMembers().filter(member =>
           !member.leave_date && (!member.auth_user_id || String(member.auth_user_id) === String(id))
         );
