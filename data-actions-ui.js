@@ -1,13 +1,15 @@
 (() => {
   let getSupabase = () => null;
   let getUserId = () => null;
-  let canManage = () => false;
+  let canAdd = () => false;
+  let canDelete = () => false;
   let showMessage = () => {};
   let clearMessage = () => {};
   let reload = async () => {};
   let escapeHtml = value => String(value ?? "");
 
   function removeButton(table, id) {
+    if (!canDelete(table)) return "";
     return `
       <button type="button" class="tiny"
         data-delete="${escapeHtml(table)}"
@@ -18,7 +20,7 @@
   function bindDeleteButtons() {
     document.querySelectorAll("[data-delete]").forEach(button => {
       button.onclick = async () => {
-        if (!canManage()) {
+        if (!canDelete(button.dataset.delete)) {
           showMessage("Nur Betreuer und Administratoren dürfen Einträge löschen.");
           return;
         }
@@ -43,7 +45,7 @@
 
   async function add(table, data) {
     clearMessage();
-    if (!canManage()) {
+    if (!canAdd(table)) {
       showMessage("Du hast keine Berechtigung, Daten anzulegen. Bitte wende dich an die Administration.");
       return false;
     }
@@ -64,7 +66,8 @@
   function init(options = {}) {
     getSupabase = options.getSupabase || getSupabase;
     getUserId = options.getUserId || getUserId;
-    canManage = options.canManage || canManage;
+    canAdd = options.canAdd || canAdd;
+    canDelete = options.canDelete || canDelete;
     showMessage = options.showMessage || showMessage;
     clearMessage = options.clearMessage || clearMessage;
     reload = options.reload || reload;
