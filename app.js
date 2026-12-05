@@ -459,6 +459,7 @@ if (lastPage === "pushAdmin" && !canSendPush()) {
 
 showPage(lastPage);
       await load();
+      await window.JUVIS_GUARDIAN_ABSENCE_UI?.load();
       await window.JUVIS_ATTENDANCE_CORRECTIONS_UI?.load();
 
       if (isAdmin()) {
@@ -810,6 +811,15 @@ window.JUVIS_EVENT_ACTIONS.init({
   canManage: () => hasPermission("events.update"),
   showMessage: msg,
   dateTimeLocalValue: value => window.JUVIS_DATE_UTILS.dateTimeLocalValue(value)
+});
+
+window.JUVIS_GUARDIAN_ABSENCE_UI.init({
+  getSupabase: () => sb,
+  getUser: () => user,
+  getRole: role,
+  getMembers: () => cache.members,
+  getEvents: () => cache.events,
+  canReview: () => hasPermission("attendance.update")
 });
 
 window.JUVIS_PROFILE_UI.init({
