@@ -3,6 +3,7 @@
   let getCache = () => ({});
   let canViewAttendance = () => false;
   let canManageFegedienst = () => false;
+  let canManageServiceGroups = () => false;
   let render = () => {};
   let showMessage = () => {};
 
@@ -41,6 +42,20 @@
         db("documents")
       ]);
 
+      cache.eventParticipants = await db("event_participants");
+
+      if (canManageServiceGroups()) {
+        const [groups, groupMembers] = await Promise.all([
+          db("service_groups"),
+          db("service_group_members")
+        ]);
+        cache.serviceGroups = groups;
+        cache.serviceGroupMembers = groupMembers;
+      } else {
+        cache.serviceGroups = [];
+        cache.serviceGroupMembers = [];
+      }
+
       if (canViewAttendance()) {
         cache.attendance = await db("attendance");
       } else {
@@ -77,6 +92,7 @@
     getCache = options.getCache || getCache;
     canViewAttendance = options.canViewAttendance || canViewAttendance;
     canManageFegedienst = options.canManageFegedienst || canManageFegedienst;
+    canManageServiceGroups = options.canManageServiceGroups || canManageServiceGroups;
     render = options.render || render;
     showMessage = options.showMessage || showMessage;
   }
