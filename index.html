@@ -358,6 +358,14 @@
   </div>
 </dialog>
     <button type="button" id="saveAttendance">Anwesenheit speichern</button>
+
+    <div id="attendanceCorrectionPanel" class="panel hidden">
+      <h3>Offene Korrekturanträge</h3>
+      <p class="muted">Nur Jugendfeuerwehrwart und Administrator dürfen Anträge freigeben oder ablehnen.</p>
+      <button type="button" class="secondary" id="loadAttendanceCorrections">Anträge aktualisieren</button>
+      <div id="attendanceCorrectionList"></div>
+      <p id="attendanceCorrectionStatus" class="muted" aria-live="polite"></p>
+    </div>
     
 <button
   type="button"
@@ -827,6 +835,7 @@
 <script src="data-actions-ui.js"></script>
 <script src="data-loader.js"></script>
 <script src="attendance-actions-ui.js"></script>
+<script src="attendance-corrections-ui.js"></script>
 <script src="push-ui.js?v=push-device-20261205-1"></script>
 <script src="push-admin-ui.js?v=push-admin-20261205-1"></script>
 <script src="app.js?v=push-device-20261205-1"></script>
