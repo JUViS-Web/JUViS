@@ -1,5 +1,11 @@
 (() => {
-  let canManageMembers = () => false;
+  let canViewList = () => false;
+  let canCreateMembers = () => false;
+  let canEditAnyMember = () => false;
+  let canEditOwnProfile = () => false;
+  let canDeleteMembers = () => false;
+  let canViewFormerMembers = () => false;
+  let canManageAwards = () => false;
   let showMessage = () => {};
   let getMember = () => null;
   let escapeHtml = value => String(value ?? "");
@@ -15,8 +21,8 @@
   }
 
   function openNewMemberForm() {
-    if (!canManageMembers()) {
-      showMessage("Nur Betreuer und Administratoren dürfen Mitglieder anlegen.");
+    if (!canCreateMembers()) {
+      showMessage("Du hast keine Berechtigung, Mitglieder anzulegen.");
       return;
     }
 
@@ -64,6 +70,7 @@
       ["Einsatzposition", member.known_position || "Keine angegeben"],
       ["Spindnummer", member.locker_number || "Keine angegeben"],
       ["E-Mail", member.email || "Keine hinterlegt"],
+      ["Telefon", member.phone || "Keine Telefonnummer hinterlegt"],
       ["Notiz", member.notes || "Keine Notiz"]
     ];
 
@@ -78,6 +85,11 @@
 
     const panel = document.getElementById("memberDetailPanel");
     panel.dataset.memberId = member.id;
+    const editButton = document.getElementById("editMemberButton");
+    const deleteButton = document.getElementById("deleteMemberButton");
+    const canEditThisMember = canEditAnyMember() || canEditOwnProfile();
+    if (editButton) editButton.hidden = !canEditThisMember;
+    if (deleteButton) deleteButton.hidden = !canDeleteMembers();
     panel.classList.remove("hidden");
     panel.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -97,8 +109,9 @@
       return;
     }
 
-    if (!canManageMembers()) {
-      showMessage("Nur Betreuer und Administratoren dürfen Mitglieder bearbeiten.");
+    const ownProfileOnly = !canEditAnyMember() && canEditOwnProfile();
+    if (!canEditAnyMember() && !ownProfileOnly) {
+      showMessage("Du hast keine Berechtigung, dieses Profil zu bearbeiten.");
       return;
     }
 
@@ -117,7 +130,19 @@
     form.elements.known_position.value = member.known_position || "";
     form.elements.locker_number.value = member.locker_number || "";
     form.elements.email.value = member.email || "";
+    if (form.elements.phone) form.elements.phone.value = member.phone || "";
     form.elements.notes.value = member.notes || "";
+
+    // Mitglieder dürfen ausschließlich persönliche Kontaktdaten ändern.
+    ["first_name", "last_name", "join_date", "leave_date", "known_position", "locker_number", "notes"]
+      .forEach(name => {
+        if (form.elements[name]) form.elements[name].disabled = ownProfileOnly;
+      });
+    if (ownProfileOnly) {
+      form.elements.birth_date.disabled = false;
+      form.elements.email.disabled = false;
+      if (form.elements.phone) form.elements.phone.disabled = false;
+    }
 
     document.getElementById("memberFormPanel").classList.remove("hidden");
     document.getElementById("cancelMemberEdit").hidden = false;
@@ -150,17 +175,25 @@
     const form = event.target;
     const data = getFormData(form);
 
-    const memberData = {
-      first_name: data.first_name.trim(),
-      last_name: data.last_name.trim(),
-      birth_date: data.birth_date || null,
-      join_date: data.join_date || null,
-      leave_date: data.leave_date || null,
-      known_position: data.known_position.trim() || null,
-      locker_number: data.locker_number.trim() || null,
-      email: data.email || null,
-      notes: data.notes || null
-    };
+    const ownProfileOnly = !canEditAnyMember() && canEditOwnProfile();
+    const memberData = ownProfileOnly
+      ? {
+          birth_date: data.birth_date || null,
+          email: data.email || null,
+          phone: data.phone || null
+        }
+      : {
+          first_name: data.first_name.trim(),
+          last_name: data.last_name.trim(),
+          birth_date: data.birth_date || null,
+          join_date: data.join_date || null,
+          leave_date: data.leave_date || null,
+          known_position: data.known_position.trim() || null,
+          locker_number: data.locker_number.trim() || null,
+          email: data.email || null,
+          phone: data.phone || null,
+          notes: data.notes || null
+        };
 
     try {
       const editingId = window.editingMemberId;
@@ -191,8 +224,8 @@
   }
 
   async function handleDeleteMember() {
-    if (!canManageMembers()) {
-      showMessage("Nur Betreuer und Administratoren dürfen Mitglieder löschen.");
+    if (!canDeleteMembers()) {
+      showMessage("Du hast keine Berechtigung, Mitglieder zu löschen.");
       return;
     }
 
@@ -234,9 +267,19 @@
 
   function renderMemberLists(members, activeSearch, formerSearch) {
     const activeQuery = String(activeSearch || "").toLowerCase();
+    const addButton = document.getElementById("addMemberButton");
+    const formerButton = document.getElementById("showFormerMembersButton");
+    const awardsForm = document.getElementById("awardForm")?.closest(".panel");
+    const awardList = document.getElementById("awardList")?.closest(".panel");
+    if (addButton) addButton.hidden = !canCreateMembers();
+    if (formerButton) formerButton.hidden = !canViewFormerMembers();
+    if (awardsForm) awardsForm.hidden = !canManageAwards();
+    if (awardList) awardList.hidden = !canManageAwards();
+
+    const visibleMembers = canViewList() ? members : members.slice(0, 1);
     const formerQuery = String(formerSearch || "").toLowerCase();
 
-    document.getElementById("memberList").innerHTML = members
+    document.getElementById("memberList").innerHTML = visibleMembers
       .filter(member => !member.leave_date)
       .filter(member => `${member.first_name} ${member.last_name}`.toLowerCase().includes(activeQuery))
       .map(member => `
@@ -253,7 +296,7 @@
         </button>
       `).join("") || '<p class="muted">Keine Mitglieder gefunden.</p>';
 
-    document.getElementById("formerMemberList").innerHTML = members
+    document.getElementById("formerMemberList").innerHTML = (canViewFormerMembers() ? members : [])
       .filter(member => !!member.leave_date)
       .filter(member => `${member.first_name} ${member.last_name}`.toLowerCase().includes(formerQuery))
       .map(member => `
@@ -297,7 +340,13 @@
   }
 
   function init(options = {}) {
-    canManageMembers = options.canManageMembers || (() => false);
+    canViewList = options.canViewList || (() => false);
+    canCreateMembers = options.canCreateMembers || (() => false);
+    canEditAnyMember = options.canEditAnyMember || (() => false);
+    canEditOwnProfile = options.canEditOwnProfile || (() => false);
+    canDeleteMembers = options.canDeleteMembers || (() => false);
+    canViewFormerMembers = options.canViewFormerMembers || (() => false);
+    canManageAwards = options.canManageAwards || (() => false);
     showMessage = options.showMessage || (() => {});
     getMember = options.getMember || (() => null);
     escapeHtml = options.escapeHtml || (value => String(value ?? ""));
