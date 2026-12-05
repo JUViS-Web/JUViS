@@ -42,7 +42,8 @@
     docs: "Dokumente & Links",
     scanner: "QR-Scanner",
     admin: "Administration",
-    pushAdmin: "Mitteilungen senden",\n    supportAdmin: "Support-Tickets"
+    pushAdmin: "Mitteilungen senden",
+    supportAdmin: "Support-Tickets"
   };
 
   window.addEventListener("error", e => {
@@ -165,7 +166,8 @@
       serviceBook: hasPermission("attendance.view_all"),
       lockerInspection: ["admin","leader","jf_wart","jf_stellvertreter","betreuer","member","sonstige_funktion"].includes(role()),
       admin: isAdmin() || canManageUsers(),
-      pushAdmin: canSendPush(),\n      supportAdmin: isAdmin()
+      pushAdmin: canSendPush(),
+      supportAdmin: isAdmin()
     };
     return Boolean(rules[page]);
   }
@@ -177,7 +179,8 @@
       button.classList.toggle("hidden", !canAccessPage(page));
     });
     $("adminNav")?.classList.toggle("hidden", !canAccessPage("admin"));
-    $("pushAdminNav")?.classList.toggle("hidden", !canAccessPage("pushAdmin"));\n    $("supportAdminNav")?.classList.toggle("hidden", !canAccessPage("supportAdmin"));
+    $("pushAdminNav")?.classList.toggle("hidden", !canAccessPage("pushAdmin"));
+    $("supportAdminNav")?.classList.toggle("hidden", !canAccessPage("supportAdmin"));
   }
 
   function showPage(page) {
