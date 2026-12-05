@@ -62,15 +62,39 @@
   }
 
   function role() {
-    return profile?.role || "member";
+    const currentRole = profile?.role || "member";
+
+    // Abwärtskompatibilität für bestehende Konten aus dem alten Rollensystem.
+    if (currentRole === "leader") return "betreuer";
+
+    return currentRole;
+  }
+
+  function hasPermission(permission) {
+    const permissions = window.JUVIS_PERMISSIONS;
+    if (!permissions || typeof permissions.hasPermission !== "function") {
+      console.error("JUVIS-Berechtigungssystem wurde nicht geladen.");
+      return false;
+    }
+
+    return permissions.hasPermission(role(), permission);
   }
 
   function admin() {
-    return ["admin", "leader"].includes(role());
+    // Übergangsfunktion für Module, deren Einzelrechte noch migriert werden.
+    return ["admin", "leader"].includes(profile?.role || "member");
   }
 
   function isAdmin() {
-    return role() === "admin";
+    return hasPermission("system.manage");
+  }
+
+  function canSendPush() {
+    return (
+      hasPermission("push.send_members") ||
+      hasPermission("push.send_guardians") ||
+      hasPermission("push.send_groups")
+    );
   }
 
   function esc(value) {
@@ -94,7 +118,7 @@
   console.warn("Reiter konnte nicht gespeichert werden:", error);
 }
     
-    if (page === "pushAdmin" && !admin()) {
+    if (page === "pushAdmin" && !canSendPush()) {
       msg("Du hast keine Berechtigung, Push-Mitteilungen zu versenden.");
       return;
     }
@@ -300,16 +324,12 @@ window.JUVIS_SERVICE_BOOK_UI.bindBackButton(showPage);
       $("appView").classList.remove("hidden");
 
       $("adminNav").classList.toggle("hidden", !isAdmin());
-      $("pushAdminNav")?.classList.toggle("hidden", !admin());
+      $("pushAdminNav")?.classList.toggle("hidden", !canSendPush());
 
       $("welcome").textContent =
         (authUser.email || "Angemeldet") +
         " · Rolle: " +
-        ({
-          admin: "Administration",
-          leader: "Betreuung",
-          member: "Mitglied"
-        }[role()] || "Mitglied");
+        window.JUVIS_PERMISSIONS.getRoleLabel(role());
 
       $("connection").textContent = "Angemeldet";
 
@@ -342,7 +362,7 @@ if (!allowedPages.includes(lastPage)) {
 if (lastPage === "admin" && !isAdmin()) {
   lastPage = "home";
 }
-if (lastPage === "pushAdmin" && !admin()) {
+if (lastPage === "pushAdmin" && !canSendPush()) {
   lastPage = "home";
 }
 
