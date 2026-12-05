@@ -141,7 +141,44 @@
     return Object.fromEntries(new FormData(form).entries());
   }
 
+  function canAccessPage(page) {
+    const rules = {
+      home: true,
+      members: hasPermission("members.view_list") ||
+        hasPermission("profile.view_own") || hasPermission("children.view_assigned"),
+      events: hasPermission("services.view") || hasPermission("events.view") ||
+        hasPermission("children.services.view"),
+      fegedienst: hasPermission("services.create"),
+      clothing: hasPermission("clothing.view") || hasPermission("clothing.assign") ||
+        hasPermission("equipment.view_stock"),
+      docs: hasPermission("documents.view") || hasPermission("documents.view_shared") ||
+        hasPermission("documents.view_released"),
+      scanner: hasPermission("clothing.assign") || hasPermission("equipment.view_stock"),
+      attendance: hasPermission("attendance.view_all") || hasPermission("attendance.create"),
+      absences: hasPermission("attendance.view_all") || hasPermission("children.absence.report"),
+      serviceBook: hasPermission("attendance.view_all"),
+      lockerInspection: ["admin","leader","jf_wart","jf_stellvertreter","betreuer","member","sonstige_funktion"].includes(role()),
+      admin: isAdmin() || canManageUsers(),
+      pushAdmin: canSendPush()
+    };
+    return Boolean(rules[page]);
+  }
+
+  function updateRoleNavigation() {
+    document.querySelectorAll("#nav button[data-page]").forEach(button => {
+      const page = button.dataset.page;
+      if (page === "admin" || page === "pushAdmin") return;
+      button.classList.toggle("hidden", !canAccessPage(page));
+    });
+    $("adminNav")?.classList.toggle("hidden", !canAccessPage("admin"));
+    $("pushAdminNav")?.classList.toggle("hidden", !canAccessPage("pushAdmin"));
+  }
+
   function showPage(page) {
+    if (!canAccessPage(page)) {
+      msg("Du hast keine Berechtigung für diesen Bereich.");
+      return;
+    }
     try {
   localStorage.setItem("juvis_last_page", page);
 } catch (error) {
@@ -357,9 +394,8 @@ window.JUVIS_SERVICE_BOOK_UI.bindBackButton(showPage);
       $("authView").classList.add("hidden");
       $("appView").classList.remove("hidden");
 
-      $("adminNav").classList.toggle("hidden", !isAdmin() && !canManageUsers());
+      updateRoleNavigation();
       $("technicalMaintenancePanel").hidden = !isAdmin();
-      $("pushAdminNav")?.classList.toggle("hidden", !canSendPush());
 
       $("welcome").textContent =
         (authUser.email || "Angemeldet") +
