@@ -8,7 +8,7 @@
     document.querySelectorAll("[data-edit-event]").forEach(button => {
       button.onclick = () => {
         if (!canManage()) {
-          showMessage("Nur Betreuer und Administratoren dürfen Dienste bearbeiten.");
+          showMessage("Du hast keine Berechtigung, Dienste zu bearbeiten.");
           return;
         }
 
