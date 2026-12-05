@@ -89,6 +89,11 @@
     return hasPermission("system.manage");
   }
 
+  function canManageUsers() {
+    return hasPermission("users.create_accounts") &&
+      hasPermission("users.assign_roles");
+  }
+
   function canSendPush() {
     // Bis zur rollenabhängigen Empfängerbegrenzung nur Leitung/Admin freischalten.
     // Jugendsprecher erhalten den Versand erst, wenn ausschließlich JF-Mitglieder
@@ -122,8 +127,8 @@
       return;
     }
 
-    if (page === "admin" && !isAdmin()) {
-      msg("Du hast keine Berechtigung für die Administration.");
+    if (page === "admin" && !isAdmin() && !canManageUsers()) {
+      msg("Du hast keine Berechtigung für die Benutzerverwaltung.");
       return;
     }
 
@@ -322,7 +327,8 @@ window.JUVIS_SERVICE_BOOK_UI.bindBackButton(showPage);
       $("authView").classList.add("hidden");
       $("appView").classList.remove("hidden");
 
-      $("adminNav").classList.toggle("hidden", !isAdmin());
+      $("adminNav").classList.toggle("hidden", !isAdmin() && !canManageUsers());
+      $("technicalMaintenancePanel").hidden = !isAdmin();
       $("pushAdminNav")?.classList.toggle("hidden", !canSendPush());
 
       $("welcome").textContent =
@@ -358,7 +364,7 @@ if (!allowedPages.includes(lastPage)) {
   lastPage = "home";
 }
 
-if (lastPage === "admin" && !isAdmin()) {
+if (lastPage === "admin" && !isAdmin() && !canManageUsers()) {
   lastPage = "home";
 }
 if (lastPage === "pushAdmin" && !canSendPush()) {
@@ -370,6 +376,8 @@ showPage(lastPage);
 
       if (isAdmin()) {
         await window.JUVIS_ADMIN_UI.loadMaintenanceSettings();
+      }
+      if (canManageUsers()) {
         await window.JUVIS_ADMIN_UI.loadUsers();
       }
     } catch (error) {
@@ -704,7 +712,7 @@ window.JUVIS_EVENT_ACTIONS.init({
 });
 
 window.JUVIS_ADMIN_UI.init({
-  getSupabase: () => sb, getUser: () => user, isAdmin, escapeHtml: esc, showMessage: msg
+  getSupabase: () => sb, getUser: () => user, isAdmin, canManageUsers, escapeHtml: esc, showMessage: msg
 });
 
 window.JUVIS_PUSH_ADMIN_UI.init({
