@@ -87,6 +87,11 @@ renderServiceBookAttendance();
 `).join("") || '<p class="muted">Noch keine Einträge vorhanden.</p>';
 }
 
+  function bindBackButton(showPage) {
+    const button = document.getElementById("serviceBookBack");
+    if (button) button.onclick = () => showPage("events");
+  }
+
   function init(options = {}) {
     getEvents = options.getEvents || (() => []);
     getSupabase = options.getSupabase || (() => null);
@@ -96,5 +101,5 @@ renderServiceBookAttendance();
     renderServiceBookAttendance = options.renderServiceBookAttendance || (() => {});
   }
 
-  window.JUVIS_SERVICE_BOOK_UI = { init, render };
+  window.JUVIS_SERVICE_BOOK_UI = { init, render, bindBackButton };
 })();
