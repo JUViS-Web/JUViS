@@ -49,6 +49,7 @@
     <button data-page="docs"><span class="nav-icon">▤</span><span class="nav-label">Dokumente & Links</span></button>
     <button data-page="scanner"><span class="nav-icon">⌗</span><span class="nav-label">QR-Scanner</span></button>
     <button data-page="admin" id="adminNav" class="hidden"><span class="nav-icon">⚙</span><span class="nav-label">Administration</span></button>
+    <button data-page="pushAdmin" id="pushAdminNav" class="hidden"><span class="nav-icon">◉</span><span class="nav-label">Mitteilungen senden</span></button>
     <button id="logout" class="secondary"><span class="nav-icon">↪</span><span class="nav-label">Abmelden</span></button>
   </nav>
   <main>
@@ -709,6 +710,35 @@
   </div>
 </section>
 
+<section id="pushAdmin" class="page hidden">
+  <div class="panel">
+    <h2>Push-Mitteilung versenden</h2>
+    <p class="muted">Versende wichtige Informationen an alle Benutzer, ausgewählte Rollen oder einzelne Konten.</p>
+    <label for="pushSendTitle">Titel</label>
+    <input id="pushSendTitle" maxlength="100" placeholder="z. B. Dienst am Freitag">
+    <label for="pushSendBody">Nachricht</label>
+    <textarea id="pushSendBody" maxlength="1000" rows="4" placeholder="Nachricht eingeben …"></textarea>
+    <label for="pushTargetType">Empfänger</label>
+    <select id="pushTargetType">
+      <option value="all">Alle Benutzer</option>
+      <option value="roles">Bestimmte Rollen</option>
+      <option value="users">Einzelne Benutzer</option>
+    </select>
+    <div id="pushRoleTargets" class="hidden">
+      <p class="muted tiny">Wähle mindestens eine Rolle aus.</p>
+      <label><input type="checkbox" name="pushRole" value="member"> Mitglieder</label>
+      <label><input type="checkbox" name="pushRole" value="leader"> Jugendfeuerwehrwarte</label>
+      <label><input type="checkbox" name="pushRole" value="admin"> Administratoren</label>
+    </div>
+    <div id="pushUserTargets" class="hidden">
+      <p class="muted tiny">Einzelne Benutzer auswählen.</p>
+      <div id="pushUserList"><p class="muted">Benutzerliste wird geladen …</p></div>
+    </div>
+    <button type="button" id="sendPushNotification">Mitteilung versenden</button>
+    <p id="pushSendStatus" class="muted" aria-live="polite"></p>
+  </div>
+</section>
+
  <section id="scanner" class="page hidden"><div class="panel"><h2>QR-Code-Scanner</h2><p class="muted">Erlaube den Kamerazugriff, um einen QR-Code zu lesen. Die App sucht danach in der Inventar-/Bekleidungsliste.</p><div id="qr-reader" class="qr-reader"></div><button id="startScan">Scanner starten</button><button id="stopScan" class="secondary">Scanner stoppen</button><label class="scanner-manual-label"><div class="row"><input id="manualCode" placeholder="Code / Inventarnummer"><button id="lookupCode">Suchen</button></div><div id="scanResult" class="status hidden"></div></div></section>
  </main></div><div class="foot">JUVIS · Zugang nur für autorisierte Nutzer · Demo-Projekt</div>
 </div>
@@ -738,6 +768,7 @@
 <script src="data-loader.js"></script>
 <script src="attendance-actions-ui.js"></script>
 <script src="push-ui.js?v=push-device-20261205-1"></script>
+<script src="push-admin-ui.js?v=push-admin-20261205-1"></script>
 <script src="app.js?v=push-device-20261205-1"></script>
 <script src="locker-inspection.js"></script>
 </body></html>
