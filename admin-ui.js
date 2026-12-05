@@ -49,7 +49,8 @@
       container.innerHTML = data.map(account => {
         const id = account.user_id || account.id;
         const email = account.email || "Keine E-Mail";
-        const currentRole = account.user_role || account.role || "member";
+        const storedRole = account.user_role || account.role || "member";
+        const currentRole = storedRole === "leader" ? "betreuer" : storedRole;
         if (!id) return "";
         const roles = [
           ["member", "Mitglied"],
