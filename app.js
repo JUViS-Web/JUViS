@@ -386,6 +386,7 @@ window.JUVIS_SERVICE_BOOK_UI.bindBackButton(showPage);
       if (error) throw error;
 
       profile = data || { role: "member" };
+      window.JUVIS_PROFILE_UI?.show();
 
       window.JUVIS_PUSH_UI?.init({ supabase: sb, user: authUser }).catch(error => {
         console.error("JUVIS Push-Status konnte nicht geladen werden:", error);
@@ -790,6 +791,28 @@ window.JUVIS_EVENT_ACTIONS.init({
   canManage: () => hasPermission("events.update"),
   showMessage: msg,
   dateTimeLocalValue: value => window.JUVIS_DATE_UTILS.dateTimeLocalValue(value)
+});
+
+window.JUVIS_PROFILE_UI.init({
+  getUser: () => user,
+  getProfile: () => profile,
+  getRole: role,
+  saveProfile: async data => {
+    if (role() !== "erziehungsberechtigte") throw new Error("Keine Berechtigung.");
+    const { error: profileError } = await sb.from("profiles")
+      .update({ display_name: data.display_name, phone: data.phone || null })
+      .eq("id", user.id);
+    if (profileError) throw profileError;
+    profile = { ...profile, display_name: data.display_name, phone: data.phone || null };
+
+    let emailPending = false;
+    if (data.email && data.email !== user.email) {
+      const { error: emailError } = await sb.auth.updateUser({ email: data.email });
+      if (emailError) throw emailError;
+      emailPending = true;
+    }
+    return { emailPending };
+  }
 });
 
 window.JUVIS_ADMIN_UI.init({
