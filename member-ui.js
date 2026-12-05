@@ -29,7 +29,9 @@
     hideMemberPanels();
 
     window.editingMemberId = null;
-    document.getElementById("memberForm")?.reset();
+    const newForm = document.getElementById("memberForm");
+    newForm?.reset();
+    if (newForm) Array.from(newForm.elements).forEach(field => { field.disabled = false; });
     const title = document.getElementById("memberFormTitle");
     if (title) title.textContent = "Neues Mitglied anlegen";
 
@@ -122,6 +124,7 @@
     if (title) title.textContent = "Mitglied bearbeiten";
 
     const form = document.getElementById("memberForm");
+    Array.from(form.elements).forEach(field => { field.disabled = false; });
     form.elements.first_name.value = member.first_name || "";
     form.elements.last_name.value = member.last_name || "";
     form.elements.birth_date.value = member.birth_date || "";
@@ -276,7 +279,9 @@
     if (awardsForm) awardsForm.hidden = !canManageAwards();
     if (awardList) awardList.hidden = !canManageAwards();
 
-    const visibleMembers = canViewList() ? members : members.slice(0, 1);
+    // Die Datenbank liefert bei Mitgliedern und Erziehungsberechtigten bereits
+    // ausschließlich das eigene Profil bzw. verknüpfte Kinderprofile zurück.
+    const visibleMembers = members;
     const formerQuery = String(formerSearch || "").toLowerCase();
 
     document.getElementById("memberList").innerHTML = visibleMembers
