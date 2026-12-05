@@ -1,6 +1,7 @@
 (() => {
   let getMembers = () => [];
   let getAttendance = () => [];
+  let getEventParticipants = () => [];
   let canManage = () => false;
   let canEditExisting = () => true;
   let requestCorrection = async () => false;
@@ -28,8 +29,12 @@
 
   if (saveButton) saveButton.hidden = false;
 
+  const participantIds = getEventParticipants()
+    .filter(item => String(item.event_id) === String(eventId))
+    .map(item => String(item.member_id));
+
   list.innerHTML = getMembers()
-    .filter(member => !member.leave_date)
+    .filter(member => !member.leave_date && participantIds.includes(String(member.id)))
     .slice()
     .sort((a, b) =>
       `${a.last_name} ${a.first_name}`.localeCompare(
@@ -372,6 +377,7 @@
   function init(options = {}) {
     getMembers = options.getMembers || (() => []);
     getAttendance = options.getAttendance || (() => []);
+    getEventParticipants = options.getEventParticipants || (() => []);
     canManage = options.canManage || (() => false);
     canEditExisting = options.canEditExisting || (() => true);
     requestCorrection = options.requestCorrection || (async () => false);
