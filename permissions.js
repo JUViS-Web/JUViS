@@ -49,7 +49,6 @@
       "attendance.delete",
       "attendance.view_statistics",
       "attendance.export",
-      "attendance.correction_approve",
 
       "lockers.view",
       "lockers.create",
@@ -241,7 +240,10 @@
 
   const ROLE_PERMISSIONS = Object.freeze({
     [ROLE.ADMIN]: freezePermissions(["*"]),
-    [ROLE.JF_WART]: PERMISSION_GROUPS.LEITUNG,
+    [ROLE.JF_WART]: freezePermissions([
+      ...PERMISSION_GROUPS.LEITUNG,
+      "attendance.correction_approve"
+    ]),
     [ROLE.JF_STELLVERTRETER]: PERMISSION_GROUPS.LEITUNG,
     [ROLE.BETREUER]: PERMISSION_GROUPS.BETREUER,
     [ROLE.JUGENDSPRECHER]: PERMISSION_GROUPS.JUGENDSPRECHER,
@@ -269,7 +271,7 @@
   // Der stellvertretende JF-Wart darf Anwesenheiten direkt bearbeiten,
   // aber nicht die gesonderte Freigabe erteilen.
   function canApproveAttendanceCorrection(role) {
-    return role === ROLE.ADMIN || role === ROLE.JF_WART;
+    return hasPermission(role, "attendance.correction_approve");
   }
 
   function canEditAttendanceDirectly(role) {
