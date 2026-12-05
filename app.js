@@ -312,6 +312,18 @@ window.JUVIS_ATTENDANCE_UI.init({
   getAttendance: () => cache.attendance,
   canManage: () => hasPermission("attendance.create"),
   canEditExisting: () => hasPermission("attendance.update"),
+  requestCorrection: async (memberId, data) => {
+    if (!hasPermission("attendance.correction_request")) throw new Error("Keine Berechtigung.");
+    const { error } = await sb.from("attendance_correction_requests").insert({
+      event_id: $("attendanceEvent").value,
+      member_id: memberId,
+      requested_by: user?.id,
+      ...data
+    });
+    if (error) throw error;
+    msg("Korrekturantrag wurde an den Jugendfeuerwehrwart übermittelt.");
+    return true;
+  },
   escapeHtml: esc
 });
 
