@@ -37,8 +37,12 @@
         <input id="ticketSubject" maxlength="120" minlength="3" required placeholder="Kurze Beschreibung des Problems">
         <label for="ticketDescription">Problembeschreibung</label>
         <textarea id="ticketDescription" maxlength="8000" minlength="10" rows="6" required placeholder="Was wolltest du tun? Was ist stattdessen passiert?"></textarea>
-        <label for="ticketName">Name (optional)</label>
-        <input id="ticketName" maxlength="100" autocomplete="name" placeholder="Vor- und Nachname">
+        <label for="ticketName">Dein Name (Antragsteller/in)</label>
+        <input id="ticketName" maxlength="100" autocomplete="name" required placeholder="Vor- und Nachname">
+        <label for="ticketMemberSelect">Mitglied, für das die Anfrage gestellt wird</label>
+        <select id="ticketMemberSelect" hidden></select>
+        <input id="ticketMemberName" maxlength="120" required placeholder="Vor- und Nachname des Mitglieds">
+        <p id="memberSelectionHint" class="muted">Ohne Anmeldung bleibt der Support nutzbar. Gib hier den Namen des betroffenen Mitglieds an.</p>
         <label for="ticketEmail">E-Mail für Rückfragen (optional)</label>
         <input id="ticketEmail" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com">
         <button id="createTicketButton" type="submit">Supportanfrage senden</button>
