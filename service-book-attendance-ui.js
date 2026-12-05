@@ -3,6 +3,7 @@
 
   let getMembers = () => [];
   let getAttendance = () => [];
+  let getEventParticipants = () => [];
   let getSupabase = () => null;
   let canManage = () => false;
   let canView = () => false;
@@ -31,8 +32,12 @@
 
   let selectedEntry = null;
 
+  const participantIds = getEventParticipants()
+    .filter(item => String(item.event_id) === String(eventId))
+    .map(item => String(item.member_id));
+
   const members = getMembers()
-    .filter(member => !member.leave_date)
+    .filter(member => !member.leave_date && participantIds.includes(String(member.id)))
     .slice()
     .sort((a, b) =>
       `${a.last_name} ${a.first_name}`.localeCompare(
@@ -330,6 +335,7 @@ ${canManage() ? `
   function init(options = {}) {
     getMembers = options.getMembers || (() => []);
     getAttendance = options.getAttendance || (() => []);
+    getEventParticipants = options.getEventParticipants || (() => []);
     getSupabase = options.getSupabase || (() => null);
     canManage = options.canManage || (() => false);
     canView = options.canView || (() => false);
