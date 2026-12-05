@@ -1,5 +1,7 @@
 (() => {
   let getMembers = () => [];
+  let getEvents = () => [];
+  let canEdit = () => false;
   let getSupabase = () => null;
   let canManage = () => false;
   let escapeHtml = value => String(value ?? "");
@@ -40,16 +42,27 @@
   list.textContent = "Fehlzeiten werden geladen …";
 
   const { data, error } = await getSupabase()
-    .from("service_book_absences")
+    .from("attendance")
     .select("*")
-    .order("event_date", { ascending: false });
+    .eq("status", "absent")
+    .order("created_at", { ascending: false });
 
   if (error) {
     list.textContent = "Fehler beim Laden: " + error.message;
     return;
   }
 
-  let absences = data || [];
+  let absences = (data || []).map(item => {
+    const member = getMembers().find(entry => String(entry.id) === String(item.member_id));
+    const event = getEvents().find(entry => String(entry.id) === String(item.event_id));
+    return {
+      ...item,
+      first_name: member?.first_name || "Unbekannt",
+      last_name: member?.last_name || "Mitglied",
+      event_title: event?.title || "Dienst",
+      event_date: event?.starts_at || item.created_at
+    };
+  });
 
   if (memberFilter.value) {
     absences = absences.filter(item =>
@@ -104,7 +117,7 @@
             ${escapeHtml(reason)}
           </p>
 
-          <select data-absence-reason="${escapeHtml(item.id)}">
+          ${canEdit() ? `<select data-absence-reason="${escapeHtml(item.id)}">
             <option value="">Bitte Grund auswählen</option>
             <option value="Krank">Krank</option>
             <option value="Urlaub">Urlaub</option>
@@ -116,7 +129,7 @@
           <button type="button" class="tiny"
             data-save-absence="${escapeHtml(item.id)}">
             Grund speichern
-          </button>
+          </button>` : ""}
         </div>
       </div>
     `;
@@ -167,8 +180,10 @@
 
   function init(options = {}) {
     getMembers = options.getMembers || (() => []);
+    getEvents = options.getEvents || (() => []);
     getSupabase = options.getSupabase || (() => null);
     canManage = options.canManage || (() => false);
+    canEdit = options.canEdit || (() => false);
     escapeHtml = options.escapeHtml || (value => String(value ?? ""));
   }
 
