@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.json"><title>JUVIS – Jugendfeuerwehr-Verwaltung</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="locker-inspection.css">
-<link rel="stylesheet" href="design.css?v=iphone-drawer-closefix-20261205-4">
+<link rel="stylesheet" href="design.css?v=iphone-drawer-closefix-20261205-4">\n<link rel="stylesheet" href="support-admin.css">
 </head>
 <body>
 <div id="authView" class="app auth">
@@ -57,7 +57,7 @@
     <button data-page="clothing"><span class="nav-icon">♧</span><span class="nav-label">Bekleidung</span></button>
     <button data-page="docs"><span class="nav-icon">▤</span><span class="nav-label">Dokumente & Links</span></button>
     <button data-page="scanner"><span class="nav-icon">⌗</span><span class="nav-label">QR-Scanner</span></button>
-    <button data-page="admin" id="adminNav" class="hidden"><span class="nav-icon">⚙</span><span class="nav-label">Administration</span></button>
+    <button data-page="supportAdmin" id="supportAdminNav" class="hidden"><span class="nav-icon">?</span><span class="nav-label">Support-Tickets</span></button>\n    <button data-page="admin" id="adminNav" class="hidden"><span class="nav-icon">⚙</span><span class="nav-label">Administration</span></button>
     <button data-page="pushAdmin" id="pushAdminNav" class="hidden"><span class="nav-icon">◉</span><span class="nav-label">Mitteilungen senden</span></button>
     <button id="logout" class="secondary"><span class="nav-icon">↪</span><span class="nav-label">Abmelden</span></button>
   </nav>
@@ -778,6 +778,31 @@
 </div>
 </section>
 
+<section id="supportAdmin" class="page hidden">
+  <div class="panel">
+    <h2>Support-Tickets</h2>
+    <p class="muted">Öffentliche Supportanfragen verwalten, beantworten und intern dokumentieren.</p>
+    <div class="support-admin-top">
+      <label for="supportAdminFilter">Statusfilter</label>
+      <select id="supportAdminFilter">
+        <option value="">Alle Tickets</option>
+        <option value="eingegangen">Eingegangen</option>
+        <option value="offen">Offen</option>
+        <option value="in_bearbeitung">In Bearbeitung</option>
+        <option value="rueckfrage">Rückfrage</option>
+        <option value="geloest">Gelöst</option>
+        <option value="geschlossen">Geschlossen</option>
+      </select>
+      <button type="button" id="supportAdminRefresh" class="secondary">Aktualisieren</button>
+      <span id="supportAdminStatusText" class="muted" role="status" aria-live="polite"></span>
+    </div>
+    <div class="support-admin-grid">
+      <div class="support-admin-list" id="supportAdminList"><p class="muted">Tickets werden geladen …</p></div>
+      <div class="support-admin-detail" id="supportAdminDetail"><p class="muted">Wähle links ein Ticket aus.</p></div>
+    </div>
+  </div>
+</section>
+
 <section id="admin" class="page hidden">
   <div class="panel">
     <h2>Benutzerverwaltung</h2>
@@ -911,6 +936,6 @@
 <script src="messages-ui.js?v=roles-20261205-1"></script>
 <script src="push-ui.js?v=push-device-20261205-1"></script>
 <script src="push-admin-ui.js?v=roles-20261205-3"></script>
-<script src="app.js?v=roles-20261205-4"></script>
+<script src="support-admin-ui.js"></script>\n<script src="app.js?v=roles-20261205-4"></script>
 <script src="locker-inspection.js?v=roles-20261205-2"></script>
 </body></html>
