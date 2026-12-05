@@ -16,10 +16,22 @@
   }
 
   function decodePublicKey(value) {
-    const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+    if (typeof value !== "string" || !value.trim()) {
+      throw new Error("Der öffentliche VAPID-Schlüssel fehlt oder ist leer.");
+    }
+    const normalized = value.trim().replace(/-/g, "+").replace(/_/g, "/");
     const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
-    const binary = atob(padded);
-    return Uint8Array.from(binary, char => char.charCodeAt(0));
+    let binary;
+    try {
+      binary = atob(padded);
+    } catch {
+      throw new Error("Der öffentliche VAPID-Schlüssel enthält ungültige Base64-Zeichen.");
+    }
+    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+    if (bytes.length !== 65 || bytes[0] !== 4) {
+      throw new Error("VAPID_PUBLIC_KEY ist ungültig: erwartet werden 65 Bytes mit dem Startwert 04, erhalten wurden " + bytes.length + " Bytes" + (bytes.length ? " (Startwert " + bytes[0].toString(16).padStart(2, "0").toUpperCase() + ")." : ".") + " Bitte in Supabase den öffentlichen Schlüssel aus dem Generator eintragen.");
+    }
+    return bytes;
   }
 
   function setStatus(message) {
