@@ -217,8 +217,15 @@ function message(text, error = false) {
   function updateAccess() {
     const allowed = isLockerStaff() || canViewOwnLocker();
     const button = nav.querySelector('[data-page="lockerInspection"]');
+    const startPanel = $("lockerStartInspection")?.closest(".panel");
+    const listPanel = $("lockerInspectionList")?.closest(".panel");
 
     button?.classList.toggle("hidden", !allowed);
+    if (startPanel) startPanel.hidden = !isLockerStaff();
+    if (listPanel && canViewOwnLocker()) {
+      const heading = listPanel.querySelector("h2");
+      if (heading) heading.textContent = "Meine Spindkontrolle";
+    }
 
     if (!allowed && !$("lockerInspection").classList.contains("hidden")) {
       document.querySelectorAll(".page").forEach(page => {
