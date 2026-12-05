@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  let sb = null, getMembers = () => [], getCache = () => ({}), canManage = () => false, showMessage = () => {}, reload = async () => {};
+  let getSupabase = () => null, getMembers = () => [], getCache = () => ({}), canManage = () => false, showMessage = () => {}, reload = async () => {};
   let editingGroupId = null;
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -14,7 +14,7 @@
       return;
     }
     const [groups, memberships] = await Promise.all([
-      sb.from("service_groups").select("*").order("name"),
+      getSupabase().from("service_groups").select("*").order("name"),
       sb.from("service_group_members").select("*")
     ]);
     if (groups.error) throw groups.error;
@@ -193,7 +193,7 @@
   }
 
   function init(options = {}) {
-    sb = options.getSupabase?.() || sb;
+    getSupabase = options.getSupabase || getSupabase;
     getMembers = options.getMembers || getMembers;
     getCache = options.getCache || getCache;
     canManage = options.canManage || canManage;
