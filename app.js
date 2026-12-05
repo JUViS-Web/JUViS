@@ -107,6 +107,7 @@
 
   function canAddTable(table) {
     const permissions = {
+      members: "members.create",
       events: "events.create",
       exercises: "services.create",
       clothing: "clothing.assign",
@@ -118,6 +119,7 @@
 
   function canDeleteTable(table) {
     const permissions = {
+      members: "members.deactivate",
       events: "events.delete",
       exercises: "services.delete",
       clothing: "clothing.return",
