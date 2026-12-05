@@ -331,6 +331,7 @@ function renderAttendance() {
 window.JUVIS_ATTENDANCE_UI.init({
   getMembers: () => cache.members,
   getAttendance: () => cache.attendance,
+  getEventParticipants: () => cache.eventParticipants,
   canManage: () => hasPermission("attendance.create"),
   canEditExisting: () => hasPermission("attendance.update"),
   requestCorrection: async (memberId, data) => {
