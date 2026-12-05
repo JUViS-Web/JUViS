@@ -54,7 +54,7 @@
             <p class="service-group-names">${esc(names.join(", ") || "Noch keine Mitglieder zugeordnet.")}</p>
             <div class="row">
               <button type="button" class="secondary" data-edit-service-group="${esc(group.id)}">Bearbeiten</button>
-              <button type="button" class="secondary" data-delete-service-group="${esc(group.id)}">Löschen</button>
+              <button type="button" class="secondary" data-delete-service-group="${esc(group.id)}">Archivieren</button>
             </div>
           </article>`;
       }).join("") || '<p class="muted">Noch keine Dienstgruppen angelegt.</p>';
