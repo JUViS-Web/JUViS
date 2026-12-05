@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  let getSupabase = () => null, getUser = () => null, isAdmin = () => false;
+  let getSupabase = () => null, getUser = () => null, isAdmin = () => false, canManageUsers = () => false;
   let escapeHtml = value => String(value ?? ""), showMessage = () => {};
 
   async function loadMaintenanceSettings() {
@@ -37,7 +37,7 @@
 
   async function loadUsers() {
     const container = $("adminUsers");
-    if (!container || !isAdmin()) return;
+    if (!container || !canManageUsers()) return;
     container.innerHTML = '<p class="muted">Benutzer werden geladen …</p>';
     try {
       const { data, error } = await getSupabase().rpc("juvis_admin_list_users");
@@ -51,15 +51,28 @@
         const email = account.email || "Keine E-Mail";
         const currentRole = account.user_role || account.role || "member";
         if (!id) return "";
+        const roles = [
+          ["member", "Mitglied"],
+          ["jf_wart", "Jugendfeuerwehrwart"],
+          ["jf_stellvertreter", "Stellvertreter Jugendfeuerwehrwart"],
+          ["betreuer", "Betreuer"],
+          ["jugendsprecher", "Jugendsprecher"],
+          ["stv_jugendsprecher", "Stellvertreter Jugendsprecher"],
+          ["erziehungsberechtigte", "Erziehungsberechtigte"],
+          ["sonstige_funktion", "Sonstige Funktion"]
+        ];
+        if (isAdmin()) roles.push(["admin", "Administrator"]);
+        if (currentRole === "admin" && !isAdmin()) {
+          roles.push(["admin", "Administrator"]);
+        }
+        const protectedAdmin = currentRole === "admin" && !isAdmin();
         return `
           <div class="entry">
             <div class="grow"><b>${escapeHtml(email)}</b><small>Benutzerrolle</small></div>
-            <select data-role-user="${escapeHtml(id)}">
-              <option value="member" ${currentRole === "member" ? "selected" : ""}>Mitglied</option>
-              <option value="leader" ${currentRole === "leader" ? "selected" : ""}>Betreuer</option>
-              <option value="admin" ${currentRole === "admin" ? "selected" : ""}>Administrator</option>
+            <select data-role-user="${escapeHtml(id)}" ${protectedAdmin ? "disabled" : ""}>
+              ${roles.map(([value, label]) => `<option value="${value}" ${currentRole === value ? "selected" : ""}>${label}</option>`).join("")}
             </select>
-            <button type="button" class="tiny" data-save-role="${escapeHtml(id)}">Rolle speichern</button>
+            <button type="button" class="tiny" data-save-role="${escapeHtml(id)}" ${protectedAdmin ? "disabled" : ""}>Rolle speichern</button>
           </div>`;
       }).join("");
     } catch (error) {
@@ -71,8 +84,8 @@
   async function handleUserRoleClick(event) {
     const button = event.target.closest("[data-save-role]");
     if (!button) return;
-    if (!isAdmin()) {
-      showMessage("Nur Administratoren dürfen Benutzerrollen ändern.");
+    if (!canManageUsers()) {
+      showMessage("Du hast keine Berechtigung, Benutzerrollen zu ändern.");
       return;
     }
     const id = button.dataset.saveRole;
@@ -107,6 +120,7 @@
     getSupabase = options.getSupabase || getSupabase;
     getUser = options.getUser || getUser;
     isAdmin = options.isAdmin || isAdmin;
+    canManageUsers = options.canManageUsers || canManageUsers;
     escapeHtml = options.escapeHtml || escapeHtml;
     showMessage = options.showMessage || showMessage;
     $("adminUsers")?.addEventListener("click", handleUserRoleClick);
