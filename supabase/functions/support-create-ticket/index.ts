@@ -33,7 +33,7 @@ Deno.serve(async(req)=>{
    if(user){
     requesterId=user.id;
     const {data:profile}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
-    const leadership=["admin","jf_wart","jf_stellvertreter","jugendsprecher","stv_jugendsprecher"];
+    const leadership=["admin","jf_wart","jf_stellvertreter"];
     const selected=typeof body.member_id==="string"?body.member_id:null;
     if(selected){
       let mq=db.from("members").select("id,first_name,last_name,auth_user_id").eq("id",selected).is("leave_date",null);
