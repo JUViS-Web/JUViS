@@ -13,7 +13,7 @@
   const container = $("calendarView");
   if (!container) return;
 
-  const events = [...cache.events].sort(
+  const events = [...(options.getEvents?.() || [])].sort(
     (a, b) => new Date(a.starts_at) - new Date(b.starts_at)
   );
 
@@ -235,6 +235,56 @@
 }
 
 
+  function bindNavigation(options = {}) {
+    const $ = id => document.getElementById(id);
+
+    const addButton = $("addEventButton");
+    if (addButton) {
+      addButton.onclick = () => {
+        $("eventFormPanel")?.classList.remove("hidden");
+      };
+    }
+
+    const closeButton = $("closeEventForm");
+    if (closeButton) {
+      closeButton.onclick = () => {
+        $("eventFormPanel")?.classList.add("hidden");
+      };
+    }
+
+    const changeDate = direction => {
+      const date = new Date(options.getCalendarDate());
+      const mode = options.getCalendarMode();
+
+      if (mode === "day") {
+        date.setDate(date.getDate() + direction);
+      } else if (mode === "week") {
+        date.setDate(date.getDate() + direction * 7);
+      } else {
+        date.setMonth(date.getMonth() + direction);
+      }
+
+      options.setCalendarDate(date);
+      options.render();
+    };
+
+    $("calendarPrevious")?.addEventListener("click", () => changeDate(-1));
+    $("calendarNext")?.addEventListener("click", () => changeDate(1));
+
+    document.querySelectorAll("[data-calendar-mode]").forEach(button => {
+      button.onclick = () => {
+        options.setCalendarMode(button.dataset.calendarMode);
+
+        document.querySelectorAll("[data-calendar-mode]").forEach(modeButton => {
+          modeButton.classList.remove("primary");
+        });
+
+        button.classList.add("primary");
+        options.render();
+      };
+    });
+  }
+
   function bindEventForm(options = {}) {
     const form = document.getElementById("eventForm");
     if (!form) return;
@@ -286,5 +336,5 @@
     };
   }
 
-  window.JUVIS_CALENDAR_UI = { render: renderCalendar, bindEventForm };
+  window.JUVIS_CALENDAR_UI = { render: renderCalendar, bindEventForm, bindNavigation };
 })();
