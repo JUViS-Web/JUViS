@@ -134,6 +134,11 @@
     if (memberWrap) memberWrap.classList.toggle("hidden", !needsMember);
     if (childrenWrap) childrenWrap.classList.toggle("hidden", !needsChildren);
 
+    if (memberSelect && !needsMember) memberSelect.value = "";
+    if (childSelect && !needsChildren) {
+      [...childSelect.options].forEach(option => { option.selected = false; });
+    }
+
     if (memberSelect && needsMember) {
       const current = memberSelect.value;
       const available = getMembers().filter(member => !member.leave_date && !member.auth_user_id);
@@ -161,10 +166,13 @@
     if (!form || !button || !status || !canManageUsers()) return;
 
     const values = Object.fromEntries(new FormData(form).entries());
-    const childMemberIds = $("newUserChildIds")
+    const childMemberIds = values.role === "erziehungsberechtigte" && $("newUserChildIds")
       ? [...$("newUserChildIds").selectedOptions].map(option => option.value)
       : [];
-    if ((values.role === "member" || values.role === "sonstige_funktion") && !values.member_id) {
+    const memberId = ["member", "sonstige_funktion"].includes(values.role)
+      ? (values.member_id || null)
+      : null;
+    if ((values.role === "member" || values.role === "sonstige_funktion") && !memberId) {
       status.textContent = "Bitte das zugehörige Mitglied auswählen.";
       return;
     }
@@ -187,7 +195,7 @@
           email: values.email,
           password: values.password,
           role: values.role,
-          member_id: values.member_id || null,
+          member_id: memberId,
           child_member_ids: childMemberIds
         }
       });
