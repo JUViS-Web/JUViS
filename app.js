@@ -258,16 +258,8 @@ window.JUVIS_ABSENCES_UI.init({
   canManage: admin,
   escapeHtml: esc
 });
-["absenceMemberFilter", "absenceReasonFilter", "absenceFrom", "absenceTo"]
-  .forEach(id => {
-    $(id).addEventListener("change", () => {
-      renderAbsences();
-    });
-  });
-
-$("serviceBookBack").onclick = () => {
-  showPage("events");
-};
+window.JUVIS_ABSENCES_UI.bindFilters(renderAbsences);
+window.JUVIS_SERVICE_BOOK_UI.bindBackButton(showPage);
 
 
   function bindDeleteButtons() {
