@@ -32,7 +32,8 @@
         form.elements.ends_at.value = dateTimeLocalValue(service.ends_at);
         form.elements.location.value = service.location || "";
         form.elements.color.value = service.color || "#c62828";
-        form.elements.description.value = service.description || "";\n        if (form.elements.registration_enabled) form.elements.registration_enabled.checked = service.registration_enabled !== false;
+        form.elements.description.value = service.description || "";
+        if (form.elements.registration_enabled) form.elements.registration_enabled.checked = service.registration_enabled !== false;
         window.JUVIS_SERVICE_GROUPS_UI?.populateEventSelection(service);
 
         window.editingEventId = service.id;
