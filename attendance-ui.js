@@ -3,6 +3,7 @@
   let getAttendance = () => [];
   let canManage = () => false;
   let canEditExisting = () => true;
+  let requestCorrection = async () => false;
   let escapeHtml = value => String(value ?? "");
   const $ = id => document.getElementById(id);
 
@@ -114,14 +115,20 @@
               data-excuse-reason="${escapeHtml(member.id)}"
               value="${escapeHtml(reason)}">
 
+            ${record && !canEditExisting() ? `
+            <button type="button" class="secondary"
+              data-attendance-correction="${escapeHtml(member.id)}">
+              Korrektur beantragen
+            </button>
+            ` : `
             <button type="button"
               class="secondary"
               data-attendance-details="${escapeHtml(member.id)}"
-              ${record && !canEditExisting() ? "hidden" : ""}
               title="Anwesenheit bearbeiten"
               style="font-size:22px;padding:10px 13px;">
               ◷
             </button>
+            `}
           </div>
         </div>
       `;
@@ -242,6 +249,60 @@
     closeDialog();
   };
 
+  list.querySelectorAll("[data-attendance-correction]").forEach(button => {
+    button.onclick = async () => {
+      const memberId = button.dataset.attendanceCorrection;
+      const record = getAttendance().find(entry =>
+        String(entry.event_id) === String(eventId) &&
+        String(entry.member_id) === String(memberId)
+      );
+      if (!record || canEditExisting()) return;
+
+      const labels = { present: "anwesend", late: "verspätet", absent: "abwesend" };
+      const choice = prompt(
+        "Gewünschter Status: anwesend, verspätet oder abwesend",
+        labels[record.status] || "anwesend"
+      );
+      if (choice === null) return;
+      const normalized = choice.trim().toLowerCase();
+      const status = normalized === "anwesend" || normalized === "present" ? "present"
+        : normalized === "verspätet" || normalized === "verspaetet" || normalized === "late" ? "late"
+        : normalized === "abwesend" || normalized === "absent" ? "absent" : null;
+      if (!status) {
+        alert("Bitte anwesend, verspätet oder abwesend eingeben.");
+        return;
+      }
+
+      let lateMinutes = 0;
+      let excuseReason = "";
+      if (status === "late") {
+        lateMinutes = Number(prompt("Wie viele Minuten Verspätung?", String(record.late_minutes || 5)));
+        if (!Number.isInteger(lateMinutes) || lateMinutes < 1) return;
+      }
+      if (status === "absent") {
+        excuseReason = prompt("Abwesenheitsgrund:", record.excuse_reason || "Unentschuldigt");
+        if (excuseReason === null) return;
+      }
+      const note = prompt("Begründung für die gewünschte Korrektur (optional):", "");
+      if (note === null) return;
+
+      button.disabled = true;
+      try {
+        await requestCorrection(memberId, {
+          current_status: record.status,
+          proposed_status: status,
+          proposed_late_minutes: lateMinutes,
+          proposed_excuse_reason: status === "absent" ? excuseReason : null,
+          request_note: note.trim() || null
+        });
+        button.textContent = "Antrag eingereicht";
+      } catch (error) {
+        alert("Korrekturantrag fehlgeschlagen: " + error.message);
+        button.disabled = false;
+      }
+    };
+  });
+
   list.querySelectorAll("[data-attendance-details]").forEach(button => {
     button.onclick = () => {
       const entry = button.closest(".attendance-entry");
@@ -313,6 +374,7 @@
     getAttendance = options.getAttendance || (() => []);
     canManage = options.canManage || (() => false);
     canEditExisting = options.canEditExisting || (() => true);
+    requestCorrection = options.requestCorrection || (async () => false);
     escapeHtml = options.escapeHtml || (value => String(value ?? ""));
   }
 
