@@ -19,7 +19,7 @@ Das Ticketsystem ist unabhängig von der normalen JUVIS-Anmeldung. Die öffentli
 ## Datenbank
 
 ### `support_private.support_tickets`
-Speichert Ticketkennung als SHA-256-Hash, Kategorie, Betreff, Beschreibung, optionale Kontaktdaten, Status, Zuständigkeit und Zeitstempel.
+Speichert Ticketkennung als SHA-256-Hash, Kategorie, Betreff, Beschreibung, Antragstellername, optionalen Kontakt, zugeordnetes Mitglied (ID plus Namenssnapshot), verknüpftes Benutzerkonto, Status, Zuständigkeit und Zeitstempel.
 
 ### `support_private.support_messages`
 Speichert öffentliche Antworten und interne Notizen. Interne Notizen werden bei der öffentlichen Statusabfrage ausgeschlossen.
@@ -42,7 +42,7 @@ Das Schema ist nicht für PostgREST-Clients freigegeben. Tabellen haben RLS akti
 
 Die Admin-RPCs prüfen zusätzlich serverseitig, ob das angemeldete Profil die Rolle `admin` besitzt. Die öffentliche Ticketnummer ist ein Geheimnis und muss wie ein Zugangsschlüssel behandelt werden.
 
-## Ticketnummern und Status
+## Antragsteller und Push-Mitteilungen\n\n- Der Antragstellername ist bei jeder neuen Anfrage verpflichtend.\n- Bei angemeldeten Konten wird die Mitglieder-Auswahl serverseitig begrenzt: Mitglieder sehen nur das eigene verknüpfte Mitglied; Administratoren und Jugendfeuerwehr-Leitung dürfen ein aktives Mitglied auswählen.\n- Die öffentliche Supportseite bleibt ohne Anmeldung nutzbar. Ohne gültige Sitzung wird der Mitgliedsname manuell erfasst; dabei ist keine sichere Kontoverknüpfung möglich und es kann keine Push-Mitteilung an ein Mitgliedskonto garantiert werden.\n- Bei Status-/Ticketänderungen und jeder gespeicherten Supportantwort (auch internen Notizen) wird eine allgemeine Push-Mitteilung an das verknüpfte Mitgliedskonto ausgelöst. Interne Notizinhalte werden niemals in der Push-Mitteilung angezeigt.\n- Push wird über `juvis-send-push` und die vorhandenen aktiven Geräte-Abonnements versendet. Es werden keine Ticketbeschreibung oder Antworttexte im Sperrbildschirm angezeigt.\n- Voraussetzung für den Empfang: Das Mitgliedskonto muss mit dem Mitgliedsdatensatz verknüpft sein und mindestens ein Gerät muss Push-Mitteilungen aktiviert haben.\n\n## Ticketnummern und Status
 
 Format: `JUV-TKT-` plus 12 Zeichen aus einem Verwechslungen vermeidenden Alphabet. In der Datenbank wird nur der SHA-256-Hash gespeichert.
 
