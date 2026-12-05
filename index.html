@@ -50,6 +50,7 @@
     <button data-page="home" class="active"><span class="nav-icon">▦</span><span class="nav-label">Übersicht</span></button>
     <button data-page="members"><span class="nav-icon">♙</span><span class="nav-label">Mitglieder</span></button>
     <button data-page="events"><span class="nav-icon">▣</span><span class="nav-label">Dienstplan</span></button>
+    <button data-page="messages"><span class="nav-icon">✉</span><span class="nav-label">Mitteilungen</span></button>
     <button data-page="attendance"><span class="nav-icon">✓</span><span class="nav-label">Anwesenheit</span></button>
     <button data-page="absences"><span class="nav-icon">◷</span><span class="nav-label">Fehlzeiten</span></button>
     <button data-page="fegedienst"><span class="nav-icon">☑</span><span class="nav-label">Fegedienst</span></button>
@@ -69,6 +70,31 @@
       </div>
     </div>
     <div id="message" class="status hidden"></div>
+ <section id="messages" class="page hidden">
+  <div class="panel" id="messageComposePanel">
+    <h2>Mitteilung verfassen</h2>
+    <form id="messageComposeForm">
+      <label for="messageTarget">Empfängergruppe</label>
+      <select id="messageTarget" name="target" required>
+        <option value="members">Mitglieder</option>
+        <option value="guardians">Erziehungsberechtigte</option>
+        <option value="all">Alle Benutzergruppen</option>
+      </select>
+      <label for="messageTitle">Betreff</label>
+      <input id="messageTitle" name="title" maxlength="100" required>
+      <label for="messageBody">Nachricht</label>
+      <textarea id="messageBody" name="body" maxlength="3000" rows="5" required></textarea>
+      <button type="submit" id="sendMessageButton">Mitteilung senden</button>
+      <p id="messageComposeStatus" class="muted" aria-live="polite"></p>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>Posteingang</h2>
+    <button type="button" class="secondary" id="refreshMessages">Aktualisieren</button>
+    <div id="messageInbox"><p class="muted">Mitteilungen werden geladen …</p></div>
+  </div>
+ </section>
+
  <section id="home" class="page">
   <div class="panel hidden" id="guardianProfilePanel">
     <h2>Mein Erziehungsberechtigten-Profil</h2>
@@ -882,6 +908,7 @@
 <script src="attendance-corrections-ui.js?v=roles-20261205-3"></script>
 <script src="profile-ui.js?v=roles-20261205-2"></script>
 <script src="guardian-absence-ui.js?v=roles-20261205-2"></script>
+<script src="messages-ui.js?v=roles-20261205-1"></script>
 <script src="push-ui.js?v=push-device-20261205-1"></script>
 <script src="push-admin-ui.js?v=roles-20261205-2"></script>
 <script src="app.js?v=roles-20261205-3"></script>
