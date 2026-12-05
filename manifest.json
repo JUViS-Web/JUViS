@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "JUVIS – Jugendfeuerwehr-Verwaltung",
+  "short_name": "JUVIS",
+  "description": "Verwaltung und Informationen der Jugendfeuerwehr",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111315",
+  "theme_color": "#111315",
+  "icons": [
+    {
+      "src": "./juvis-logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
