@@ -124,7 +124,7 @@
       members: "members.deactivate",
       events: "events.delete",
       exercises: "services.delete",
-      clothing: "clothing.return",
+      clothing: "members.update",
       documents: "documents.delete",
       member_awards: "members.update"
     };
