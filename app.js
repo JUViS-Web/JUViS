@@ -198,6 +198,10 @@
       window.JUVIS_MESSAGES_UI?.load();
     }
 
+    if (page === "supportAdmin") {
+      window.JUVIS_SUPPORT_ADMIN_UI?.load();
+    }
+
     if (page === "pushAdmin" && !canSendPush()) {
       msg("Du hast keine Berechtigung, Push-Mitteilungen zu versenden.");
       return;
@@ -565,6 +569,7 @@ async function boot() {
       cfg.SUPABASE_URL,
       cfg.SUPABASE_ANON_KEY
     );
+    window.JUVIS_SUPABASE_CLIENT = sb;
 
     const { data, error } = await sb.auth.getSession();
 
