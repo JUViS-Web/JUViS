@@ -14,7 +14,7 @@ Deno.serve(async(req)=>{
   const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
   const {data:profile}=await admin.from("profiles").select("role").eq("id",user.id).maybeSingle();
   if(!profile)return json({error:"Benutzerprofil nicht gefunden."},403);
-  const leadership=["admin","jf_wart","jf_stellvertreter","jugendsprecher","stv_jugendsprecher"];
+  const leadership=["admin","jf_wart","jf_stellvertreter"];
   let q=admin.from("members").select("id,first_name,last_name,auth_user_id").is("leave_date",null).order("last_name").order("first_name");
   if(!leadership.includes(profile.role))q=q.eq("auth_user_id",user.id);
   const {data,error}=await q;
