@@ -1,0 +1,274 @@
+/* JUVIS – zentrale Rollen- und Berechtigungsdefinition
+ * Diese Datei definiert nur die Berechtigungen im Frontend.
+ * Die verbindliche Zugriffskontrolle muss zusätzlich durch Supabase-RLS
+ * bzw. serverseitige Funktionen umgesetzt werden.
+ */
+(() => {
+  "use strict";
+
+  const ROLE = Object.freeze({
+    ADMIN: "admin",
+    JF_WART: "jf_wart",
+    JF_STELLVERTRETER: "jf_stellvertreter",
+    BETREUER: "betreuer",
+    JUGENDSPRECHER: "jugendsprecher",
+    STV_JUGENDSPRECHER: "stv_jugendsprecher",
+    MITGLIED: "member",
+    ERZIEHUNGSBERECHTIGTE: "erziehungsberechtigte",
+    SONSTIGE_FUNKTION: "sonstige_funktion"
+  });
+
+  // Gleiche Rechte werden über gemeinsame Berechtigungsgruppen gepflegt.
+  const PERMISSION_GROUPS = Object.freeze({
+    LEITUNG: [
+      "members.view_list",
+      "members.view_profiles",
+      "members.create",
+      "members.update",
+      "members.deactivate",
+      "members.view_former",
+      "members.reactivate",
+      "members.export",
+
+      "services.view",
+      "services.create",
+      "services.update",
+      "services.delete",
+      "services.cancel",
+      "services.manage_content",
+      "attendance.view_all",
+      "attendance.create",
+      "attendance.update",
+      "attendance.delete",
+      "attendance.view_statistics",
+      "attendance.export",
+
+      "lockers.view",
+      "lockers.create",
+      "lockers.update",
+      "lockers.close",
+      "lockers.delete",
+      "lockers.view_evidence",
+
+      "messages.receive",
+      "messages.send_members",
+      "messages.send_guardians",
+      "messages.send_groups",
+      "messages.edit",
+      "messages.delete",
+      "push.receive",
+      "push.send_members",
+      "push.send_guardians",
+      "push.send_groups",
+
+      "documents.view",
+      "documents.download",
+      "documents.upload",
+      "documents.update",
+      "documents.delete",
+      "documents.manage_folders",
+
+      "events.view",
+      "events.create",
+      "events.update",
+      "events.delete",
+      "events.manage_participants",
+      "events.view_registrations",
+      "events.organize",
+
+      "polls.view",
+      "polls.create",
+      "polls.update",
+      "polls.delete",
+      "polls.view_results",
+      "polls.manage",
+
+      "clothing.view",
+      "clothing.assign",
+      "clothing.update",
+      "clothing.return",
+      "equipment.manage",
+      "equipment.view_stock",
+      "equipment.report_defects",
+
+      "youth_rep.manage",
+      "youth_rep.meetings",
+      "youth_rep.agenda",
+      "youth_rep.minutes",
+      "youth_rep.publish_minutes",
+      "youth_rep.manage_suggestions",
+      "youth_rep.submit_requests",
+      "youth_rep.manage_requests",
+      "youth_rep.send_messages",
+
+      "guardians.manage_information",
+      "reports.view"
+    ],
+
+    BETREUER: [
+      "members.view_list",
+      "members.view_profiles",
+      "services.view",
+      "services.update",
+      "attendance.view_all",
+      "attendance.create",
+      "attendance.update",
+      "lockers.view",
+      "lockers.create",
+      "lockers.update",
+      "lockers.view_evidence",
+      "messages.receive",
+      "messages.send_members",
+      "push.receive",
+      "documents.view",
+      "documents.download",
+      "documents.upload",
+      "events.view",
+      "events.manage_participants",
+      "events.view_registrations",
+      "events.organize",
+      "clothing.view",
+      "clothing.assign",
+      "clothing.update",
+      "clothing.return",
+      "equipment.manage",
+      "equipment.view_stock",
+      "equipment.report_defects"
+    ],
+
+    JUGENDSPRECHER: [
+      "members.view_list",
+      "members.view_profiles",
+      "services.view",
+      "attendance.view_all",
+      "attendance.create",
+      "attendance.correction_request",
+      "messages.receive",
+      "messages.send_members",
+      "push.receive",
+      "push.send_members",
+      "events.view",
+      "events.create",
+      "events.update",
+      "events.organize",
+      "polls.view",
+      "polls.create",
+      "polls.update",
+      "polls.view_results",
+      "documents.view",
+      "documents.download",
+      "documents.upload",
+      "youth_rep.manage",
+      "youth_rep.meetings",
+      "youth_rep.agenda",
+      "youth_rep.minutes",
+      "youth_rep.publish_minutes",
+      "youth_rep.manage_suggestions",
+      "youth_rep.submit_requests",
+      "youth_rep.manage_requests",
+      "youth_rep.send_messages"
+    ],
+
+    MITGLIED: [
+      "profile.view_own",
+      "profile.update_own",
+      "services.view",
+      "services.register_own",
+      "services.unregister_own",
+      "events.view",
+      "events.register_own",
+      "events.unregister_own",
+      "messages.receive",
+      "push.receive",
+      "documents.view",
+      "documents.download",
+      "polls.view",
+      "polls.vote",
+      "lockers.view_own"
+    ],
+
+    ERZIEHUNGSBERECHTIGTE: [
+      "profile.view_own",
+      "profile.update_own",
+      "children.view_assigned",
+      "children.services.view",
+      "children.services.register",
+      "children.services.unregister",
+      "children.events.view",
+      "children.events.register",
+      "children.events.unregister",
+      "children.absence.report",
+      "messages.receive",
+      "push.receive",
+      "documents.view",
+      "documents.download"
+    ]
+  });
+
+  const ROLE_PERMISSIONS = Object.freeze({
+    [ROLE.ADMIN]: ["*"],
+    [ROLE.JF_WART]: PERMISSION_GROUPS.LEITUNG,
+    [ROLE.JF_STELLVERTRETER]: PERMISSION_GROUPS.LEITUNG,
+    [ROLE.BETREUER]: PERMISSION_GROUPS.BETREUER,
+    [ROLE.JUGENDSPRECHER]: PERMISSION_GROUPS.JUGENDSPRECHER,
+    [ROLE.STV_JUGENDSPRECHER]: PERMISSION_GROUPS.JUGENDSPRECHER,
+    [ROLE.MITGLIED]: PERMISSION_GROUPS.MITGLIED,
+    [ROLE.ERZIEHUNGSBERECHTIGTE]: PERMISSION_GROUPS.ERZIEHUNGSBERECHTIGTE,
+    // Die Zusatzrechte dieser Rolle werden später konkret festgelegt.
+    [ROLE.SONSTIGE_FUNKTION]: PERMISSION_GROUPS.MITGLIED
+  });
+
+  const USER_MANAGEMENT_ROLES = Object.freeze([
+    ROLE.ADMIN,
+    ROLE.JF_WART,
+    ROLE.JF_STELLVERTRETER
+  ]);
+
+  function hasPermission(role, permission) {
+    const permissions = ROLE_PERMISSIONS[role];
+    if (!permissions || typeof permission !== "string") return false;
+    return permissions.includes("*") || permissions.includes(permission);
+  }
+
+  function canManageUsers(role) {
+    return USER_MANAGEMENT_ROLES.includes(role);
+  }
+
+  function canApproveAttendanceCorrection(role) {
+    return role === ROLE.ADMIN || role === ROLE.JF_WART;
+  }
+
+  function canEditAttendanceDirectly(role) {
+    return (
+      role === ROLE.ADMIN ||
+      role === ROLE.JF_WART ||
+      role === ROLE.JF_STELLVERTRETER ||
+      role === ROLE.BETREUER
+    );
+  }
+
+  function getRoleLabel(role) {
+    const labels = {
+      [ROLE.ADMIN]: "Administrator",
+      [ROLE.JF_WART]: "Jugendfeuerwehrwart",
+      [ROLE.JF_STELLVERTRETER]: "Stellvertreter Jugendfeuerwehrwart",
+      [ROLE.BETREUER]: "Betreuer",
+      [ROLE.JUGENDSPRECHER]: "Jugendsprecher",
+      [ROLE.STV_JUGENDSPRECHER]: "Stellvertreter Jugendsprecher",
+      [ROLE.MITGLIED]: "Mitglied",
+      [ROLE.ERZIEHUNGSBERECHTIGTE]: "Erziehungsberechtigte",
+      [ROLE.SONSTIGE_FUNKTION]: "Sonstige Funktion"
+    };
+    return labels[role] || "Unbekannte Rolle";
+  }
+
+  window.JUVIS_PERMISSIONS = Object.freeze({
+    ROLE,
+    ROLE_PERMISSIONS,
+    hasPermission,
+    canManageUsers,
+    canApproveAttendanceCorrection,
+    canEditAttendanceDirectly,
+    getRoleLabel
+  });
+})();
