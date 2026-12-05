@@ -29,7 +29,8 @@
   fegedienstMembers: [],
   serviceGroups: [],
   serviceGroupMembers: [],
-  eventParticipants: []
+  eventParticipants: [],
+  eventRegistrations: []
 };
 
   const labels = {
@@ -316,6 +317,8 @@ function renderCalendar() {
     calendarDate,
     calendarMode,
     canManage: canManageEvents,
+    getRegistrations: () => cache.eventRegistrations,
+    canViewRegistrations: () => hasPermission("events.view_registrations"),
     canOpenServiceBook: () => hasPermission("attendance.view_all"),
     removeButton,
     escapeHtml: esc
@@ -518,6 +521,7 @@ showPage(lastPage);
     cache.serviceGroups = [];
     cache.serviceGroupMembers = [];
     cache.eventParticipants = [];
+    cache.eventRegistrations = [];
 
     $("appView").classList.add("hidden");
     $("authView").classList.remove("hidden");
