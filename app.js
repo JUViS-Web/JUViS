@@ -243,7 +243,7 @@ window.JUVIS_CLOTHING_UI.updateMemberSelect();
 
     renderAttendance();
     bindDeleteButtons();
-    bindEditEventButtons();
+    window.JUVIS_EVENT_ACTIONS.bindEditButtons();
 
     renderFegedienst();
   }
@@ -262,40 +262,7 @@ function renderCalendar() {
 }
 
 
-function bindEditEventButtons() {
-  document.querySelectorAll("[data-edit-event]").forEach(button => {
-    button.onclick = () => {
-      if (!admin()) {
-        msg("Nur Betreuer und Administratoren dürfen Dienste bearbeiten.");
-        return;
-      }
 
-      const service = cache.events.find(
-        item => String(item.id) === String(button.dataset.editEvent)
-      );
-
-      if (!service) {
-        msg("Dienst wurde nicht gefunden.");
-        return;
-      }
-
-      const form = $("eventForm");
-
-      form.elements.title.value = service.title || "";
-      form.elements.starts_at.value = window.JUVIS_DATE_UTILS.dateTimeLocalValue(service.starts_at);
-      form.elements.ends_at.value = window.JUVIS_DATE_UTILS.dateTimeLocalValue(service.ends_at);
-      form.elements.location.value = service.location || "";
-      form.elements.color.value = service.color || "#c62828";
-      form.elements.description.value = service.description || "";
-
-      window.editingEventId = service.id;
-
-      $("eventFormPanel").classList.remove("hidden");
-      $("eventFormPanel").querySelector("h2").textContent = "Dienst bearbeiten";
-      form.querySelector('[type="submit"]').textContent = "Änderungen speichern";
-    };
-  });
-}
   
   $("addEventButton").onclick = () => {
   $("eventFormPanel").classList.remove("hidden");
@@ -912,6 +879,13 @@ window.JUVIS_ATTENDANCE_ACTIONS.init({
   render,
   renderServiceBook,
   showPage
+});
+
+window.JUVIS_EVENT_ACTIONS.init({
+  getEvents: () => cache.events,
+  canManage: admin,
+  showMessage: msg,
+  dateTimeLocalValue: value => window.JUVIS_DATE_UTILS.dateTimeLocalValue(value)
 });
 
 window.JUVIS_ADMIN_UI.init({
