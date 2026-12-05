@@ -294,6 +294,7 @@ window.JUVIS_SERVICE_BOOK_UI.init({
   getEvents: () => cache.events,
   getSupabase: () => sb,
   canManage: () => hasPermission("services.update"),
+  canView: () => hasPermission("attendance.view_all"),
   escapeHtml: esc,
   renderAttendance,
   renderServiceBookAttendance
@@ -304,6 +305,7 @@ window.JUVIS_SERVICE_BOOK_ATTENDANCE_UI.init({
   getAttendance: () => cache.attendance,
   getSupabase: () => sb,
   canManage: () => hasPermission("attendance.update"),
+  canView: () => hasPermission("attendance.view_all"),
   escapeHtml: esc
 });
 
