@@ -726,6 +726,17 @@
         <option value="sonstige_funktion">Sonstige Funktion</option>
         <option value="admin" id="newUserAdminOption" class="hidden">Administrator</option>
       </select>
+      <div id="newUserMemberLinkWrap" class="hidden">
+        <label for="newUserMemberId">Mitglied zuordnen</label>
+        <select id="newUserMemberId" name="member_id">
+          <option value="">Bitte Mitglied auswählen</option>
+        </select>
+      </div>
+      <div id="newUserChildrenLinkWrap" class="hidden">
+        <label for="newUserChildIds">Kind(er) zuordnen</label>
+        <select id="newUserChildIds" name="child_member_ids" multiple size="5"></select>
+        <small class="muted">Mehrere Kinder können mit Mehrfachauswahl ausgewählt werden.</small>
+      </div>
       <button type="submit" id="createJuvisUserButton">Benutzerkonto erstellen</button>
       <p id="createJuvisUserStatus" class="muted" aria-live="polite"></p>
     </form>
