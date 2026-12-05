@@ -188,14 +188,7 @@ async function load() {
 }
 
   function removeButton(table, id) {
-    return `
-      <button
-        type="button"
-        class="tiny"
-        data-delete="${esc(table)}"
-        data-id="${esc(id)}"
-      >Löschen</button>
-    `;
+    return window.JUVIS_DATA_ACTIONS.removeButton(table, id);
   }
 
 function renderFegedienst() {
@@ -415,58 +408,11 @@ function bindEditMemberButtons() {
 }
   
   function bindDeleteButtons() {
-    document.querySelectorAll("[data-delete]").forEach(button => {
-      button.onclick = async () => {
-        if (!admin()) {
-          msg("Nur Betreuer und Administratoren dürfen Einträge löschen.");
-          return;
-        }
-
-        if (!confirm("Eintrag wirklich löschen?")) return;
-
-        button.disabled = true;
-
-        try {
-          const { error } = await sb
-            .from(button.dataset.delete)
-            .delete()
-            .eq("id", button.dataset.id);
-
-          if (error) throw error;
-
-          msg("Eintrag gelöscht.");
-          await load();
-        } catch (error) {
-          msg("Löschen fehlgeschlagen: " + error.message);
-        } finally {
-          button.disabled = false;
-        }
-      };
-    });
+    window.JUVIS_DATA_ACTIONS.bindDeleteButtons();
   }
 
   async function add(table, data) {
-    clearMsg();
-
-    if (!admin()) {
-      msg("Du hast keine Berechtigung, Daten anzulegen. Bitte wende dich an die Administration.");
-      return false;
-    }
-
-    try {
-      const { error } = await sb
-        .from(table)
-        .insert({ ...data, created_by: user.id });
-
-      if (error) throw error;
-
-      msg("Gespeichert.");
-      await load();
-      return true;
-    } catch (error) {
-      msg("Speichern fehlgeschlagen: " + error.message);
-      return false;
-    }
+    return window.JUVIS_DATA_ACTIONS.add(table, data);
   }
 
   async function signedIn(authUser) {
@@ -879,6 +825,16 @@ window.JUVIS_ATTENDANCE_ACTIONS.init({
   render,
   renderServiceBook,
   showPage
+});
+
+window.JUVIS_DATA_ACTIONS.init({
+  getSupabase: () => sb,
+  getUserId: () => user?.id,
+  canManage: admin,
+  showMessage: msg,
+  clearMessage: clearMsg,
+  reload: load,
+  escapeHtml: esc
 });
 
 window.JUVIS_EVENT_ACTIONS.init({
