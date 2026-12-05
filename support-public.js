@@ -7,11 +7,23 @@
   function showStatus(id, message, error=false){const el=$(id);el.textContent=message;el.style.color=error?"#ff9da2":"#a8e3b8";}
   function formatDate(value){if(!value)return "–";return new Date(value).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"});}
   function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-  function ready(){if(!window.supabase?.createClient||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){showStatus("createTicketStatus","Support ist momentan nicht erreichbar. Bitte später erneut versuchen.",true);return false;}client=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false}});return true;}
+  function ready(){if(!window.supabase?.createClient||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){showStatus("createTicketStatus","Support ist momentan nicht erreichbar. Bitte später erneut versuchen.",true);return false;}client=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});return true;}
+  async function loadMemberOptions(){
+    if(!client&&!ready())return;
+    try{
+      const {data,error}=await client.functions.invoke("support-member-options",{body:{}});
+      if(error||!data?.authenticated||!Array.isArray(data.members)||!data.members.length)return;
+      const select=$("ticketMemberSelect"),manual=$("ticketMemberName"),hint=$("memberSelectionHint");
+      select.innerHTML='<option value="">Bitte Mitglied auswählen</option>'+data.members.map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.name)+'</option>').join("");
+      select.hidden=false;select.required=true;manual.hidden=true;manual.required=false;
+      hint.textContent=data.can_select_all?"Wähle das betroffene Mitglied aus der Mitgliederliste.":"Dein zugeordnetes Mitgliedskonto wird angezeigt.";
+      if(data.members.length===1){select.value=data.members[0].id;select.disabled=true;}
+    }catch(error){console.warn("Mitgliederauswahl nicht verfügbar",error);}
+  }
   $("createTicketForm").addEventListener("submit",async event=>{
     event.preventDefault();if(!client&&!ready())return;
     const button=$("createTicketButton");button.disabled=true;showStatus("createTicketStatus","Anfrage wird übermittelt …");
-    const payload={category:$("ticketCategory").value,subject:$("ticketSubject").value.trim(),description:$("ticketDescription").value.trim(),submitter_name:$("ticketName").value.trim(),contact_email:$("ticketEmail").value.trim(),website:$("ticketWebsite").value};
+    const payload={category:$("ticketCategory").value,subject:$("ticketSubject").value.trim(),description:$("ticketDescription").value.trim(),submitter_name:$("ticketName").value.trim(),member_id:$("ticketMemberSelect").hidden?null:($("ticketMemberSelect").value||null),member_name:$("ticketMemberSelect").hidden?$("ticketMemberName").value.trim():null,contact_email:$("ticketEmail").value.trim(),website:$("ticketWebsite").value};
     try{
       const {data,error}=await client.functions.invoke("support-create-ticket",{body:payload});
       if(error)throw error;if(!data?.success||!data.ticket_number)throw new Error(data?.error||"Ticket konnte nicht erstellt werden.");
@@ -33,5 +45,5 @@
     }catch(error){showStatus("checkTicketStatus",error.message||"Ticketstatus konnte nicht abgerufen werden.",true);}
     finally{button.disabled=false;}
   });
-  ready();
+  if(ready())loadMemberOptions();
 })();
