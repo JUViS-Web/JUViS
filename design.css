@@ -1588,3 +1588,125 @@ select option { background: var(--panel); color: var(--text); }
 :root[data-theme="light"] .attendance-entry.swipe-present { background: #e8f2eb; }
 .theme-toggle { flex: 0 0 auto; width: auto; min-width: 42px; min-height: 38px; margin-left: auto; padding: 7px 10px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 7px; font-size: 13px; font-weight: 500; box-shadow: none; }
 .theme-toggle:hover { background: var(--surface); }
+
+
+/* JUVIS – iOS 27 Formensprache: weich, klar, ohne Lichtreflexe */
+:root {
+  --surface-radius: 22px;
+}
+:root[data-theme="dark"] {
+  --surface-radius: 22px;
+}
+
+/* Weiche, leicht abgestufte Oberflächen */
+.panel,
+.card,
+.auth,
+.stat {
+  border-radius: 22px;
+  box-shadow: 0 2px 12px rgba(20, 25, 32, 0.045);
+}
+.panel { padding: 20px; }
+.card { border-radius: 18px; }
+.stat { border-radius: 18px; }
+
+.entry,
+.member-card,
+.attendance-entry,
+#serviceBookAttendanceList .sb-attendance-card {
+  border-radius: 17px;
+}
+
+/* Buttons: klare Flächen statt Glanz, Verlauf oder Lichtkante */
+button {
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: var(--red);
+  color: #fff;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overflow: visible;
+  font-weight: 600;
+  transition: background-color .16s ease, transform .16s ease, border-color .16s ease;
+}
+button::before,
+button::after {
+  display: none !important;
+  content: none !important;
+}
+button:active {
+  transform: scale(.98);
+  background: var(--red2);
+  box-shadow: none;
+}
+button:hover {
+  filter: brightness(.97);
+}
+button.secondary,
+.theme-toggle {
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  box-shadow: none;
+}
+button.secondary:hover,
+.theme-toggle:hover {
+  background: var(--surface);
+  filter: none;
+}
+button.danger {
+  background: #8f2730;
+  color: #fff;
+  border-color: transparent;
+}
+
+/* iOS-typische, abgerundete Eingaben */
+input,
+select,
+textarea {
+  border-radius: 15px;
+  box-shadow: none;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  box-shadow: 0 0 0 2px rgba(181, 35, 45, .13);
+}
+
+/* Navigation und kleine Statusflächen */
+.nav button {
+  border-radius: 15px;
+}
+.beta-badge,
+.pill {
+  border-radius: 999px;
+}
+.member-card-icon,
+.calendar-heading #addEventButton,
+.calendar-navigation button {
+  border-radius: 14px;
+}
+.juvis-dialog,
+dialog {
+  border-radius: 25px;
+}
+.maintenance-notice {
+  border-radius: 20px;
+}
+.theme-toggle {
+  min-height: 38px;
+  border-radius: 999px;
+}
+
+@media (max-width: 700px) {
+  .panel,
+  .auth {
+    border-radius: 21px;
+  }
+  .card,
+  .stat {
+    border-radius: 18px;
+  }
+}
