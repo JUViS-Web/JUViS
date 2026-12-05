@@ -31,6 +31,7 @@
 
   const labels = {
     home: "Übersicht",
+    messages: "Mitteilungen",
     members: "Mitglieder",
     events: "Dienstplan",
     serviceBook: "Dienstbuch",
@@ -148,6 +149,7 @@
   function canAccessPage(page) {
     const rules = {
       home: true,
+      messages: hasPermission("messages.receive"),
       members: hasPermission("members.view_list") ||
         hasPermission("profile.view_own") || hasPermission("children.view_assigned"),
       events: hasPermission("services.view") || hasPermission("events.view") ||
@@ -189,6 +191,10 @@
   console.warn("Reiter konnte nicht gespeichert werden:", error);
 }
     
+    if (page === "messages") {
+      window.JUVIS_MESSAGES_UI?.load();
+    }
+
     if (page === "pushAdmin" && !canSendPush()) {
       msg("Du hast keine Berechtigung, Push-Mitteilungen zu versenden.");
       return;
@@ -433,6 +439,7 @@ try {
 
 const allowedPages = [
   "home",
+  "messages",
   "members",
   "events",
   "attendance",
@@ -821,6 +828,13 @@ window.JUVIS_GUARDIAN_ABSENCE_UI.init({
   getMembers: () => cache.members,
   getEvents: () => cache.events,
   canReview: () => hasPermission("attendance.update")
+});
+
+window.JUVIS_MESSAGES_UI.init({
+  getSupabase: () => sb,
+  getUser: () => user,
+  canSend: () => hasPermission("messages.send_members") || hasPermission("messages.send_groups"),
+  canSendBroad: () => hasPermission("messages.send_groups")
 });
 
 window.JUVIS_PROFILE_UI.init({
