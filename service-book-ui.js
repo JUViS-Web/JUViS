@@ -2,6 +2,7 @@
   let getEvents = () => [];
   let getSupabase = () => null;
   let canManage = () => false;
+  let canView = () => false;
   let escapeHtml = value => String(value ?? "");
   let renderAttendance = () => {};
   let renderServiceBookAttendance = () => {};
@@ -19,13 +20,13 @@
     return;
   }
 
-  if (!canManage()) {
-    info.textContent = "Nur Betreuer und Administratoren dürfen das Dienstbuch öffnen.";
+  if (!canView()) {
+    info.textContent = "Du hast keine Berechtigung, das Dienstbuch einzusehen.";
     form.hidden = true;
     return;
   }
 
-  form.hidden = false;
+  form.hidden = !canManage();
 
   const service = getEvents().find(
     event => String(event.id) === String(eventId)
@@ -74,6 +75,7 @@ renderServiceBookAttendance();
       <p style="white-space:pre-wrap;">${escapeHtml(entry.entry)}</p>
     </div>
 
+${canManage() ? `
     <button type="button" class="tiny"
       data-edit-service-entry="${escapeHtml(entry.id)}">
       Bearbeiten
@@ -83,6 +85,7 @@ renderServiceBookAttendance();
       data-delete-service-entry="${escapeHtml(entry.id)}">
       Löschen
     </button>
+    ` : ""}
   </div>
 `).join("") || '<p class="muted">Noch keine Einträge vorhanden.</p>';
 }
@@ -96,6 +99,7 @@ renderServiceBookAttendance();
     getEvents = options.getEvents || (() => []);
     getSupabase = options.getSupabase || (() => null);
     canManage = options.canManage || (() => false);
+    canView = options.canView || (() => false);
     escapeHtml = options.escapeHtml || (value => String(value ?? ""));
     renderAttendance = options.renderAttendance || (() => {});
     renderServiceBookAttendance = options.renderServiceBookAttendance || (() => {});
