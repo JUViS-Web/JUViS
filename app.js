@@ -34,6 +34,8 @@
     members: "Mitglieder",
     events: "Dienstplan",
     serviceBook: "Dienstbuch",
+    attendance: "Anwesenheit",
+    absences: "Fehlzeiten",
     fegedienst: "Fegedienst",
     clothing: "Bekleidung",
     docs: "Dokumente & Links",
@@ -157,7 +159,7 @@
         hasPermission("documents.view_released"),
       scanner: hasPermission("clothing.assign") || hasPermission("equipment.view_stock"),
       attendance: hasPermission("attendance.view_all") || hasPermission("attendance.create"),
-      absences: hasPermission("attendance.view_all") || hasPermission("children.absence.report"),
+      absences: hasPermission("attendance.view_all"),
       serviceBook: hasPermission("attendance.view_all"),
       lockerInspection: ["admin","leader","jf_wart","jf_stellvertreter","betreuer","member","sonstige_funktion"].includes(role()),
       admin: isAdmin() || canManageUsers(),
@@ -369,8 +371,10 @@ async function renderAbsences() {
 
 window.JUVIS_ABSENCES_UI.init({
   getMembers: () => cache.members,
+  getEvents: () => cache.events,
   getSupabase: () => sb,
   canManage: () => hasPermission("attendance.view_all"),
+  canEdit: () => hasPermission("attendance.update"),
   escapeHtml: esc
 });
 window.JUVIS_ABSENCES_UI.bindFilters(renderAbsences);
@@ -431,6 +435,7 @@ const allowedPages = [
   "home",
   "members",
   "events",
+  "attendance",
   "absences",
   "serviceBook",
   "fegedienst",
