@@ -34,7 +34,8 @@
 };
 
   const labels = {
-    home: "Übersicht",\n    memberPortal: "Mein Bereich",
+    home: "Übersicht",
+    memberPortal: "Mein Bereich",
     messages: "Mitteilungen",
     members: "Mitglieder",
     events: "Dienstplan",
@@ -154,7 +155,8 @@
 
   function canAccessPage(page) {
     const rules = {
-      home: true,\n      memberPortal: true,
+      home: true,
+      memberPortal: true,
       messages: hasPermission("messages.receive"),
       members: hasPermission("members.view_list") ||
         hasPermission("profile.view_own") || hasPermission("children.view_assigned"),
@@ -896,7 +898,17 @@ window.JUVIS_GUARDIAN_ABSENCE_UI.init({
   canReview: () => hasPermission("attendance.update")
 });
 
-window.JUVIS_MEMBER_PORTAL_UI.init({\n  getSupabase: () => sb,\n  getUser: () => user,\n  getRole: role,\n  getMembers: () => cache.members,\n  getEvents: () => cache.events,\n  getParticipants: () => cache.eventParticipants,\n  escapeHtml: esc\n});\n\nwindow.JUVIS_MESSAGES_UI.init({
+window.JUVIS_MEMBER_PORTAL_UI.init({
+  getSupabase: () => sb,
+  getUser: () => user,
+  getRole: role,
+  getMembers: () => cache.members,
+  getEvents: () => cache.events,
+  getParticipants: () => cache.eventParticipants,
+  escapeHtml: esc
+});
+
+window.JUVIS_MESSAGES_UI.init({
   getSupabase: () => sb,
   getUser: () => user,
   canSend: () => hasPermission("messages.send_members") || hasPermission("messages.send_groups"),
