@@ -2,6 +2,7 @@
   let getMembers = () => [];
   let getAttendance = () => [];
   let canManage = () => false;
+  let canEditExisting = () => true;
   let escapeHtml = value => String(value ?? "");
   const $ = id => document.getElementById(id);
 
@@ -116,6 +117,7 @@
             <button type="button"
               class="secondary"
               data-attendance-details="${escapeHtml(member.id)}"
+              ${record && !canEditExisting() ? "hidden" : ""}
               title="Anwesenheit bearbeiten"
               style="font-size:22px;padding:10px 13px;">
               ◷
@@ -260,6 +262,12 @@
 
     entry.addEventListener("touchend", event => {
       if (event.target.closest("button, input, select, label")) return;
+      const memberId = entry.querySelector("[data-attendance-member]")?.dataset.attendanceMember;
+      const hasExistingRecord = getAttendance().some(record =>
+        String(record.event_id) === String(eventId) &&
+        String(record.member_id) === String(memberId)
+      );
+      if (hasExistingRecord && !canEditExisting()) return;
 
       const deltaX = event.changedTouches[0].clientX - startX;
       const deltaY = event.changedTouches[0].clientY - startY;
@@ -304,6 +312,7 @@
     getMembers = options.getMembers || (() => []);
     getAttendance = options.getAttendance || (() => []);
     canManage = options.canManage || (() => false);
+    canEditExisting = options.canEditExisting || (() => true);
     escapeHtml = options.escapeHtml || (value => String(value ?? ""));
   }
 
