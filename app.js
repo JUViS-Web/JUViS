@@ -277,6 +277,7 @@ window.JUVIS_ATTENDANCE_UI.init({
   getMembers: () => cache.members,
   getAttendance: () => cache.attendance,
   canManage: () => hasPermission("attendance.create"),
+  canEditExisting: () => hasPermission("attendance.update"),
   escapeHtml: esc
 });
 
@@ -710,6 +711,9 @@ window.JUVIS_FEGEDIENST_UI.bindFormSubmit({
 
 window.JUVIS_ATTENDANCE_ACTIONS.init({
   canManage: () => hasPermission("attendance.create"),
+  canEditExisting: () => hasPermission("attendance.update"),
+  canRequestCorrection: () => hasPermission("attendance.correction_request"),
+  getAttendance: () => cache.attendance,
   showMessage: msg,
   getSupabase: () => sb,
   getUserId: () => user?.id,
