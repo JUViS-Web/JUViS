@@ -2373,3 +2373,17 @@ button.secondary,
     display: flex !important;
   }
 }
+
+
+/* JUVIS member self-service portal */
+.member-portal-card { margin-top: 14px; }
+.member-portal-profile { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:10px; margin:12px 0 18px; }
+.member-portal-profile span { display:flex; flex-direction:column; gap:3px; padding:10px; border:1px solid var(--border,#444); border-radius:10px; }
+.member-portal-profile small { color:var(--muted,#888); font-size:12px; }
+.member-event-entry { align-items:flex-start; }
+.member-event-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.member-event-actions button { min-width:112px; }
+.status-pill { display:inline-block; padding:3px 9px; border-radius:999px; background:rgba(128,128,128,.16); font-size:12px; font-weight:600; }
+.status-pill.success { background:rgba(35,145,85,.16); color:var(--success,#299b62); }
+.checkbox-row { display:flex; align-items:center; gap:9px; margin:12px 0; }
+.checkbox-row input { width:auto; }
