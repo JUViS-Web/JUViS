@@ -54,7 +54,10 @@
         description: data.description || null,
         audience: data.audience || "staff"
       });
-      if (saved) form.reset();
+      if (saved) {
+        form.reset();
+        if (audience && allowed.length) audience.value = allowed[0];
+      }
     };
   }
 
