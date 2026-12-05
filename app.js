@@ -201,7 +201,11 @@
   console.warn("Reiter konnte nicht gespeichert werden:", error);
 }
     
-    if (page === "memberPortal") {\n      window.JUVIS_MEMBER_PORTAL_UI?.load().catch(error => msg("Mitgliederbereich konnte nicht geladen werden: " + error.message));\n    }\n\n    if (page === "messages") {
+    if (page === "memberPortal") {
+      window.JUVIS_MEMBER_PORTAL_UI?.load().catch(error => msg("Mitgliederbereich konnte nicht geladen werden: " + error.message));
+    }
+
+    if (page === "messages") {
       window.JUVIS_MESSAGES_UI?.load();
     }
 
@@ -288,6 +292,9 @@ window.JUVIS_CLOTHING_UI.updateMemberSelect();
 
     renderCalendar();
     window.JUVIS_SERVICE_GROUPS_UI?.render();
+    if (!document.getElementById("memberPortal")?.classList.contains("hidden")) {
+      window.JUVIS_MEMBER_PORTAL_UI?.render().catch(error => console.error("Mitgliederbereich:", error));
+    }
 
     window.JUVIS_CLOTHING_UI.renderList();
 
