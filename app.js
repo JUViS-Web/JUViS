@@ -281,53 +281,11 @@ window.JUVIS_MEMBER_UI.renderMemberLists(
   $("formerMemberSearch").value
 );
 
-    const awardMember = $("awardMember");
-
-    if (awardMember) {
-      const selectedMember = awardMember.value;
-
-      awardMember.innerHTML =
-        '<option value="">Mitglied auswählen …</option>' +
-        cache.members.map(member => `
-          <option value="${esc(member.id)}">
-            ${esc(member.first_name)} ${esc(member.last_name)}
-          </option>
-        `).join("");
-
-      awardMember.value = selectedMember;
-    }
+    window.JUVIS_AWARDS_UI.updateMemberSelect(cache.members, esc);
     
 window.JUVIS_CLOTHING_UI.updateMemberSelect();
 
-    $("awardList").innerHTML =
-      (cache.awards || []).map(award => {
-        const member = cache.members.find(
-          item => String(item.id) === String(award.member_id)
-        );
-
-        return `
-          <div class="entry">
-            <div class="icon">★</div>
-            <div class="grow">
-              <b>${esc(award.title)}</b>
-              <small>
-                Mitglied: ${member
-                  ? esc(member.first_name + " " + member.last_name)
-                  : "Unbekannt"}
-                <br>
-                Datum: ${award.awarded_on
-                  ? new Date(award.awarded_on + "T00:00:00").toLocaleDateString("de-DE")
-                  : "–"}
-                ${award.notes
-                  ? "<br>Notiz: " + esc(award.notes)
-                  : ""}
-              </small>
-            </div>
-            ${removeButton("member_awards", award.id)}
-          </div>
-        `;
-      }).join("") ||
-      '<p class="muted">Noch keine Auszeichnungen eingetragen.</p>';
+    window.JUVIS_AWARDS_UI.render(cache.awards, cache.members, esc, removeButton);
 
     renderCalendar();
 
@@ -1102,7 +1060,6 @@ $("saveServiceBookAttendance").onclick = async () => {
         .eq("id", memberId);
       if (error) throw error;
     },
-    createAward: awardData => add("member_awards", awardData),
     renderAll: render
   });
 
@@ -1114,7 +1071,6 @@ window.JUVIS_MEMBER_UI.bindDeleteMemberButton();
 window.JUVIS_MEMBER_UI.bindMemberFormButtons();
     window.JUVIS_MEMBER_UI.bindMemberFormSubmit();
   
-  window.JUVIS_MEMBER_UI.bindMemberAwardForm();
 
 
 
@@ -1320,6 +1276,11 @@ window.JUVIS_FEGEDIENST_UI.bindFormSubmit({
     "click",
     saveMaintenanceSettings
   );
+
+window.JUVIS_AWARDS_UI.init({
+  getFormData: formObj,
+  createAward: awardData => add("member_awards", awardData)
+});
 
 window.JUVIS_SCANNER_UI.init({
   getClothing: () => cache.clothing,
