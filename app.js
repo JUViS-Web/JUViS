@@ -186,6 +186,7 @@ let calendarDate = new Date();
 
 function renderCalendar() {
   window.JUVIS_CALENDAR_UI.render({
+    getEvents: () => cache.events,
     calendarDate,
     calendarMode,
     canManage: admin,
@@ -197,57 +198,13 @@ function renderCalendar() {
 
 
   
-  $("addEventButton").onclick = () => {
-  $("eventFormPanel").classList.remove("hidden");
-};
-
-$("closeEventForm").onclick = () => {
-  $("eventFormPanel").classList.add("hidden");
-};
-
-$("calendarPrevious").onclick = () => {
-  if (calendarMode === "day") {
-    calendarDate.setDate(calendarDate.getDate() - 1);
-  } else if (calendarMode === "week") {
-    calendarDate.setDate(calendarDate.getDate() - 7);
-  } else {
-    calendarDate.setMonth(calendarDate.getMonth() - 1);
-  }
-
-  renderCalendar();
-};
-
-$("calendarNext").onclick = () => {
-  if (calendarMode === "day") {
-    calendarDate.setDate(calendarDate.getDate() + 1);
-  } else if (calendarMode === "week") {
-    calendarDate.setDate(calendarDate.getDate() + 7);
-  } else {
-    calendarDate.setMonth(calendarDate.getMonth() + 1);
-  }
-
-  renderCalendar();
-};
-
-document.querySelectorAll("[data-calendar-mode]").forEach(button => {
-  button.onclick = () => {
-    calendarMode = button.dataset.calendarMode;
-
-    // Aktive Kalenderansicht optisch markieren
-    document.querySelectorAll("[data-calendar-mode]").forEach(modeButton => {
-      modeButton.classList.remove("primary");
-    });
-
-    button.classList.add("primary");
-
-    // Kalender aktualisieren
-    renderCalendar();
-  };
+  window.JUVIS_CALENDAR_UI.bindNavigation({
+  getCalendarDate: () => calendarDate,
+  setCalendarDate: value => { calendarDate = value; },
+  getCalendarMode: () => calendarMode,
+  setCalendarMode: value => { calendarMode = value; },
+  render: renderCalendar
 });
-  
-
-  
-  
 
 function renderAttendance() {
   window.JUVIS_ATTENDANCE_UI.render();
