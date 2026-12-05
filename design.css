@@ -1902,3 +1902,173 @@ button.secondary,
   background: rgba(223, 66, 75, .16);
   border-color: rgba(223, 66, 75, .23);
 }
+
+
+/* JUVIS – Feinschliff: schlankere Oberflächen und mobile Kopfzeile */
+.panel,
+.card,
+.auth,
+.stat {
+  border-width: 1px;
+  box-shadow: 0 1px 8px rgba(20, 25, 32, .035);
+}
+.panel {
+  padding: 16px;
+}
+.member-card {
+  padding: 12px;
+  gap: 10px;
+  border-width: 1px;
+  border-radius: 15px;
+}
+.member-card-icon {
+  flex-basis: 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  font-size: 19px;
+}
+.member-card-info strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+.member-card-info small {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Buttons: kompakter, leichter und mit einheitlicher Höhe */
+button {
+  min-height: 40px;
+  padding: 9px 13px;
+  border-width: 1px;
+  border-radius: 13px;
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
+}
+button:active {
+  transform: scale(.985);
+}
+button.secondary,
+.theme-toggle {
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  font-size: 13px;
+}
+#addMemberButton {
+  min-height: 42px;
+  padding: 10px 15px;
+  border-radius: 13px;
+  white-space: nowrap;
+}
+.theme-toggle {
+  margin-left: auto;
+  flex: 0 1 auto;
+  white-space: nowrap;
+}
+.pill {
+  margin-left: 0;
+  padding: 7px 11px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Kopfbereich darf sich auf schmalen Displays in zwei ruhige Zeilen aufteilen */
+.top {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 0 14px;
+}
+.top > div:not(.pill) {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.top .logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 13px;
+}
+.top .brand {
+  font-size: 23px;
+  letter-spacing: -.4px;
+}
+.top .sub {
+  font-size: 10px;
+  line-height: 1.35;
+  letter-spacing: 1px;
+}
+#appView > .top .theme-toggle {
+  margin-left: auto;
+}
+#appView > .top .pill {
+  flex: 0 0 auto;
+}
+.mainhead h1 {
+  font-size: 24px;
+  letter-spacing: -.55px;
+}
+.mainhead h2 {
+  letter-spacing: -.25px;
+}
+.maintenance-notice {
+  padding: 15px;
+  border-width: 1px;
+  border-left-width: 4px;
+  box-shadow: none;
+  background: var(--panel);
+}
+@media (max-width: 520px) {
+  #appView > .top,
+  #authView > .top {
+    display: flex;
+    align-items: center;
+    column-gap: 9px;
+    row-gap: 10px;
+  }
+  #appView > .top .logo,
+  #authView > .top .logo {
+    flex: 0 0 54px;
+    width: 54px;
+    height: 54px;
+  }
+  #appView > .top > div:not(.pill),
+  #authView > .top > div:not(.pill) {
+    flex: 1 1 calc(100% - 70px);
+    min-width: 0;
+  }
+  #appView > .top .theme-toggle,
+  #appView > .top .pill,
+  #authView > .top .theme-toggle {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    text-align: center;
+  }
+  #appView > .top .theme-toggle,
+  #authView > .top .theme-toggle {
+    white-space: nowrap;
+  }
+  #appView > .top .pill {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .panel {
+    padding: 14px;
+  }
+  .mainhead {
+    gap: 9px;
+  }
+  #addMemberButton {
+    min-height: 40px;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+}
