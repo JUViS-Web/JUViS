@@ -2,6 +2,7 @@
   const $ = id => document.getElementById(id);
   let getSupabase = () => null, getUser = () => null, isAdmin = () => false, canManageUsers = () => false;
   let escapeHtml = value => String(value ?? ""), showMessage = () => {};
+  let getMembers = () => [];
 
   async function loadMaintenanceSettings() {
     const select = $("maintenanceToggle"), output = $("adminMessage");
@@ -109,6 +110,7 @@
       });
       if (error) throw error;
       $("adminMessage").textContent = "Benutzerrolle erfolgreich geändert.";
+      updateAccountLinkFields();
       await loadUsers();
     } catch (error) {
       $("adminMessage").textContent = "Rollenänderung fehlgeschlagen: " + error.message;
@@ -118,6 +120,36 @@
   }
 
 
+  function updateAccountLinkFields() {
+    const role = $("newUserRole")?.value;
+    const memberWrap = $("newUserMemberLinkWrap");
+    const childrenWrap = $("newUserChildrenLinkWrap");
+    const memberSelect = $("newUserMemberId");
+    const childSelect = $("newUserChildIds");
+    const needsMember = role === "member" || role === "sonstige_funktion";
+    const needsChildren = role === "erziehungsberechtigte";
+    if (memberWrap) memberWrap.classList.toggle("hidden", !needsMember);
+    if (childrenWrap) childrenWrap.classList.toggle("hidden", !needsChildren);
+
+    if (memberSelect && needsMember) {
+      const current = memberSelect.value;
+      const available = getMembers().filter(member => !member.leave_date && !member.auth_user_id);
+      memberSelect.innerHTML = '<option value="">Bitte Mitglied auswählen</option>' +
+        available.map(member => '<option value="' + escapeHtml(member.id) + '">' +
+          escapeHtml(member.first_name + " " + member.last_name) + '</option>').join("");
+      if (available.some(member => String(member.id) === current)) memberSelect.value = current;
+    }
+
+    if (childSelect && needsChildren) {
+      const selected = new Set([...childSelect.selectedOptions].map(option => option.value));
+      childSelect.innerHTML = getMembers().filter(member => !member.leave_date).map(member =>
+        '<option value="' + escapeHtml(member.id) + '">' +
+        escapeHtml(member.first_name + " " + member.last_name) + '</option>'
+      ).join("");
+      [...childSelect.options].forEach(option => { option.selected = selected.has(option.value); });
+    }
+  }
+
   async function createUser(event) {
     event.preventDefault();
     const form = $("createJuvisUserForm");
@@ -126,6 +158,17 @@
     if (!form || !button || !status || !canManageUsers()) return;
 
     const values = Object.fromEntries(new FormData(form).entries());
+    const childMemberIds = $("newUserChildIds")
+      ? [...$("newUserChildIds").selectedOptions].map(option => option.value)
+      : [];
+    if ((values.role === "member" || values.role === "sonstige_funktion") && !values.member_id) {
+      status.textContent = "Bitte das zugehörige Mitglied auswählen.";
+      return;
+    }
+    if (values.role === "erziehungsberechtigte" && childMemberIds.length === 0) {
+      status.textContent = "Bitte mindestens ein Kind zuordnen.";
+      return;
+    }
     if (values.role === "admin" && !isAdmin()) {
       status.textContent = "Nur Administratoren dürfen Administratorrechte vergeben.";
       return;
@@ -140,7 +183,9 @@
           username: values.username,
           email: values.email,
           password: values.password,
-          role: values.role
+          role: values.role,
+          member_id: values.member_id || null,
+          child_member_ids: childMemberIds
         }
       });
       if (error) {
@@ -163,11 +208,14 @@
     getUser = options.getUser || getUser;
     isAdmin = options.isAdmin || isAdmin;
     canManageUsers = options.canManageUsers || canManageUsers;
+    getMembers = options.getMembers || getMembers;
     escapeHtml = options.escapeHtml || escapeHtml;
     showMessage = options.showMessage || showMessage;
     $("adminUsers")?.addEventListener("click", handleUserRoleClick);
     $("createJuvisUserForm")?.addEventListener("submit", createUser);
+    $("newUserRole")?.addEventListener("change", updateAccountLinkFields);
     $("newUserAdminOption")?.classList.toggle("hidden", !isAdmin());
+    updateAccountLinkFields();
     $("saveMaintenance")?.addEventListener("click", saveMaintenanceSettings);
   }
 
