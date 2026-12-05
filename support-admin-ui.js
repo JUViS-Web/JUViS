@@ -8,6 +8,7 @@
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const date=v=>v?new Date(v).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"}):"–";
   const statusLabel=v=>statuses.find(s=>s[0]===v)?.[1]||v;
+  const isArchived=t=>t.status==="geschlossen"||t.status==="geloest";
   function pushFeedback(data,base){const n=data?.notification;if(n?.sent>0)return base+" Push-Mitteilung an "+n.sent+" Gerät(e) gesendet.";if(n?.reason==="no_linked_member_account")return base+" Keine Push-Zuordnung: Das Mitgliedskonto ist nicht verknüpft.";return base+" Keine aktive Push-Mitteilung zugestellt. Das Mitglied muss Push auf einem Gerät aktivieren.";}
   function setStatus(message,error=false){$("supportAdminStatusText").textContent=message;$("supportAdminStatusText").style.color=error?"#ff9da2":"#a8e3b8";}
   async function call(body){const client=window.JUVIS_SUPABASE_CLIENT;if(!client)throw new Error("JUVIS-Sitzung ist nicht verfügbar. Bitte erneut anmelden.");const {data,error}=await client.functions.invoke("support-admin",{body});if(error)throw error;if(data?.error)throw new Error(data.error);return data;}
@@ -16,11 +17,11 @@
     $("supportAdminList").innerHTML="";
     try{
       const filter=$("supportAdminFilter").value||null;
-      const data=await call({action:"list",status:archiveMode?"geschlossen":filter});
+      const data=await call({action:"list",status:filter});
       let tickets=data.tickets||[];
-      tickets=tickets.filter(t=>archiveMode?t.status==="geschlossen":t.status!=="geschlossen");
+      tickets=tickets.filter(t=>archiveMode?isArchived(t):!isArchived(t));
       if(!tickets.length){
-        $("supportAdminList").innerHTML='<p class="muted">'+(archiveMode?"Das Archiv ist leer. Geschlossene Tickets erscheinen hier.":"Keine offenen Tickets in diesem Filter.")+'</p>';
+        $("supportAdminList").innerHTML='<p class="muted">'+(archiveMode?"Das Archiv ist leer. Gelöste und geschlossene Tickets erscheinen hier.":"Keine offenen Tickets in diesem Filter.")+'</p>';
         setStatus(archiveMode?"Keine archivierten Tickets.":"Keine passenden Tickets.");
         return;
       }
@@ -37,7 +38,7 @@
     if($("supportAdminFilter"))$("supportAdminFilter").addEventListener("change",loadList);
     if($("supportAdminArchiveToggle"))$("supportAdminArchiveToggle").addEventListener("click",()=>{
       archiveMode=!archiveMode;
-      $("supportAdminArchiveToggle").textContent=archiveMode?"Zurück zu aktiven Tickets":"Archiv geschlossener Tickets";
+      $("supportAdminArchiveToggle").textContent=archiveMode?"Zurück zu aktiven Tickets":"Archiv gelöster und geschlossener Tickets";
       $("supportAdminArchiveToggle").setAttribute("aria-pressed",String(archiveMode));
       $("supportAdminFilter").disabled=archiveMode;
       $("supportAdminFilter").value="";
