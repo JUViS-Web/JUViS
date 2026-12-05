@@ -92,8 +92,8 @@
     const select = $("adminUsers").querySelector(`[data-role-user="${CSS.escape(id)}"]`);
     const user = getUser();
     if (!select) return;
-    if (user && id === user.id && select.value !== "admin") {
-      $("adminMessage").textContent = "Du kannst dir selbst nicht die Administratorrolle entziehen.";
+    if (user && id === user.id) {
+      $("adminMessage").textContent = "Du kannst deine eigene Benutzerrolle nicht ändern.";
       await loadUsers();
       return;
     }
