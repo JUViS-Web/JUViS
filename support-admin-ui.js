@@ -2,7 +2,8 @@
   "use strict";
   const $=id=>document.getElementById(id);
   const statuses=[["eingegangen","Eingegangen"],["offen","Offen"],["in_bearbeitung","In Bearbeitung"],["rueckfrage","Rückfrage"],["geloest","Gelöst"],["geschlossen","Geschlossen"]];
-  let selectedTicketId=null;\n  let selectedAssignedTo=null;
+  let selectedTicketId=null;
+  let selectedAssignedTo=null;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const date=v=>v?new Date(v).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"}):"–";
   const statusLabel=v=>statuses.find(s=>s[0]===v)?.[1]||v;
