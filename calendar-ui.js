@@ -277,7 +277,8 @@
         ends_at: endsAt.toISOString(),
         location: data.location || null,
         description: data.description || null,
-        color: data.color || "#c62828"
+        color: data.color || "#c62828",
+        registration_enabled: data.registration_enabled === "on"
       };
 
       try {
