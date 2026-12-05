@@ -206,8 +206,16 @@ function message(text, error = false) {
   );
 }
 
+  function isLockerStaff() {
+    return ["admin", "leader", "jf_wart", "jf_stellvertreter", "betreuer"].includes(currentRole);
+  }
+
+  function canViewOwnLocker() {
+    return ["member", "sonstige_funktion"].includes(currentRole);
+  }
+
   function updateAccess() {
-    const allowed = ["admin", "leader"].includes(currentRole);
+    const allowed = isLockerStaff() || canViewOwnLocker();
     const button = nav.querySelector('[data-page="lockerInspection"]');
 
     button?.classList.toggle("hidden", !allowed);
@@ -245,12 +253,14 @@ function message(text, error = false) {
     currentRole = data?.role || "member";
     updateAccess();
 
-    if (["admin", "leader"].includes(currentRole)) {
+    if (isLockerStaff()) {
       await Promise.all([
         loadEvents(),
         loadMembers(),
         loadInspections()
       ]);
+    } else if (canViewOwnLocker()) {
+      await loadOwnLockerFindings();
     }
 
   } catch (error) {
@@ -260,6 +270,61 @@ function message(text, error = false) {
   }
 }
   
+async function loadOwnLockerFindings() {
+  const list = $("lockerInspectionList");
+  const detail = $("lockerDetailPanel");
+  if (detail) detail.classList.add("hidden");
+  if (!list || !currentUser) return;
+
+  list.innerHTML = '<p class="muted">Deine Spindkontrolle wird geladen …</p>';
+  try {
+    const { data: member, error: memberError } = await db
+      .from("members")
+      .select("id,first_name,last_name,locker_number")
+      .eq("auth_user_id", currentUser.id)
+      .maybeSingle();
+    if (memberError) throw memberError;
+
+    if (!member) {
+      list.innerHTML = '<p class="muted">Dein Mitgliedsprofil ist noch nicht mit diesem Benutzerkonto verknüpft.</p>';
+      return;
+    }
+
+    const { data, error } = await db
+      .from("locker_findings")
+      .select("id,locker_number,finding_type,description,status,resolution_note,created_at,locker_inspections(inspected_at),locker_finding_photos(id,storage_path)")
+      .eq("member_id", member.id)
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+
+    if (!data?.length) {
+      list.innerHTML = '<p class="muted">Für deinen Spind sind keine Auffälligkeiten dokumentiert.</p>';
+      return;
+    }
+
+    list.innerHTML = data.map(item => {
+      const kind = item.finding_type === "disorder" ? "Unordnung" : "Schaden / sonstiger Mangel";
+      const date = item.locker_inspections?.inspected_at || item.created_at;
+      const status = item.status === "resolved" ? "Erledigt" :
+        item.status === "in_progress" ? "In Bearbeitung" : "Offen";
+      return `
+        <article class="entry">
+          <div class="grow">
+            <strong>Spind ${escapeHtml(item.locker_number)} · ${kind}</strong>
+            <small>${escapeHtml(new Date(date).toLocaleDateString("de-DE"))} · ${status}</small>
+            <p>${escapeHtml(item.description)}</p>
+            ${item.resolution_note ? '<small>Rückmeldung: ' + escapeHtml(item.resolution_note) + '</small>' : ""}
+            <small class="muted">${(item.locker_finding_photos || []).length} Foto(s) hinterlegt</small>
+          </div>
+        </article>
+      `;
+    }).join("");
+  } catch (error) {
+    list.innerHTML = '<p class="dangertext">Deine Spindkontrolle konnte nicht geladen werden.</p>';
+    handleUnexpectedError("Eigene Spindkontrolle laden", error);
+  }
+}
+
 async function loadEvents() {
   const select = $("lockerEvent");
 
@@ -396,7 +461,7 @@ async function loadInspections() {
 
   
 async function startInspection() {
-  if (!currentUser || !["admin", "leader"].includes(currentRole)) {
+  if (!currentUser || !isLockerStaff()) {
     message("Keine Berechtigung für diese Funktion.", true);
     return;
   }
@@ -441,7 +506,7 @@ async function startInspection() {
 
   
 async function openInspection(id) {
-  if (!["admin", "leader"].includes(currentRole)) return;
+  if (!isLockerStaff()) return;
 
   activeInspectionId = id;
   const panel = $("lockerDetailPanel");
@@ -656,7 +721,7 @@ async function saveFinding(event) {
     return;
   }
 
-  if (!["admin", "leader"].includes(currentRole)) {
+  if (!isLockerStaff()) {
     message("Keine Berechtigung zum Speichern.", true);
     return;
   }
@@ -809,7 +874,7 @@ async function saveFinding(event) {
 
   
 async function saveFindingStatus(id) {
-  if (!currentUser || !["admin", "leader"].includes(currentRole)) {
+  if (!currentUser || !isLockerStaff()) {
     message("Keine Berechtigung zum Ändern des Befundes.", true);
     return;
   }
@@ -884,7 +949,7 @@ async function completeInspection() {
     return;
   }
 
-  if (!["admin", "leader"].includes(currentRole)) {
+  if (!isLockerStaff()) {
     message("Keine Berechtigung zum Abschließen.", true);
     return;
   }
@@ -977,14 +1042,15 @@ if (!data) {
     const pageTitle = document.getElementById("pageTitle");
     if (pageTitle) pageTitle.textContent = "Spindkontrolle";
 
-    if (!["admin", "leader"].includes(currentRole)) {
+    if (isLockerStaff()) {
+      loadEvents();
+      loadMembers();
+      loadInspections();
+    } else if (canViewOwnLocker()) {
+      loadOwnLockerFindings();
+    } else {
       message("Du hast keine Berechtigung für die Spindkontrolle.", true);
-      return;
     }
-
-    loadEvents();
-    loadMembers();
-    loadInspections();
   });
 
   db.auth.onAuthStateChange((_event, session) => {
