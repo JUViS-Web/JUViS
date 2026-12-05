@@ -286,6 +286,10 @@ window.JUVIS_SERVICE_BOOK_UI.bindBackButton(showPage);
 
       profile = data || { role: "member" };
 
+      window.JUVIS_PUSH_UI?.init({ supabase: sb, user: authUser }).catch(error => {
+        console.error("JUVIS Push-Status konnte nicht geladen werden:", error);
+      });
+
       $("authView").classList.add("hidden");
       $("appView").classList.remove("hidden");
 
