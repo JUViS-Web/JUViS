@@ -1,0 +1,79 @@
+(() => {
+  let getSupabase = () => null;
+  let getCache = () => ({});
+  let canManage = () => false;
+  let render = () => {};
+  let showMessage = () => {};
+
+  async function db(table) {
+    const orderColumn =
+      table === "events" ? "starts_at" :
+      table === "exercises" ? "planned_date" :
+      "created_at";
+
+    const { data, error } = await getSupabase()
+      .from(table)
+      .select("*")
+      .order(orderColumn, {
+        ascending: true,
+        nullsFirst: false
+      });
+
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function load() {
+    const cache = getCache();
+    try {
+      [
+        cache.members,
+        cache.events,
+        cache.exercises,
+        cache.clothing,
+        cache.docs
+      ] = await Promise.all([
+        db("members"),
+        db("events"),
+        db("exercises"),
+        db("clothing"),
+        db("documents")
+      ]);
+
+      if (canManage()) {
+        cache.attendance = await db("attendance");
+        const [records, members] = await Promise.all([
+          db("fegedienst_records"),
+          db("fegedienst_members")
+        ]);
+        cache.fegedienstRecords = records;
+        cache.fegedienstMembers = members;
+      } else {
+        cache.attendance = [];
+        cache.fegedienstRecords = [];
+        cache.fegedienstMembers = [];
+      }
+
+      try {
+        cache.awards = await db("member_awards");
+      } catch (error) {
+        cache.awards = [];
+        console.error("Auszeichnungen konnten nicht geladen werden:", error);
+      }
+
+      render();
+    } catch (error) {
+      showMessage("Daten konnten nicht geladen werden: " + error.message);
+    }
+  }
+
+  function init(options = {}) {
+    getSupabase = options.getSupabase || getSupabase;
+    getCache = options.getCache || getCache;
+    canManage = options.canManage || canManage;
+    render = options.render || render;
+    showMessage = options.showMessage || showMessage;
+  }
+
+  window.JUVIS_DATA_LOADER = { init, db, load };
+})();
