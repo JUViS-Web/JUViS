@@ -33,6 +33,7 @@
         form.elements.location.value = service.location || "";
         form.elements.color.value = service.color || "#c62828";
         form.elements.description.value = service.description || "";
+        window.JUVIS_SERVICE_GROUPS_UI?.populateEventSelection(service);
 
         window.editingEventId = service.id;
 
