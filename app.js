@@ -26,7 +26,10 @@
   attendance: [],
   awards: [],
   fegedienstRecords: [],
-  fegedienstMembers: []
+  fegedienstMembers: [],
+  serviceGroups: [],
+  serviceGroupMembers: [],
+  eventParticipants: []
 };
 
   const labels = {
@@ -34,6 +37,7 @@
     messages: "Mitteilungen",
     members: "Mitglieder",
     events: "Dienstplan",
+    serviceGroups: "Dienstgruppen",
     serviceBook: "Dienstbuch",
     attendance: "Anwesenheit",
     absences: "Fehlzeiten",
@@ -155,6 +159,7 @@
         hasPermission("profile.view_own") || hasPermission("children.view_assigned"),
       events: hasPermission("services.view") || hasPermission("events.view") ||
         hasPermission("children.services.view"),
+      serviceGroups: hasPermission("events.manage_participants"),
       fegedienst: hasPermission("services.create"),
       clothing: hasPermission("clothing.view") || hasPermission("clothing.assign") ||
         hasPermission("equipment.view_stock"),
@@ -280,6 +285,7 @@ window.JUVIS_CLOTHING_UI.updateMemberSelect();
     window.JUVIS_AWARDS_UI.render(cache.awards, cache.members, esc, removeButton);
 
     renderCalendar();
+    window.JUVIS_SERVICE_GROUPS_UI?.render();
 
     window.JUVIS_CLOTHING_UI.renderList();
 
@@ -449,6 +455,7 @@ const allowedPages = [
   "messages",
   "members",
   "events",
+  "serviceGroups",
   "attendance",
   "absences",
   "serviceBook",
@@ -745,15 +752,34 @@ window.JUVIS_CALENDAR_UI.bindEventForm({
   showMessage: msg,
   getFormData: formObj,
   saveEvent: async (eventData, editingId) => {
+    let savedEventId = editingId;
     if (editingId) {
-      const { error } = await sb
+      const { data, error } = await sb
         .from("events")
         .update(eventData)
-        .eq("id", editingId);
+        .eq("id", editingId)
+        .select("id")
+        .single();
       if (error) throw error;
-      return true;
+      savedEventId = data.id;
+    } else {
+      const { data, error } = await sb
+        .from("events")
+        .insert({ ...eventData, created_by: user?.id })
+        .select("id")
+        .single();
+      if (error) throw error;
+      savedEventId = data.id;
     }
-    return await add("events", eventData);
+    const selection = window.JUVIS_SERVICE_GROUPS_UI.getEventSelection();
+    const { error: participantError } = await sb.rpc("juvis_set_event_participants", {
+      p_event_id: savedEventId,
+      p_scope: selection.scope,
+      p_group_ids: selection.group_ids,
+      p_member_ids: selection.member_ids
+    });
+    if (participantError) throw participantError;
+    return true;
   },
   reload: load
 });
@@ -807,6 +833,7 @@ window.JUVIS_DATA_LOADER.init({
   getCache: () => cache,
   canViewAttendance: () => hasPermission("attendance.view_all"),
   canManageFegedienst: () => hasPermission("services.create"),
+  canManageServiceGroups: () => hasPermission("events.manage_participants"),
   render,
   showMessage: msg
 });
@@ -819,8 +846,19 @@ window.JUVIS_DATA_ACTIONS.init({
   showMessage: msg,
   clearMessage: clearMsg,
   reload: load,
-  escapeHtml: esc
+  escapeHtml: esc,
+  getEventParticipants: () => cache.eventParticipants
 });
+
+window.JUVIS_SERVICE_GROUPS_UI.init({
+  getSupabase: () => sb,
+  getMembers: () => cache.members,
+  getCache: () => cache,
+  canManage: () => hasPermission("events.manage_participants"),
+  showMessage: msg,
+  reload: load
+});
+window.JUVIS_SERVICE_GROUPS_UI.bind();
 
 window.JUVIS_EVENT_ACTIONS.init({
   getEvents: () => cache.events,
