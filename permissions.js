@@ -1,7 +1,7 @@
 /* JUVIS – zentrale Rollen- und Berechtigungsdefinition
- * Diese Datei definiert nur die Berechtigungen im Frontend.
- * Die verbindliche Zugriffskontrolle muss zusätzlich durch Supabase-RLS
- * bzw. serverseitige Funktionen umgesetzt werden.
+ * Diese Datei definiert die Berechtigungen im Frontend.
+ * Verbindliche Zugriffskontrolle muss zusätzlich durch Supabase-RLS
+ * und serverseitige Funktionen umgesetzt werden.
  */
 (() => {
   "use strict";
@@ -18,9 +18,12 @@
     SONSTIGE_FUNKTION: "sonstige_funktion"
   });
 
-  // Gleiche Rechte werden über gemeinsame Berechtigungsgruppen gepflegt.
+  const freezePermissions = (permissions) => Object.freeze(permissions);
+
+  // Die beiden Leitungsrollen erhalten dieselben organisatorischen Rechte.
+  // Technische Systemverwaltung und Administratorverwaltung bleiben ausgeschlossen.
   const PERMISSION_GROUPS = Object.freeze({
-    LEITUNG: [
+    LEITUNG: freezePermissions([
       "members.view_list",
       "members.view_profiles",
       "members.create",
@@ -30,18 +33,23 @@
       "members.reactivate",
       "members.export",
 
+      "users.create_accounts",
+      "users.assign_roles",
+
       "services.view",
       "services.create",
       "services.update",
       "services.delete",
       "services.cancel",
       "services.manage_content",
+
       "attendance.view_all",
       "attendance.create",
       "attendance.update",
       "attendance.delete",
       "attendance.view_statistics",
       "attendance.export",
+      "attendance.correction_approve",
 
       "lockers.view",
       "lockers.create",
@@ -103,30 +111,38 @@
 
       "guardians.manage_information",
       "reports.view"
-    ],
+    ]),
 
-    BETREUER: [
+    BETREUER: freezePermissions([
       "members.view_list",
       "members.view_profiles",
+
       "services.view",
       "services.update",
+
       "attendance.view_all",
       "attendance.create",
       "attendance.update",
+
       "lockers.view",
       "lockers.create",
       "lockers.update",
       "lockers.view_evidence",
+
       "messages.receive",
       "messages.send_members",
+
       "push.receive",
+
       "documents.view",
       "documents.download",
       "documents.upload",
+
       "events.view",
       "events.manage_participants",
       "events.view_registrations",
       "events.organize",
+
       "clothing.view",
       "clothing.assign",
       "clothing.update",
@@ -134,30 +150,39 @@
       "equipment.manage",
       "equipment.view_stock",
       "equipment.report_defects"
-    ],
+    ]),
 
-    JUGENDSPRECHER: [
+    // Jugendsprecher und Stellvertreter haben dieselben Rechte.
+    JUGENDSPRECHER: freezePermissions([
       "members.view_list",
       "members.view_profiles",
+
       "services.view",
+
       "attendance.view_all",
       "attendance.create",
       "attendance.correction_request",
+
       "messages.receive",
       "messages.send_members",
+
       "push.receive",
       "push.send_members",
+
       "events.view",
       "events.create",
       "events.update",
       "events.organize",
+
       "polls.view",
       "polls.create",
       "polls.update",
       "polls.view_results",
+
       "documents.view",
       "documents.download",
       "documents.upload",
+
       "youth_rep.manage",
       "youth_rep.meetings",
       "youth_rep.agenda",
@@ -167,29 +192,36 @@
       "youth_rep.submit_requests",
       "youth_rep.manage_requests",
       "youth_rep.send_messages"
-    ],
+    ]),
 
-    MITGLIED: [
+    MITGLIED: freezePermissions([
       "profile.view_own",
-      "profile.update_own",
+      "profile.update_own_personal_data",
+
       "services.view",
       "services.register_own",
       "services.unregister_own",
+
       "events.view",
       "events.register_own",
       "events.unregister_own",
+
       "messages.receive",
       "push.receive",
-      "documents.view",
-      "documents.download",
+
+      "documents.view_shared",
+      "documents.download_shared",
+
       "polls.view",
       "polls.vote",
-      "lockers.view_own"
-    ],
 
-    ERZIEHUNGSBERECHTIGTE: [
+      "lockers.view_own"
+    ]),
+
+    ERZIEHUNGSBERECHTIGTE: freezePermissions([
       "profile.view_own",
-      "profile.update_own",
+      "profile.update_own_contact",
+
       "children.view_assigned",
       "children.services.view",
       "children.services.register",
@@ -198,15 +230,17 @@
       "children.events.register",
       "children.events.unregister",
       "children.absence.report",
+
       "messages.receive",
       "push.receive",
-      "documents.view",
-      "documents.download"
-    ]
+
+      "documents.view_released",
+      "documents.download_released"
+    ])
   });
 
   const ROLE_PERMISSIONS = Object.freeze({
-    [ROLE.ADMIN]: ["*"],
+    [ROLE.ADMIN]: freezePermissions(["*"]),
     [ROLE.JF_WART]: PERMISSION_GROUPS.LEITUNG,
     [ROLE.JF_STELLVERTRETER]: PERMISSION_GROUPS.LEITUNG,
     [ROLE.BETREUER]: PERMISSION_GROUPS.BETREUER,
@@ -214,15 +248,9 @@
     [ROLE.STV_JUGENDSPRECHER]: PERMISSION_GROUPS.JUGENDSPRECHER,
     [ROLE.MITGLIED]: PERMISSION_GROUPS.MITGLIED,
     [ROLE.ERZIEHUNGSBERECHTIGTE]: PERMISSION_GROUPS.ERZIEHUNGSBERECHTIGTE,
-    // Die Zusatzrechte dieser Rolle werden später konkret festgelegt.
+    // Sonstige Funktion erbt zunächst ausschließlich die Mitgliederrechte.
     [ROLE.SONSTIGE_FUNKTION]: PERMISSION_GROUPS.MITGLIED
   });
-
-  const USER_MANAGEMENT_ROLES = Object.freeze([
-    ROLE.ADMIN,
-    ROLE.JF_WART,
-    ROLE.JF_STELLVERTRETER
-  ]);
 
   function hasPermission(role, permission) {
     const permissions = ROLE_PERMISSIONS[role];
@@ -231,9 +259,15 @@
   }
 
   function canManageUsers(role) {
-    return USER_MANAGEMENT_ROLES.includes(role);
+    return (
+      hasPermission(role, "users.create_accounts") &&
+      hasPermission(role, "users.assign_roles")
+    );
   }
 
+  // Korrekturanträge dürfen ausdrücklich nur Administrator oder JF-Wart freigeben.
+  // Der stellvertretende JF-Wart darf Anwesenheiten direkt bearbeiten,
+  // aber nicht die gesonderte Freigabe erteilen.
   function canApproveAttendanceCorrection(role) {
     return role === ROLE.ADMIN || role === ROLE.JF_WART;
   }
@@ -264,6 +298,7 @@
 
   window.JUVIS_PERMISSIONS = Object.freeze({
     ROLE,
+    PERMISSION_GROUPS,
     ROLE_PERMISSIONS,
     hasPermission,
     canManageUsers,
