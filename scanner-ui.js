@@ -56,14 +56,14 @@
 
     if (startButton) startButton.onclick = async () => {
       if (!window.Html5Qrcode) {
-        showMessage("QR-Bibliothek nicht geladen.");
+        showMessage("Barcode-Bibliothek nicht geladen.");
         return;
       }
       try {
-        if (!scanner) scanner = new Html5Qrcode("qr-reader");
+        if (!scanner) scanner = new Html5Qrcode("qr-reader", { formatsToSupport: [Html5QrcodeSupportedFormats.CODE_128] });
         await scanner.start(
           { facingMode: "environment" },
-          { fps: 10, qrbox: 250 },
+          { fps: 10, qrbox: { width: 320, height: 120 } },
           text => {
             lookup(text);
             scanner.stop().catch(() => {});
