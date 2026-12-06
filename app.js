@@ -49,6 +49,7 @@
     scanner: "Barcode-Scanner",
     admin: "Administration",
     pushAdmin: "Mitteilungen senden",
+    settings: "Einstellungen",
     supportAdmin: "Support-Tickets"
   };
 
@@ -156,6 +157,7 @@
   function canAccessPage(page) {
     const rules = {
       home: true,
+      settings: true,
       memberPortal: true,
       messages: hasPermission("messages.receive"),
       members: hasPermission("members.view_list") ||
@@ -212,6 +214,7 @@
     supportAdmin: '<path d="M4 18v-3a8 8 0 0 1 16 0v3"/><path d="M4 18h3v-5H4zM17 13h3v5h-3z"/><path d="M12 21h2"/>',
     admin: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/>',
     pushAdmin: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/>',
     logout: '<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>',
     publicSupport: '<path d="M14 3h7v7M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
     more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
@@ -332,6 +335,10 @@
 
     if (page === "messages") {
       window.JUVIS_MESSAGES_UI?.load();
+    }
+
+    if (page === "settings") {
+      window.JUVIS_SETTINGS_UI?.load();
     }
 
     if (page === "supportAdmin") {
@@ -580,6 +587,7 @@ try {
 
 const allowedPages = [
   "home",
+  "settings",
   "messages",
   "members",
   "events",
@@ -1064,6 +1072,11 @@ window.JUVIS_PROFILE_UI.init({
 window.JUVIS_ADMIN_UI.init({
   getSupabase: () => sb, getUser: () => user, isAdmin, canManageUsers,
   getMembers: () => cache.members, reloadData: load, escapeHtml: esc, showMessage: msg
+});
+
+window.JUVIS_SETTINGS_UI?.init({
+  getSupabase: () => sb,
+  getUser: () => user
 });
 
 window.JUVIS_PUSH_ADMIN_UI.init({
