@@ -4,6 +4,7 @@
   let getMembers = () => [];
   let getAttendance = () => [];
   let getEventParticipants = () => [];
+  let getRegistrations = () => [];
   let getSupabase = () => null;
   let canManage = () => false;
   let canView = () => false;
@@ -51,9 +52,19 @@
       String(entry.member_id) === String(member.id)
     );
 
-    const status = record?.status || "present";
+    const registration = getRegistrations().find(entry =>
+      String(entry.event_id) === String(eventId) &&
+      String(entry.member_id) === String(member.id) &&
+      entry.status === "declined"
+    );
+    const pendingCancellation = !record && registration;
+    const status = record?.status || (pendingCancellation ? "absent" : "present");
     const lateMinutes = Number(record?.late_minutes || 0);
-    const reason = record?.excuse_reason || "";
+    const reason = record?.excuse_reason || (pendingCancellation ? registration.reason || "" : "");
+    const statusText = pendingCancellation ? "Abgemeldet" :
+      status === "absent" ? "Abwesend" :
+      status === "late" ? `Verspätet – ${lateMinutes} Minuten` :
+      "Anwesend";
 
     return `
       <article class="sb-attendance-card status-${status}"
@@ -64,10 +75,9 @@
           <div class="sb-attendance-person">
             <strong>${escapeHtml(member.first_name)} ${escapeHtml(member.last_name)}</strong>
             <span class="sb-attendance-current">
-              ${status === "absent" ? "Abwesend" :
-                status === "late" ? `Verspätet – ${lateMinutes} Minuten` :
-                "Anwesend"}
+              ${statusText}
             </span>
+            ${pendingCancellation && reason ? `<small class="sb-attendance-reason">${escapeHtml(reason)}</small>` : ""}
           </div>
 
           <div class="sb-attendance-actions">
@@ -336,6 +346,7 @@ ${canManage() ? `
     getMembers = options.getMembers || (() => []);
     getAttendance = options.getAttendance || (() => []);
     getEventParticipants = options.getEventParticipants || (() => []);
+    getRegistrations = options.getRegistrations || (() => []);
     getSupabase = options.getSupabase || (() => null);
     canManage = options.canManage || (() => false);
     canView = options.canView || (() => false);
