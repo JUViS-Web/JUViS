@@ -7,9 +7,12 @@
   let polls=[];
   const dateLabel = value => value ? new Date(value).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"}) : "Ohne Enddatum";
   const isEnded = poll => poll.is_closed || (poll.closes_at && new Date(poll.closes_at)<=new Date());
-  function setup(){
+  function syncPermissions(){
     const create=$("pollCreatePanel");
     if(create) create.classList.toggle("hidden",!canCreate());
+  }
+  function setup(){
+    syncPermissions();
     $("pollCreateForm")?.addEventListener("submit",createPoll);
     $("addPollOption")?.addEventListener("click",addOption);
     $("refreshPolls")?.addEventListener("click",load);
@@ -46,6 +49,7 @@
     finally{button.disabled=false;}
   }
   async function load(){
+    syncPermissions();
     const list=$("pollList"), archive=$("pollArchive");
     if(!list) return;
     list.innerHTML='<p class="muted">Umfragen werden geladen …</p>';
