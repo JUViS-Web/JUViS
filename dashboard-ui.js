@@ -33,7 +33,7 @@ async function staffDashboard(){
  const {data,error}=await db().from("attendance_correction_requests").select("id").eq("status","pending");
  stats([tile("Mitgliederdienste",members,"members","Aktive Mitglieder"),tile("Korrekturanfragen",error?"–":(data||[]).length,"attendance","Offene Anfragen")]);
 }
-async function render(){const events=future();upcoming(events);try{if(["member","erziehungsberechtigte","jugendsprecher","stv_jugendsprecher","sonstige_funktion"].includes(role()))await personalDashboard();else await staffDashboard();}catch(e){console.error("Dashboard:",e);const root=$("dashboardLatestMessages");if(root)root.textContent="Dashboard-Daten konnten nicht vollständig geladen werden: "+e.message;}}
+async function render(){const events=future();upcoming(events);const personal=["member","erziehungsberechtigte","jugendsprecher","stv_jugendsprecher","sonstige_funktion"].includes(role());const panel=$("dashboardLatestMessagesPanel");if(panel)panel.classList.toggle("hidden",!personal);try{if(personal)await personalDashboard();else await staffDashboard();}catch(e){console.error("Dashboard:",e);const root=$("dashboardLatestMessages");if(root)root.textContent="Dashboard-Daten konnten nicht vollständig geladen werden: "+e.message;}}
 function init(o={}){db=o.getSupabase||db;role=o.getRole||role;user=o.getUser||user;cache=o.getCache||cache;go=o.showPage||go;}
 window.JUVIS_DASHBOARD_UI={init,render};
 })();
