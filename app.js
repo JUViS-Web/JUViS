@@ -195,6 +195,37 @@
     renderMobileNavigation();
   }
 
+  const navigationIcons = {
+    home: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>',
+    memberPortal: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    members: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    events: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h3M8 17h7"/>',
+    serviceGroups: '<path d="M3 7h18M3 12h18M3 17h18"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="10" cy="17" r="2"/>',
+    messages: '<path d="M21 11.5a8.5 8.5 0 0 1-9 8.5 9.5 9.5 0 0 1-4-.8L3 21l1.8-4.5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 15h5"/>',
+    attendance: '<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/>',
+    absences: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    fegedienst: '<path d="m5 12 4 4L19 6"/><path d="M21 12a9 9 0 1 1-5.3-8.2"/>',
+    clothing: '<path d="m8 4 4 2 4-2 5 4-3 4-2-2v10H8V10l-2 2-3-4 5-4Z"/>',
+    docs: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
+    scanner: '<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M4 12h16M8 9v6M12 9v6M16 9v6"/>',
+    supportAdmin: '<path d="M4 18v-3a8 8 0 0 1 16 0v3"/><path d="M4 18h3v-5H4zM17 13h3v5h-3z"/><path d="M12 21h2"/>',
+    admin: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/>',
+    pushAdmin: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+    logout: '<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>',
+    publicSupport: '<path d="M14 3h7v7M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
+  };
+
+  function createNavigationIcon(name) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.classList.add("juvis-nav-svg");
+    svg.innerHTML = navigationIcons[name] || navigationIcons.docs;
+    return svg;
+  }
+
   function renderMobileNavigation(activePage) {
     const bar = $("mobileTabbar");
     if (!bar) return;
@@ -206,7 +237,7 @@
       primaryPages = [
         { page: "home", label: "Übersicht" },
         { page: "events", label: "Plan" },
-        { page: "supportAdmin", label: "Support-Tickets" }
+        { page: "supportAdmin", label: "Support" }
       ];
     } else if (["jf_wart", "jf_stellvertreter", "betreuer"].includes(currentRole)) {
       primaryPages = [
@@ -232,10 +263,8 @@
       button.className = "mobile-tab";
       button.dataset.page = item.page;
       button.setAttribute("aria-label", item.label);
-      const icon = source.querySelector(".nav-icon");
-      const iconNode = document.createElement("span");
-      iconNode.className = "mobile-tab-icon";
-      iconNode.textContent = icon?.textContent || "•";
+      const iconNode = createNavigationIcon(item.page);
+      iconNode.classList.add("mobile-tab-icon");
       const label = document.createElement("span");
       label.className = "mobile-tab-label";
       label.textContent = item.label;
@@ -251,13 +280,17 @@
     more.type = "button";
     more.className = "mobile-tab mobile-tab-more";
     more.id = "mobileMoreButton";
-    more.setAttribute("aria-label", "Weitere Menüpunkte öffnen");
-    more.innerHTML = '<span class="mobile-tab-icon" aria-hidden="true">···</span><span class="mobile-tab-label">Mehr</span>';
+    more.setAttribute("aria-label", "Alle Menüpunkte öffnen");
+    const moreIcon = createNavigationIcon("more");
+    moreIcon.classList.add("mobile-tab-icon");
+    const moreLabel = document.createElement("span");
+    moreLabel.className = "mobile-tab-label";
+    moreLabel.textContent = "Mehr";
+    more.append(moreIcon, moreLabel);
     if (activePage && !primaryPages.some(item => item.page === activePage)) more.classList.add("active");
     more.setAttribute("aria-expanded", String($("appLayout")?.classList.contains("nav-open")));
     bar.append(more);
   }
-
   function showPage(page) {
     if (!canAccessPage(page)) {
       msg("Du hast keine Berechtigung für diesen Bereich.");
