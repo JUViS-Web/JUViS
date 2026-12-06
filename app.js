@@ -46,7 +46,7 @@
     fegedienst: "Fegedienst",
     clothing: "Bekleidung",
     docs: "Dokumente & Links",
-    scanner: "QR-Scanner",
+    scanner: "Barcode-Scanner",
     admin: "Administration",
     pushAdmin: "Mitteilungen senden",
     supportAdmin: "Support-Tickets"
