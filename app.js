@@ -170,10 +170,11 @@
         hasPermission("documents.view_released"),
       scanner: hasPermission("clothing.assign") || hasPermission("equipment.view_stock"),
       attendance: hasPermission("attendance.view_all") || hasPermission("attendance.create"),
-      absences: hasPermission("attendance.view_all"),
+      absences: hasPermission("attendance.view_all") ||
+        ["member", "erziehungsberechtigte", "jugendsprecher", "stv_jugendsprecher", "sonstige_funktion"].includes(role()),
       serviceBook: hasPermission("attendance.view_all"),
       lockerInspection: ["admin","leader","jf_wart","jf_stellvertreter","betreuer","member","sonstige_funktion"].includes(role()),
-      admin: isAdmin() || canManageUsers(),
+      admin: isAdmin(),
       pushAdmin: canSendPush(),
       supportAdmin: isAdmin()
     };
@@ -191,6 +192,69 @@
     $("adminNav")?.classList.toggle("hidden", !canAccessPage("admin"));
     $("pushAdminNav")?.classList.toggle("hidden", !canAccessPage("pushAdmin"));
     $("supportAdminNav")?.classList.toggle("hidden", !canAccessPage("supportAdmin"));
+    renderMobileNavigation();
+  }
+
+  function renderMobileNavigation(activePage) {
+    const bar = $("mobileTabbar");
+    if (!bar) return;
+
+    const currentRole = role();
+    let primaryPages;
+
+    if (currentRole === "admin") {
+      primaryPages = [
+        { page: "home", label: "Übersicht" },
+        { page: "events", label: "Plan" },
+        { page: "supportAdmin", label: "Support-Tickets" }
+      ];
+    } else if (["jf_wart", "jf_stellvertreter", "betreuer"].includes(currentRole)) {
+      primaryPages = [
+        { page: "home", label: "Übersicht" },
+        { page: "events", label: "Dienstplan" },
+        { page: "messages", label: "Mitteilungen" }
+      ];
+    } else {
+      primaryPages = [
+        { page: "home", label: "Übersicht" },
+        { page: "events", label: "Dienstplan" },
+        { page: "absences", label: "Fehlzeiten" }
+      ];
+    }
+
+    bar.replaceChildren();
+    primaryPages.filter(item => canAccessPage(item.page)).forEach(item => {
+      const source = document.querySelector('#nav [data-page="' + item.page + '"]');
+      if (!source || source.classList.contains("hidden")) return;
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "mobile-tab";
+      button.dataset.page = item.page;
+      button.setAttribute("aria-label", item.label);
+      const icon = source.querySelector(".nav-icon");
+      const iconNode = document.createElement("span");
+      iconNode.className = "mobile-tab-icon";
+      iconNode.textContent = icon?.textContent || "•";
+      const label = document.createElement("span");
+      label.className = "mobile-tab-label";
+      label.textContent = item.label;
+      button.append(iconNode, label);
+      if (activePage === item.page) {
+        button.classList.add("active");
+        button.setAttribute("aria-current", "page");
+      }
+      bar.append(button);
+    });
+
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "mobile-tab mobile-tab-more";
+    more.id = "mobileMoreButton";
+    more.setAttribute("aria-label", "Weitere Menüpunkte öffnen");
+    more.innerHTML = '<span class="mobile-tab-icon" aria-hidden="true">···</span><span class="mobile-tab-label">Mehr</span>';
+    more.setAttribute("aria-expanded", String($("appLayout")?.classList.contains("nav-open")));
+    bar.append(more);
   }
 
   function showPage(page) {
@@ -245,6 +309,8 @@
     });
 
     $("pageTitle").textContent = labels[page] || page;
+    renderMobileNavigation(page);
+    $("appLayout")?.classList.remove("nav-open");
     clearMsg();
 
     if (page === "scanner" && !window.Html5Qrcode) {
@@ -669,15 +735,23 @@ $("nav").onclick = event => {
 
   if (button) {
     showPage(button.dataset.page);
-
-    if (window.matchMedia("(max-width: 720px)").matches) {
-      $("appLayout").classList.remove("nav-open");
-      $("navToggle").setAttribute("aria-expanded", "false");
-      $("navToggle").setAttribute("aria-label", "Navigationsmenü öffnen");
-      $("navToggle").textContent = "☰ Menü";
-    }
+    $("appLayout").classList.remove("nav-open");
+    $("mobileMoreButton")?.setAttribute("aria-expanded", "false");
   }
 };
+
+$("mobileTabbar")?.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+
+  if (button.id === "mobileMoreButton") {
+    const open = $("appLayout").classList.toggle("nav-open");
+    button.setAttribute("aria-expanded", String(open));
+    return;
+  }
+
+  if (button.dataset.page) showPage(button.dataset.page);
+});
 
 // Dienstbuch direkt aus dem Kalender öffnen
 const calendarView = $("calendarView");
@@ -697,11 +771,8 @@ if (calendarView) {
 
 
 $("mobileNavClose").addEventListener("click", () => {
-  const layout = $("appLayout");
-  layout.classList.remove("nav-open");
-  $("navToggle").setAttribute("aria-expanded", "false");
-  $("navToggle").setAttribute("aria-label", "Navigationsmenü öffnen");
-  $("navToggle").textContent = "☰ Menü";
+  $("appLayout").classList.remove("nav-open");
+  $("mobileMoreButton")?.setAttribute("aria-expanded", "false");
 });
 
 $("navToggle").addEventListener("click", () => {
