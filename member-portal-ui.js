@@ -44,7 +44,10 @@
   }
 
   async function respond(eventId, memberId, status, button) {
+    if (!["registered", "declined"].includes(status)) return;
     button.disabled = true;
+    const statusNode = $("memberPortalStatus");
+    if (statusNode) statusNode.textContent = "Rückmeldung wird gespeichert …";
     try {
       const { error } = await getSupabase()
         .from("event_registrations")
@@ -57,8 +60,14 @@
         }, { onConflict: "event_id,member_id" });
       if (error) throw error;
       await render();
+      const member = getMembers().find(item => String(item.id) === String(memberId));
+      const event = getEvents().find(item => String(item.id) === String(eventId));
+      if (statusNode) {
+        statusNode.textContent = (status === "registered" ? "Anmeldung" : "Abmeldung") +
+          " für " + (member ? member.first_name + " " + member.last_name : "das Kind") +
+          " · " + (event?.title || "Veranstaltung") + " wurde gespeichert.";
+      }
     } catch (error) {
-      const statusNode = $("memberPortalStatus");
       if (statusNode) statusNode.textContent = "Rückmeldung fehlgeschlagen: " + error.message;
       button.disabled = false;
     }
@@ -67,6 +76,13 @@
   async function render() {
     const root = $("memberPortalContent");
     if (!root) return;
+    const guardianMode = getRole() === "erziehungsberechtigte";
+    const heading = document.querySelector("#memberPortal h2");
+    const intro = document.querySelector("#memberPortal .row .muted");
+    if (heading) heading.textContent = guardianMode ? "Elternbereich" : "Mein Bereich";
+    if (intro) intro.textContent = guardianMode
+      ? "Veranstaltungen und Rückmeldungen für deine zugeordneten Kinder"
+      : "Persönliche Mitgliedsdaten und Rückmeldungen zu Veranstaltungen";
     const linked = getLinkedMembers();
     if (!linked.length) {
       root.innerHTML = '<p class="muted">Diesem Benutzerkonto ist aktuell kein Mitglied zugeordnet. Bitte wende dich an die Administration.</p>';
@@ -83,7 +99,11 @@
       .filter(event => new Date(event.starts_at) > new Date())
       .sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
 
-    root.innerHTML = linked.map(member => {
+    const guardianNotice = guardianMode
+      ? '<div class="notice member-portal-notice"><b>Wichtig:</b> Melde jedes Kind direkt beim jeweiligen Dienst an oder ab. Eine Abmeldung gilt nur für diesen Termin. Dafür musst du keine zusätzliche Abwesenheit erfassen.</div>'
+      : "";
+
+    root.innerHTML = guardianNotice + linked.map(member => {
       const name = escapeHtml(member.first_name + " " + member.last_name);
       const isGuardianChild = guardianLinks.some(link => link.member_id === member.id);
       const relationship = guardianLinks.find(link => link.member_id === member.id)?.relationship_label;
@@ -107,8 +127,8 @@
         const enabled = event.registration_enabled !== false;
         const buttons = enabled ? `
           <div class="row member-event-actions">
-            <button type="button" data-member-register="${escapeHtml(event.id)}" data-member-id="${escapeHtml(member.id)}" ${status === "registered" ? "disabled" : ""}>Anmelden</button>
-            <button type="button" class="secondary" data-member-decline="${escapeHtml(event.id)}" data-member-id="${escapeHtml(member.id)}" ${status === "declined" ? "disabled" : ""}>Abmelden</button>
+            <button type="button" data-member-register="${escapeHtml(event.id)}" data-member-id="${escapeHtml(member.id)}" aria-label="${guardianMode ? "Kind " : ""}anmelden: ${name}" ${status === "registered" ? "disabled" : ""}>Anmelden</button>
+            <button type="button" class="secondary" data-member-decline="${escapeHtml(event.id)}" data-member-id="${escapeHtml(member.id)}" aria-label="${guardianMode ? "Kind " : ""}abmelden: ${name}" ${status === "declined" ? "disabled" : ""}>Abmelden</button>
           </div>` : '<p class="muted tiny">Für diesen Termin ist keine Online-Anmeldung vorgesehen.</p>';
         return `
           <article class="entry member-event-entry">
