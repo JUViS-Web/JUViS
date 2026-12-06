@@ -2648,3 +2648,42 @@ button.secondary,
     box-sizing: border-box !important;
   }
 }
+
+
+/* Rollen-Dashboard */
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.dashboard-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+  min-height: 112px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+}
+.dashboard-stat span { color: var(--muted); font-size: 13px; font-weight: 650; }
+.dashboard-stat strong { font-size: 27px; line-height: 1.1; }
+.dashboard-stat small { color: var(--muted); font-size: 11px; }
+.dashboard-stat:active { transform: scale(.985); }
+.dashboard-upcoming-entry {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+@media (max-width: 520px) {
+  .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .dashboard-stat { min-height: 100px; padding: 13px; }
+}
