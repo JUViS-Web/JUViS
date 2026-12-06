@@ -142,6 +142,9 @@
       "events.view_registrations",
       "events.organize",
 
+      "polls.view",
+      "polls.create",
+
       "clothing.view",
       "clothing.assign",
       "clothing.update",
