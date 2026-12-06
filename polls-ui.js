@@ -15,6 +15,7 @@
     syncPermissions();
     $("pollCreateForm")?.addEventListener("submit",createPoll);
     $("addPollOption")?.addEventListener("click",addOption);
+    $("pollAudienceMode")?.addEventListener("change",event=>$("pollAllowedRoles")?.classList.toggle("hidden",event.target.value!=="roles"));
     $("refreshPolls")?.addEventListener("click",load);
   }
   function addOption(){
@@ -35,13 +36,17 @@
     button.disabled=true; status.textContent="Umfrage wird veröffentlicht …";
     try{
       const closes=$("pollClosesAt").value;
-      const payload={created_by:user()?.id,question,description:$("pollDescription").value.trim()||null,selection_type:$("pollSelectionType").value,anonymity_mode:$("pollAnonymity").value,closes_at:closes?new Date(closes).toISOString():null};
+      const audienceMode=$("pollAudienceMode").value;
+      const allowedRoles=audienceMode==="all"?["admin","jf_wart","jf_stellvertreter","betreuer","jugendsprecher","stv_jugendsprecher","member","erziehungsberechtigte","sonstige_funktion"]:[...form.querySelectorAll('[name="pollAllowedRole"]:checked')].map(x=>x.value);
+      if(!allowedRoles.length){status.textContent="Bitte wähle mindestens eine Rolle aus.";return;}
+      const payload={created_by:user()?.id,question,description:$("pollDescription").value.trim()||null,selection_type:$("pollSelectionType").value,anonymity_mode:$("pollAnonymity").value,closes_at:closes?new Date(closes).toISOString():null,allowed_roles:allowedRoles};
       const {data,error}=await sb().from("polls").insert(payload).select("id").single();
       if(error) throw error;
       const rows=options.map((label,i)=>({poll_id:data.id,label,sort_order:i}));
       const inserted=await sb().from("poll_options").insert(rows);
       if(inserted.error){await sb().from("polls").delete().eq("id",data.id);throw inserted.error;}
       form.reset();
+      $("pollAllowedRoles")?.classList.add("hidden");
       $("pollOptionInputs").innerHTML='<input name="option" maxlength="160" required placeholder="Antwort 1"><input name="option" maxlength="160" required placeholder="Antwort 2">';
       status.textContent="Umfrage wurde veröffentlicht.";
       await load();
@@ -53,7 +58,7 @@
     const list=$("pollList"), archive=$("pollArchive");
     if(!list) return;
     list.innerHTML='<p class="muted">Umfragen werden geladen …</p>';
-    const {data,error}=await sb().from("polls").select("id,created_by,question,description,selection_type,anonymity_mode,closes_at,is_closed,created_at").order("created_at",{ascending:false}).limit(100);
+    const {data,error}=await sb().from("polls").select("id,created_by,question,description,selection_type,anonymity_mode,closes_at,is_closed,allowed_roles,created_at").order("created_at",{ascending:false}).limit(100);
     if(error){list.textContent="Umfragen konnten nicht geladen werden: "+error.message;return;}
     polls=data||[];
     let options=[];
@@ -76,10 +81,10 @@
     document.querySelectorAll("[data-close-poll]").forEach(b=>b.addEventListener("click",()=>closePoll(b.dataset.closePoll)));
   }
   function renderPoll(p,opts,hasVoted){
-    const ended=isEnded(p), canVote=!ended&&!hasVoted;
+    const ended=isEnded(p), allowed=Array.isArray(p.allowed_roles)?p.allowed_roles.includes(role()):true, canVote=!ended&&!hasVoted&&allowed;
     const inputType=p.selection_type==="multiple"?"checkbox":"radio";
     const choices=opts.map(o=>'<label class="poll-choice"><input type="'+inputType+'" name="poll-'+p.id+'" value="'+o.id+'" '+(canVote?"":"disabled")+'><span>'+esc(o.label)+'</span></label>').join("");
-    const status=ended?"Beendet":hasVoted?"Du hast bereits abgestimmt":"Offen";
+    const status=ended?"Beendet":hasVoted?"Du hast bereits abgestimmt":!allowed?"Für deine Rolle nicht freigegeben":"Offen";
     return '<article class="poll-card" data-poll-card="'+p.id+'"><div class="row row-space-between"><span class="poll-state">'+status+'</span><span class="muted tiny">'+(p.anonymity_mode==="anonymous"?"Anonym":"Mit Mitgliederangabe")+' · '+(p.selection_type==="multiple"?"Mehrfachauswahl":"Einzelauswahl")+'</span></div><h3>'+esc(p.question)+'</h3>'+(p.description?'<p>'+esc(p.description)+'</p>':"")+'<div class="poll-choices">'+choices+'</div><div class="row poll-actions">'+(canVote?'<button type="button" data-vote="'+p.id+'">Stimme abgeben</button>':"")+(canViewResults()?'<button type="button" class="secondary" data-results="'+p.id+'">Ergebnisse</button>':"")+(canManage()&&!ended?'<button type="button" class="secondary" data-close-poll="'+p.id+'">Umfrage beenden</button>':"")+'</div><p class="muted tiny">Ende: '+esc(dateLabel(p.closes_at))+'</p></article>';
   }
   async function vote(id){
