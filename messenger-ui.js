@@ -1,0 +1,99 @@
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  let getSupabase=()=>null, getUser=()=>null, getRole=()=>"";
+  let directory=[], conversations=[], activeId=null, activeMeta=null, channel=null;
+  const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const roleNames={admin:"Administrator",jf_wart:"Jugendfeuerwehrwart",jf_stellvertreter:"Stellvertreter Jugendfeuerwehrwart",betreuer:"Betreuer",jugendsprecher:"Jugendsprecher",stv_jugendsprecher:"Stellvertreter Jugendsprecher",member:"Mitglied",erziehungsberechtigte:"Erziehungsberechtigte",sonstige_funktion:"Sonstige Funktion",leader:"Betreuer"};
+  const dateTime=value=>value?new Date(value).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+  function renderDirectory(){
+    const host=$("messengerDirectory"); if(!host)return;
+    const q=($("messengerDirectorySearch")?.value||"").trim().toLocaleLowerCase("de");
+    const items=directory.filter(p=>(p.display_name+" "+(roleNames[p.role]||p.role)).toLocaleLowerCase("de").includes(q));
+    host.innerHTML=items.map(p=>'<button type="button" class="messenger-person" data-chat-user="'+esc(p.user_id)+'"><span class="messenger-avatar">'+esc((p.display_name||"?").trim().charAt(0).toUpperCase())+'</span><span><b>'+esc(p.display_name)+'</b><small>'+esc(roleNames[p.role]||p.role)+'</small></span><span class="messenger-person-plus">＋</span></button>').join("")||'<p class="muted tiny">'+(directory.length?"Keine passenden Nutzer gefunden.":"Keine weiteren Nutzer verfügbar.")+'</p>';
+  }
+  function renderConversations(){
+    const host=$("messengerConversationList"); if(!host)return;
+    host.innerHTML=conversations.map(c=>'<button type="button" class="messenger-conversation '+(c.conversation_id===activeId?"active":"")+'" data-chat-id="'+esc(c.conversation_id)+'"><span class="messenger-avatar">'+esc((c.other_user_name||"?").trim().charAt(0).toUpperCase())+'</span><span class="messenger-conversation-copy"><b>'+esc(c.other_user_name)+'</b><small>'+esc(c.last_message||roleNames[c.other_user_role]||"Neue Unterhaltung")+'</small></span><span class="messenger-conversation-meta"><small>'+esc(dateTime(c.last_message_at))+'</small>'+(Number(c.unread_count)>0?'<i>'+esc(c.unread_count)+'</i>':"")+'</span></button>').join("")||'<p class="muted tiny">Noch keine Unterhaltungen. Starte oben einen neuen Chat.</p>';
+  }
+  async function loadDirectory(){
+    const {data,error}=await getSupabase().rpc("chat_user_directory");
+    if(error)throw error;
+    directory=data||[]; renderDirectory();
+  }
+  async function loadConversations(){
+    const {data,error}=await getSupabase().rpc("chat_list_conversations");
+    if(error)throw error;
+    conversations=data||[]; renderConversations();
+    if(activeId) activeMeta=conversations.find(c=>c.conversation_id===activeId)||activeMeta;
+  }
+  async function load(){
+    const host=$("messengerConversationList"); if(host)host.innerHTML='<p class="muted">Chat wird geladen …</p>';
+    try{await Promise.all([loadDirectory(),loadConversations()]);}
+    catch(error){if(host)host.textContent="Chat konnte nicht geladen werden: "+error.message;}
+  }
+  async function stopRealtime(){
+    if(channel){await getSupabase().removeChannel(channel);channel=null;}
+  }
+  async function openConversation(id,meta){
+    activeId=id; activeMeta=meta||conversations.find(c=>c.conversation_id===id)||null;
+    $("messengerEmpty")?.classList.add("hidden");
+    $("messengerActiveChat")?.classList.remove("hidden");
+    $("messengerLayout")?.classList.add("chat-selected");
+    $("messengerChatName").textContent=activeMeta?.other_user_name||"Unterhaltung";
+    $("messengerChatRole").textContent=roleNames[activeMeta?.other_user_role]||"JUVIS-Nutzer";
+    $("messengerStatus").textContent="";
+    renderConversations();
+    await stopRealtime();
+    const {error}=await getSupabase().rpc("chat_mark_read",{p_conversation_id:id});
+    if(error){$("messengerStatus").textContent="Lesestatus konnte nicht aktualisiert werden: "+error.message;}
+    await loadMessages();
+    await loadConversations();
+    channel=getSupabase().channel("juvis-chat-"+id)
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages",filter:"conversation_id=eq."+id},async payload=>{
+        if(payload.new?.sender_id!==getUser()?.id){await getSupabase().rpc("chat_mark_read",{p_conversation_id:id});}
+        await loadMessages(); await loadConversations();
+      }).subscribe();
+  }
+  async function loadMessages(){
+    if(!activeId)return;
+    const host=$("messengerMessageList");
+    const {data,error}=await getSupabase().from("chat_messages").select("id,sender_id,body,created_at").eq("conversation_id",activeId).order("created_at",{ascending:true}).limit(300);
+    if(error){host.textContent="Nachrichten konnten nicht geladen werden: "+error.message;return;}
+    host.innerHTML=(data||[]).map(m=>'<article class="messenger-bubble '+(m.sender_id===getUser()?.id?"mine":"theirs")+'"><p>'+esc(m.body).replace(/\n/g,"<br>")+'</p><time>'+esc(dateTime(m.created_at))+'</time></article>').join("")||'<p class="muted tiny messenger-no-messages">Noch keine Nachrichten. Schreibe die erste Nachricht.</p>';
+    host.scrollTop=host.scrollHeight;
+  }
+  async function startConversation(userId){
+    try{
+      const {data,error}=await getSupabase().rpc("chat_start_direct_conversation",{p_other_user_id:userId});
+      if(error)throw error;
+      await loadConversations();
+      const meta=conversations.find(c=>c.conversation_id===data)||directory.find(p=>p.user_id===userId);
+      await openConversation(data,meta?.other_user_name?meta:{conversation_id:data,other_user_name:meta?.display_name||"Unterhaltung",other_user_role:meta?.role||""});
+    }catch(error){$("messengerStatus").textContent="Chat konnte nicht gestartet werden: "+error.message;}
+  }
+  async function send(event){
+    event.preventDefault(); if(!activeId)return;
+    const input=$("messengerMessageInput"), button=$("messengerSendButton"), body=input.value.trim();
+    if(!body)return;
+    button.disabled=true; $("messengerStatus").textContent="Wird gesendet …";
+    try{
+      const {error}=await getSupabase().from("chat_messages").insert({conversation_id:activeId,sender_id:getUser()?.id,body});
+      if(error)throw error;
+      input.value=""; $("messengerStatus").textContent="";
+      await loadMessages(); await loadConversations();
+    }catch(error){$("messengerStatus").textContent="Nachricht konnte nicht gesendet werden: "+error.message;}
+    finally{button.disabled=false;input.focus();}
+  }
+  function init(options={}){
+    getSupabase=options.getSupabase||getSupabase; getUser=options.getUser||getUser; getRole=options.getRole||getRole;
+    $("messengerDirectorySearch")?.addEventListener("input",renderDirectory);
+    $("messengerDirectory")?.addEventListener("click",event=>{const b=event.target.closest("[data-chat-user]");if(b)startConversation(b.dataset.chatUser);});
+    $("messengerConversationList")?.addEventListener("click",event=>{const b=event.target.closest("[data-chat-id]");if(b)openConversation(b.dataset.chatId);});
+    $("messengerSendForm")?.addEventListener("submit",send);
+    $("refreshMessenger")?.addEventListener("click",load);
+    $("messengerRefreshChat")?.addEventListener("click",async()=>{await loadMessages();await loadConversations();});
+    $("messengerBack")?.addEventListener("click",()=>{$("messengerLayout")?.classList.remove("chat-selected");});
+  }
+  window.JUVIS_MESSENGER_UI={init,load};
+})();
