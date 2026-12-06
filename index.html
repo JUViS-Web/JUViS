@@ -779,22 +779,22 @@
 </section>
  <section id="clothing" class="page hidden"><div class="panel"><h2>Bekleidung erfassen</h2><form id="clothingForm"><label>Mitglied</label><select name="member_id" id="clothingMember"><option value="">Nicht zugeordnet</option></select>
 <label>Artikel</label>
-<input name="item" id="clothingItem" list="clothingItemOptions" required maxlength="100" placeholder="Artikel auswählen oder eigene Bezeichnung eingeben">
-<datalist id="clothingItemOptions">
-  <option value="JF-Jacke"></option>
-  <option value="JF-Hose"></option>
-  <option value="JF-Helm"></option>
-  <option value="JF-Handschuhe"></option>
-  <option value="JF-Sicherheitsstiefel"></option>
-  <option value="JF-Pullover"></option>
-  <option value="JF-Polo-Shirt"></option>
-  <option value="JF-Regenjacke"></option>
-  <option value="JF-Winterjacke"></option>
-  <option value="JF-Mütze"></option>
-  <option value="JF-Schutzbrille"></option>
-  <option value="KJF Ammerland T-Shirt"></option>
-  <option value="JF-Cap"></option>
-</datalist>
+<select name="item" id="clothingItem" required>
+  <option value="">Artikel auswählen …</option>
+  <option value="JF-Jacke">JF-Jacke</option>
+  <option value="JF-Hose">JF-Hose</option>
+  <option value="JF-Helm">JF-Helm</option>
+  <option value="JF-Handschuhe">JF-Handschuhe</option>
+  <option value="JF-Sicherheitsstiefel">JF-Sicherheitsstiefel</option>
+  <option value="JF-Pullover">JF-Pullover</option>
+  <option value="JF-Polo-Shirt">JF-Polo-Shirt</option>
+  <option value="JF-Regenjacke">JF-Regenjacke</option>
+  <option value="JF-Winterjacke">JF-Winterjacke</option>
+  <option value="JF-Mütze">JF-Mütze</option>
+  <option value="JF-Schutzbrille">JF-Schutzbrille</option>
+  <option value="KJF Ammerland T-Shirt">KJF Ammerland T-Shirt</option>
+  <option value="JF-Cap">JF-Cap</option>
+</select>
 
 <label>Größe</label>
 <select name="size" id="clothingSize">
