@@ -2521,3 +2521,108 @@ button.secondary,
   .mobile-tab-more .mobile-tab-icon { width: 24px; height: 24px; }
   #appLayout.nav-open ~ #mobileTabbar { display: none; }
 }
+
+
+/* Korrektur: iPhone-Navigation ausschließlich über den Tab „Mehr“ */
+@media screen and (max-width: 720px) {
+  #appLayout.layout {
+    display: block !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Die linke Icon-Leiste bleibt im normalen App-Betrieb vollständig verborgen. */
+  #appLayout.layout > nav#nav {
+    display: none !important;
+    position: fixed !important;
+    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 1200 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    flex-direction: column !important;
+    align-content: stretch !important;
+    gap: 9px !important;
+    margin: 0 !important;
+    padding: calc(env(safe-area-inset-top, 0px) + 22px) 18px calc(env(safe-area-inset-bottom, 0px) + 28px) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--bg) !important;
+    box-shadow: none !important;
+  }
+
+  /* Nur ein Druck auf „Mehr“ blendet die vollständige Modulliste ein. */
+  #appLayout.layout.nav-open > nav#nav {
+    display: flex !important;
+  }
+
+  #appLayout.layout > main {
+    display: block !important;
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  #appLayout.layout > nav#nav button,
+  #appLayout.layout > nav#nav .support-nav-link {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 54px !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    padding: 12px 14px !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 15px !important;
+    background: var(--panel) !important;
+    color: var(--text) !important;
+    text-align: left !important;
+  }
+
+  #appLayout.layout > nav#nav .nav-label {
+    display: inline !important;
+    min-width: 0 !important;
+  }
+
+  #appLayout.layout > nav#nav .nav-icon {
+    display: inline-flex !important;
+    flex: 0 0 28px !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    margin-right: 12px !important;
+    color: var(--red2) !important;
+  }
+
+  #appLayout.layout > nav#nav #mobileNavClose {
+    display: none !important;
+  }
+
+  #appLayout.layout.nav-open > nav#nav #mobileNavClose {
+    display: flex !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 3 !important;
+    justify-content: flex-end !important;
+    min-height: 44px !important;
+    margin: 0 0 4px !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--muted) !important;
+  }
+
+  #appLayout.layout.nav-open ~ #mobileTabbar {
+    display: none !important;
+  }
+}
