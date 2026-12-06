@@ -2,6 +2,7 @@
   let getMembers = () => [];
   let getAttendance = () => [];
   let getEventParticipants = () => [];
+  let getRegistrations = () => [];
   let canManage = () => false;
   let canEditExisting = () => true;
   let requestCorrection = async () => false;
@@ -47,7 +48,13 @@
         String(entry.member_id) === String(member.id)
       );
 
-      const status = record?.status || "present";
+      const registration = getRegistrations().find(entry =>
+        String(entry.event_id) === String(eventId) &&
+        String(entry.member_id) === String(member.id) &&
+        entry.status === "declined"
+      );
+      const pendingCancellation = !record && registration;
+      const status = record?.status || (pendingCancellation ? "absent" : "present");
       const lateMinutes = Number(record?.late_minutes || 0);
       const reason = record?.excuse_reason || "";
 
@@ -55,7 +62,8 @@
       const late = status === "late";
       const absent = status === "absent";
 
-      const statusText = late ? "Verspätet" :
+      const statusText = pendingCancellation ? "Abgemeldet" :
+        late ? "Verspätet" :
         present ? "Anwesend" : "Abwesend";
 
       const statusColor = absent ? "#ef4444" :
@@ -64,10 +72,12 @@
       const statusBackground = absent ? "#592327" :
         late ? "#493718" : "#183b2b";
 
-      const subtitle = late
-        ? `${lateMinutes} Minuten verspätet`
-        : absent
-          ? (reason || "Unentschuldigt")
+      const subtitle = pendingCancellation
+        ? (registration.reason || "Ohne Begründung")
+        : late
+          ? `${lateMinutes} Minuten verspätet`
+          : absent
+            ? (reason || "Unentschuldigt")
           : present && lateMinutes > 0
             ? `${lateMinutes} Minuten verspätet`
             : "Pünktlich";
@@ -94,8 +104,8 @@
                 padding:6px 10px;
                 border-radius:8px;
                 font-weight:600;
-                color:${statusColor};
-                background:${statusBackground};
+                color:${pendingCancellation ? "#ef4444" : statusColor};
+                background:${pendingCancellation ? "#592327" : statusBackground};
               ">
               ${statusText}
             </div>
