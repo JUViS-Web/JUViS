@@ -21,7 +21,7 @@
     tickets_assigned: true,
     tickets_status: true,
     tickets_reply: true,
-    messages_new: true,
+    messages_new: true,\n    chat_new: true,
     clothing_changed: true,
     docs_new: true,
     docs_changed: true,
