@@ -192,6 +192,7 @@
     $("adminNav")?.classList.toggle("hidden", !canAccessPage("admin"));
     $("pushAdminNav")?.classList.toggle("hidden", !canAccessPage("pushAdmin"));
     $("supportAdminNav")?.classList.toggle("hidden", !canAccessPage("supportAdmin"));
+    renderSidebarIcons();
     renderMobileNavigation();
   }
 
@@ -224,6 +225,19 @@
     svg.classList.add("juvis-nav-svg");
     svg.innerHTML = navigationIcons[name] || navigationIcons.docs;
     return svg;
+  }
+
+  function renderSidebarIcons() {
+    document.querySelectorAll("#nav [data-page]").forEach(button => {
+      const page = button.dataset.page;
+      const slot = button.querySelector(".nav-icon");
+      if (!slot) return;
+      slot.replaceChildren(createNavigationIcon(page));
+    });
+    const supportLink = document.querySelector("#nav .support-nav-link .nav-icon");
+    if (supportLink) supportLink.replaceChildren(createNavigationIcon("publicSupport"));
+    const logoutIcon = document.querySelector("#nav #logout .nav-icon");
+    if (logoutIcon) logoutIcon.replaceChildren(createNavigationIcon("logout"));
   }
 
   function renderMobileNavigation(activePage) {
