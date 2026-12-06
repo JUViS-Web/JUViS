@@ -263,21 +263,6 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-
     align-items: center;
   }
 }
-.beta-badge {
-  display: inline-block;
-  vertical-align: middle;
-  margin-left: 8px;
-  padding: 3px 7px;
-  border: 1px solid #765c25;
-  border-radius: 6px;
-  background: #302716;
-  color: #ffd477;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  line-height: 1.4;
-}
-  
 /* Mobile Layout: Eingabefelder im Bildschirm halten */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -1259,20 +1244,6 @@ select option {
 
 /* iOS 27 – Statusanzeigen */
 
-.beta-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 5px 10px;
-  border: 1px solid rgba(225, 38, 47, 0.35);
-  border-radius: 999px;
-  background: rgba(225, 38, 47, 0.14);
-  color: var(--red2);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-}
-
 .attendance-status {
   display: inline-flex;
   align-items: center;
@@ -1573,7 +1544,6 @@ select option { background: var(--panel); color: var(--text); }
 .entry, .member-card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: none; }
 .entry:hover, .member-card:hover { background: var(--panel2); border-color: var(--red); }
 .member-card-icon { background: var(--panel2); color: var(--red); border-radius: 7px; }
-.beta-badge { background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; }
 .pill { background: var(--panel2); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; }
 .status { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 7px; }
 .juvis-dialog, dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 35px rgba(0,0,0,.18); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -1679,7 +1649,6 @@ textarea:focus {
 .nav button {
   border-radius: 15px;
 }
-.beta-badge,
 .pill {
   border-radius: 999px;
 }
