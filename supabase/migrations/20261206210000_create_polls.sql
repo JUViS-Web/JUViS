@@ -1,4 +1,7 @@
 -- JUVIS Umfragen: getrennte Teilnahme- und Antworttabellen für anonyme Abstimmungen.
+create schema if not exists private;
+grant usage on schema private to authenticated;
+
 create table if not exists public.polls (
   id uuid primary key default gen_random_uuid(),
   created_by uuid not null references auth.users(id) on delete restrict,
@@ -83,7 +86,7 @@ revoke all on public.poll_votes from anon, authenticated;
 grant select on public.polls, public.poll_options to authenticated;
 grant insert, update, delete on public.polls, public.poll_options to authenticated;
 
-create or replace function public.submit_poll_vote(p_poll_id uuid, p_option_ids uuid[])
+create or replace function private.submit_poll_vote(p_poll_id uuid, p_option_ids uuid[])
 returns void
 language plpgsql
 security definer
@@ -124,10 +127,10 @@ begin
   end if;
 end;
 $$;
-revoke all on function public.submit_poll_vote(uuid,uuid[]) from public;
-grant execute on function public.submit_poll_vote(uuid,uuid[]) to authenticated;
+revoke all on function private.submit_poll_vote(uuid,uuid[]) from public;
+grant execute on function private.submit_poll_vote(uuid,uuid[]) to authenticated;
 
-create or replace function public.get_poll_results(p_poll_id uuid)
+create or replace function private.get_poll_results(p_poll_id uuid)
 returns jsonb
 language plpgsql
 security definer
@@ -162,10 +165,10 @@ begin
   return v_result;
 end;
 $$;
-revoke all on function public.get_poll_results(uuid) from public;
-grant execute on function public.get_poll_results(uuid) to authenticated;
+revoke all on function private.get_poll_results(uuid) from public;
+grant execute on function private.get_poll_results(uuid) to authenticated;
 
-create or replace function public.has_poll_voted(p_poll_id uuid)
+create or replace function private.has_poll_voted(p_poll_id uuid)
 returns boolean
 language sql
 stable
@@ -177,5 +180,33 @@ as $$
     where poll_id=p_poll_id and user_id=auth.uid()
   );
 $$;
-revoke all on function public.has_poll_voted(uuid) from public;
+revoke all on function private.has_poll_voted(uuid) from public;
+grant execute on function private.has_poll_voted(uuid) to authenticated;
+
+-- Public, SECURITY INVOKER wrappers are the only RPC endpoints exposed through PostgREST.
+create or replace function public.submit_poll_vote(p_poll_id uuid, p_option_ids uuid[])
+returns void
+language sql
+security invoker
+set search_path = public, private
+as $$ select private.submit_poll_vote(p_poll_id,p_option_ids); $$;
+revoke all on function public.submit_poll_vote(uuid,uuid[]) from public, anon;
+grant execute on function public.submit_poll_vote(uuid,uuid[]) to authenticated;
+
+create or replace function public.get_poll_results(p_poll_id uuid)
+returns jsonb
+language sql
+security invoker
+set search_path = public, private
+as $$ select private.get_poll_results(p_poll_id); $$;
+revoke all on function public.get_poll_results(uuid) from public, anon;
+grant execute on function public.get_poll_results(uuid) to authenticated;
+
+create or replace function public.has_poll_voted(p_poll_id uuid)
+returns boolean
+language sql
+security invoker
+set search_path = public, private
+as $$ select private.has_poll_voted(p_poll_id); $$;
+revoke all on function public.has_poll_voted(uuid) from public, anon;
 grant execute on function public.has_poll_voted(uuid) to authenticated;
