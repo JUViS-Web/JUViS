@@ -41,6 +41,13 @@
     }
   }
 
+  function showInvalidQrCode() {
+    const result = $("scanResult");
+    if (!result) return;
+    result.classList.remove("hidden");
+    result.textContent = "QR-Code ungültig";
+  }
+
   function bindManualLookup() {
     const button = $("lookupCode");
     if (!button) return;
@@ -60,12 +67,24 @@
         return;
       }
       try {
-        if (!scanner) scanner = new Html5Qrcode("qr-reader", { formatsToSupport: [Html5QrcodeSupportedFormats.CODE_128] });
+        if (!scanner) {
+          scanner = new Html5Qrcode("qr-reader", {
+            formatsToSupport: [
+              Html5QrcodeSupportedFormats.CODE_128,
+              Html5QrcodeSupportedFormats.QR_CODE
+            ]
+          });
+        }
         await scanner.start(
           { facingMode: "environment" },
           { fps: 10, qrbox: { width: 320, height: 120 } },
-          text => {
-            lookup(text);
+          (text, decodedResult) => {
+            const formatName = decodedResult?.result?.format?.formatName;
+            if (formatName === "QR_CODE") {
+              showInvalidQrCode();
+            } else {
+              lookup(text);
+            }
             scanner.stop().catch(() => {});
           },
           () => {}
