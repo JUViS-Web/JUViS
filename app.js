@@ -208,6 +208,16 @@
       window.JUVIS_MEMBER_PORTAL_UI?.load().catch(error => msg("Mitgliederbereich konnte nicht geladen werden: " + error.message));
     }
 
+    if (page === "attendance") {
+      sb.from("event_registrations").select("event_id,member_id,status,reason,responded_at")
+        .then(({ data, error }) => {
+          if (error) throw error;
+          cache.eventRegistrations = data || [];
+          renderAttendance();
+        })
+        .catch(error => msg("Abmeldungen konnten nicht aktualisiert werden: " + error.message));
+    }
+
     if (page === "messages") {
       window.JUVIS_MESSAGES_UI?.load();
     }
@@ -347,6 +357,7 @@ window.JUVIS_ATTENDANCE_UI.init({
   getMembers: () => cache.members,
   getAttendance: () => cache.attendance,
   getEventParticipants: () => cache.eventParticipants,
+  getRegistrations: () => cache.eventRegistrations,
   canManage: () => hasPermission("attendance.create"),
   canEditExisting: () => hasPermission("attendance.update"),
   requestCorrection: async (memberId, data) => {
