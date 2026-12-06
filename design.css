@@ -2356,3 +2356,118 @@ button.secondary,
 .status-pill.success { background:rgba(35,145,85,.16); color:var(--success,#299b62); }
 .checkbox-row { display:flex; align-items:center; gap:9px; margin:12px 0; }
 .checkbox-row input { width:auto; }
+
+
+/* JUVIS – iPhone-Tabnavigation mit rollenabhängigen Hauptbereichen */
+.mobile-tabbar { display: none; }
+
+@media (max-width: 720px) {
+  #appView { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  #appLayout { display: block; }
+  #appLayout > main { min-width: 0; padding-bottom: 12px; }
+  #appLayout .nav-toggle { display: none !important; }
+
+  #appLayout #nav {
+    display: none;
+    position: fixed;
+    z-index: 1001;
+    left: 10px;
+    right: 10px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    max-height: min(68vh, 560px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--panel);
+    box-shadow: 0 16px 48px rgba(0,0,0,.42);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+  #appLayout.nav-open #nav { display: grid; }
+  #appLayout #nav button,
+  #appLayout #nav .support-nav-link {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 46px;
+    padding: 10px 11px;
+    border-radius: 13px;
+    font-size: 13px;
+    text-align: left;
+  }
+  #appLayout #nav .nav-close { grid-column: 1 / -1; justify-content: center; }
+  #appLayout #nav button.hidden { display: none !important; }
+  #appLayout #nav .support-nav-link {
+    color: var(--text);
+    text-decoration: none;
+    background: rgba(255,255,255,.045);
+  }
+
+  .mobile-tabbar {
+    position: fixed;
+    z-index: 1002;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 3px;
+    min-height: calc(66px + env(safe-area-inset-bottom));
+    padding: 7px 7px calc(7px + env(safe-area-inset-bottom));
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 21px 21px 0 0;
+    background: color-mix(in srgb, var(--panel) 88%, transparent);
+    box-shadow: 0 -8px 28px rgba(0,0,0,.20);
+    -webkit-backdrop-filter: blur(26px) saturate(1.5);
+    backdrop-filter: blur(26px) saturate(1.5);
+  }
+  .mobile-tab {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--muted);
+    box-shadow: none;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mobile-tab:active { transform: scale(.96); }
+  .mobile-tab.active { color: var(--red2); background: rgba(225,38,47,.12); }
+  .mobile-tab-icon {
+    display: block;
+    font-size: 21px;
+    line-height: 1.15;
+    font-weight: 700;
+  }
+  .mobile-tab-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mobile-tab-more .mobile-tab-icon {
+    font-size: 25px;
+    letter-spacing: 1px;
+    line-height: .8;
+  }
+}
