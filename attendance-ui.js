@@ -388,6 +388,7 @@
     getMembers = options.getMembers || (() => []);
     getAttendance = options.getAttendance || (() => []);
     getEventParticipants = options.getEventParticipants || (() => []);
+    getRegistrations = options.getRegistrations || (() => []);
     canManage = options.canManage || (() => false);
     canEditExisting = options.canEditExisting || (() => true);
     requestCorrection = options.requestCorrection || (async () => false);
