@@ -279,14 +279,26 @@
       });
       if (error) {
         let detail = "";
+        let responseStatus = "";
         try {
           const response = error.context;
           if (response && typeof response.clone === "function") {
-            const payload = await response.clone().json();
-            detail = payload?.error || payload?.message || "";
+            responseStatus = response.status ? String(response.status) : "";
+            const rawBody = await response.clone().text();
+            if (rawBody) {
+              try {
+                const payload = JSON.parse(rawBody);
+                detail = payload?.error || payload?.message || rawBody;
+              } catch (_) {
+                detail = rawBody;
+              }
+            }
           }
-        } catch (_) {}
-        throw new Error(detail || error.message || "Benutzerkonto konnte nicht erstellt werden.");
+        } catch (readError) {
+          detail = readError?.message || "";
+        }
+        const statusText = responseStatus ? " (HTTP " + responseStatus + ")" : "";
+        throw new Error((detail || error.message || "Benutzerkonto konnte nicht erstellt werden.") + statusText);
       }
       if (!data?.success) throw new Error(data?.error || "Benutzerkonto konnte nicht erstellt werden.");
       form.reset();
