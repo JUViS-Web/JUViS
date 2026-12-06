@@ -154,8 +154,10 @@ begin
       select jsonb_agg(jsonb_build_object(
         'id',o.id,'label',o.label,'votes',(select count(*) from public.poll_votes v where v.poll_id=p_poll_id and v.option_id=o.id),
         'voters',case when v_poll.anonymity_mode='identified' then coalesce((
-          select jsonb_agg(coalesce(nullif(pr.display_name,''),'Mitglied') order by pr.display_name)
-          from public.poll_votes v join public.profiles pr on pr.id=v.voter_id
+          select jsonb_agg(coalesce(nullif(pr.display_name,''),nullif(concat_ws(' ',m.first_name,m.last_name),''),'Mitglied') order by coalesce(pr.display_name,concat_ws(' ',m.first_name,m.last_name)))
+          from public.poll_votes v
+          join public.profiles pr on pr.id=v.voter_id
+          left join public.members m on m.auth_user_id=pr.id
           where v.poll_id=p_poll_id and v.option_id=o.id and v.voter_id is not null
         ),'[]'::jsonb) else '[]'::jsonb end
       ) order by o.sort_order)
