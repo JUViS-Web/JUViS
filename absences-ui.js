@@ -4,7 +4,91 @@
   let canEdit = () => false;
   let getSupabase = () => null;
   let canManage = () => false;
+  let getRole = () => "";
+  let getUser = () => null;
   let escapeHtml = value => String(value ?? "");
+
+  async function renderOwn() {
+    const list = $("absenceList");
+    const summary = $("absenceSummary");
+    const role = getRole();
+    const user = getUser();
+    let memberIds = [];
+
+    if (role === "erziehungsberechtigte") {
+      const { data, error } = await getSupabase()
+        .from("guardian_member_links")
+        .select("member_id")
+        .eq("guardian_user_id", user?.id);
+      if (error) {
+        list.textContent = "Zugeordnete Mitglieder konnten nicht geladen werden: " + error.message;
+        return;
+      }
+      memberIds = (data || []).map(item => item.member_id);
+    } else {
+      memberIds = getMembers()
+        .filter(member => String(member.auth_user_id) === String(user?.id))
+        .map(member => member.id);
+    }
+
+    if (!memberIds.length) {
+      summary.textContent = "";
+      list.innerHTML = '<p class="muted">Deinem Konto ist derzeit kein Mitglied zugeordnet.</p>';
+      return;
+    }
+
+    list.textContent = "Deine Fehlzeiten werden geladen …";
+    const [attendanceResult, registrationResult] = await Promise.all([
+      getSupabase().from("attendance").select("*")
+        .in("member_id", memberIds).eq("status", "absent"),
+      getSupabase().from("event_registrations").select("*")
+        .in("member_id", memberIds).eq("status", "declined")
+    ]);
+
+    if (attendanceResult.error && registrationResult.error) {
+      list.textContent = "Fehlzeiten konnten nicht geladen werden: " + attendanceResult.error.message;
+      return;
+    }
+
+    const rows = new Map();
+    (registrationResult.data || []).forEach(item => {
+      rows.set(String(item.member_id) + ":" + String(item.event_id), {
+        ...item,
+        absenceStatus: "Abgemeldet",
+        absenceReason: item.reason || "Keine Begründung angegeben",
+        absenceDate: item.responded_at
+      });
+    });
+    (attendanceResult.data || []).forEach(item => {
+      const key = String(item.member_id) + ":" + String(item.event_id);
+      const existing = rows.get(key) || {};
+      rows.set(key, {
+        ...existing,
+        ...item,
+        absenceStatus: "Als abwesend erfasst",
+        absenceReason: item.excuse_reason || existing.absenceReason || "Noch kein Grund hinterlegt",
+        absenceDate: item.created_at || existing.absenceDate
+      });
+    });
+
+    const absences = [...rows.values()].sort((a, b) =>
+      String(b.absenceDate || "").localeCompare(String(a.absenceDate || ""))
+    );
+    summary.innerHTML = '<p><strong>' + absences.length + '</strong> eigene Fehlzeiten</p>';
+
+    list.innerHTML = absences.map(item => {
+      const member = getMembers().find(entry => String(entry.id) === String(item.member_id));
+      const event = getEvents().find(entry => String(entry.id) === String(item.event_id));
+      const dateValue = event?.starts_at || item.absenceDate;
+      return '<article class="entry"><div class="grow">' +
+        '<strong>' + escapeHtml(member ? member.first_name + " " + member.last_name : "Mitglied") + '</strong>' +
+        '<small>' + escapeHtml(event?.title || "Dienst / Veranstaltung") + '</small>' +
+        '<small>' + escapeHtml(dateValue ? new Date(dateValue).toLocaleDateString("de-DE") : "Datum nicht verfügbar") + '</small>' +
+        '<p><strong>' + escapeHtml(item.absenceStatus) + '</strong></p>' +
+        '<p>' + escapeHtml(item.absenceReason) + '</p>' +
+        '</div></article>';
+    }).join("") || '<p class="muted">Bisher sind keine Fehlzeiten vorhanden.</p>';
+  }
 
   async function render() {
   const list = $("absenceList");
@@ -15,7 +99,7 @@
   const toFilter = $("absenceTo");
 
   if (!canManage()) {
-    list.textContent = "Nur Betreuer und Administratoren dürfen die Fehlzeiten einsehen.";
+    await renderOwn();
     return;
   }
 
@@ -184,6 +268,8 @@
     getSupabase = options.getSupabase || (() => null);
     canManage = options.canManage || (() => false);
     canEdit = options.canEdit || (() => false);
+    getRole = options.getRole || (() => "");
+    getUser = options.getUser || (() => null);
     escapeHtml = options.escapeHtml || (value => String(value ?? ""));
   }
 
