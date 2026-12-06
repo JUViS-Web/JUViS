@@ -52,9 +52,12 @@
     const {data,error}=await sb().from("polls").select("id,created_by,question,description,selection_type,anonymity_mode,closes_at,is_closed,created_at").order("created_at",{ascending:false}).limit(100);
     if(error){list.textContent="Umfragen konnten nicht geladen werden: "+error.message;return;}
     polls=data||[];
-    const optionsResult=await sb().from("poll_options").select("id,poll_id,label,sort_order").in("poll_id",polls.map(p=>p.id));
-    if(optionsResult.error){list.textContent="Antwortmöglichkeiten konnten nicht geladen werden: "+optionsResult.error.message;return;}
-    const options=optionsResult.data||[];
+    let options=[];
+    if(polls.length){
+      const optionsResult=await sb().from("poll_options").select("id,poll_id,label,sort_order").in("poll_id",polls.map(p=>p.id));
+      if(optionsResult.error){list.textContent="Antwortmöglichkeiten konnten nicht geladen werden: "+optionsResult.error.message;return;}
+      options=optionsResult.data||[];
+    }
     const participationChecks=await Promise.all(polls.map(async p=>{
       const result=await sb().rpc("has_poll_voted",{p_poll_id:p.id});
       return [p.id,!result.error && result.data===true];
