@@ -15,9 +15,6 @@ https://juvis-web.github.io/JUViS/
 - Dokumenten-/Linkverzeichnis
 - Kamera-QR-Scanner
 
-### Wir sind noch in der BETA
-
-
 ## Support-Ticketsystem
 - Öffentliche Supportseite: https://juvis-web.github.io/JUViS/support/
 - Adminverwaltung: nach Anmeldung im Bereich „Support-Tickets“ (nur Administratoren)
