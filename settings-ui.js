@@ -21,10 +21,10 @@
     tickets_status: true,
     tickets_reply: true,
     messages_new: true,
-    polls_new: true,
-    polls_reminder: true,
     clothing_changed: true,
-    system_important: true,
+    docs_new: true,
+    docs_changed: true,
+    awards_new: true,
     announcements: true
   };
 
