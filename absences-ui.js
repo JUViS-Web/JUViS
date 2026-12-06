@@ -11,6 +11,12 @@
   async function renderOwn() {
     const list = $("absenceList");
     const summary = $("absenceSummary");
+    const filterGrid = document.querySelector("#absences .form-grid");
+    if (filterGrid) filterGrid.hidden = true;
+    const heading = document.querySelector("#absences h2");
+    const intro = document.querySelector("#absences > .panel > .muted");
+    if (heading) heading.textContent = "Meine Fehlzeiten";
+    if (intro) intro.textContent = "Hier siehst du deine Abmeldungen und erfassten Fehlzeiten mit ihrem aktuellen Status.";
     const role = getRole();
     const user = getUser();
     let memberIds = [];
@@ -102,6 +108,13 @@
     await renderOwn();
     return;
   }
+
+  const filterGrid = document.querySelector("#absences .form-grid");
+  if (filterGrid) filterGrid.hidden = false;
+  const heading = document.querySelector("#absences h2");
+  const intro = document.querySelector("#absences > .panel > .muted");
+  if (heading) heading.textContent = "Fehlzeitenübersicht";
+  if (intro) intro.textContent = "Übersicht aller erfassten Abwesenheiten.";
 
   const selectedMember = memberFilter.value;
 
