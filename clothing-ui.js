@@ -149,6 +149,68 @@
     };
   }
 
+  async function createStandardClothingForAllMembers() {
+    if (!canManage()) {
+      showMessage("Du hast keine Berechtigung, Standardbekleidung anzulegen.");
+      return;
+    }
+
+    const members = getMembers().filter(member => !member.leave_date);
+    if (!members.length) {
+      showMessage("Es sind keine aktiven Mitglieder vorhanden.");
+      return;
+    }
+
+    const standardItems = [
+      "JF-Helm",
+      "JF-Handschuhe",
+      "JF-Winterjacke",
+      "JF-Jacke",
+      "JF-Hose",
+      "JF-Sicherheitsstiefel"
+    ];
+
+    const existing = new Set(
+      getClothing()
+        .filter(item => item.member_id)
+        .map(item => String(item.member_id) + "::" + String(item.item).toLowerCase())
+    );
+
+    const rows = [];
+    members.forEach(member => {
+      standardItems.forEach(item => {
+        const key = String(member.id) + "::" + item.toLowerCase();
+        if (existing.has(key)) return;
+        rows.push({
+          member_id: member.id,
+          item,
+          size: null,
+          locker_number: member.locker_number || null,
+          qr_code: "JUV-" + crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase(),
+          created_by: getUserId()
+        });
+      });
+    });
+
+    if (!rows.length) {
+      showMessage("Die Standardbekleidung ist bei allen aktiven Mitgliedern bereits vollständig angelegt.");
+      return;
+    }
+
+    const button = $("createStandardClothingButton");
+    if (button) button.disabled = true;
+    try {
+      const { error } = await getSupabase().from("clothing").insert(rows);
+      if (error) throw error;
+      showMessage(rows.length + " Bekleidungseinträge für " + members.length + " aktive Mitglieder wurden angelegt. Vorhandene Einträge blieben unverändert.");
+      await reload();
+    } catch (error) {
+      showMessage("Standardbekleidung konnte nicht vollständig angelegt werden: " + error.message);
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
   function printOverview() {
     const rows = getClothing().map(item => {
       const member = getMembers().find(entry => entry.id === item.member_id);
@@ -209,6 +271,8 @@
     reload = options.reload || reload;
     bindMemberLockerAutofill();
     bindForm();
+    const standardButton = $("createStandardClothingButton");
+    if (standardButton) standardButton.onclick = createStandardClothingForAllMembers;
     const printButton = $("printClothing");
     if (printButton) printButton.onclick = printOverview;
   }
