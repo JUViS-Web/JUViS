@@ -141,7 +141,7 @@
     <div id="guardianAbsenceOwnList"></div>
     <p id="guardianAbsenceStatus" class="muted" aria-live="polite"></p>
   </div>
-  <div class="stats"><div class="stat">Mitglieder<b id="countMembers">–</b><span class="muted tiny">Datensätze</span></div><div class="stat">Dienste<b id="countEvents">–</b><span class="muted tiny">geplant</span></div><div class="stat">Bekleidung<b id="countClothing">–</b><span class="muted tiny">Einträge</span></div><div class="stat">Übungen<b id="countExercises">–</b><span class="muted tiny">geplant</span></div></div><div class="panel"><h2>Push-Mitteilungen</h2><p class="muted">Aktiviere Mitteilungen auf diesem Gerät, um wichtige Informationen der Jugendfeuerwehr direkt zu erhalten.</p><p id="pushNotificationStatus" class="muted" aria-live="polite">Status wird geprüft …</p><div class="row"><button type="button" id="enablePushNotifications">Mitteilungen aktivieren</button><button type="button" id="disablePushNotifications" class="secondary" disabled>Auf diesem Gerät ausschalten</button></div></div><div class="panel home-upcoming-panel"><h2>Nächste Dienste</h2><div id="upcoming"></div></div><div class="panel"><h2>Systemstatus</h2><p class="muted">JUVIS ist mit Supabase verbunden, sobald du die Zugangsdaten in <code>config.js</code> einträgst und das Datenbankschema ausführst.</p></div></section>
+  <div id="dashboardStats" class="dashboard-stats"></div><div class="panel"><h2>Push-Mitteilungen</h2><p class="muted">Aktiviere Mitteilungen auf diesem Gerät, um wichtige Informationen der Jugendfeuerwehr direkt zu erhalten.</p><p id="pushNotificationStatus" class="muted" aria-live="polite">Status wird geprüft …</p><div class="row"><button type="button" id="enablePushNotifications">Mitteilungen aktivieren</button><button type="button" id="disablePushNotifications" class="secondary" disabled>Auf diesem Gerät ausschalten</button></div></div><div class="panel home-upcoming-panel"><div class="row row-space-between"><h2>Nächste Dienste</h2><button type="button" id="dashboardOpenEvents" class="secondary">Dienstplan öffnen</button></div><div id="upcoming"></div></div><div class="panel hidden" id="dashboardLatestMessagesPanel"><h2>Neueste Nachrichten</h2><div id="dashboardLatestMessages"></div></div></section>
 <section id="memberPortal" class="page hidden">
   <div class="panel">
     <div class="row row-space-between">
@@ -1004,10 +1004,10 @@
 <script src="attendance-corrections-ui.js?v=roles-20261205-3"></script>
 <script src="profile-ui.js?v=roles-20261205-2"></script>
 <script src="guardian-absence-ui.js?v=roles-20261205-2"></script>
-<script src="messages-ui.js?v=roles-20261205-1"></script>
+<script src="messages-ui.js?v=roles-20261205-1"></script>\n<script src="dashboard-ui.js?v=role-dashboard-20261206-1"></script>
 <script src="push-ui.js?v=push-device-20261205-1"></script>
 <script src="push-admin-ui.js?v=roles-20261205-3"></script>
 <script src="support-admin-ui.js?v=ticket-archive-20261205-1"></script>
-<script src="app.js?v=fullscreen-mobile-menu-20261206-2"></script>
+<script src="app.js?v=role-dashboard-20261206-1"></script>
 <script src="locker-inspection.js?v=roles-20261205-2"></script>
 </body></html>
