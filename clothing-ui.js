@@ -71,7 +71,7 @@
           </div>
         </div>
       `;
-    }).join("") || '<p class="muted">Keine Mitglieder vorhanden.</p>';
+    }).join("") || '<p class="muted">Keine Bekleidung vorhanden.</p>';
     bindEditButtons();
   }
 
