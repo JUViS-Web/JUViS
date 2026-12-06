@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="locker-inspection.css">
 <link rel="stylesheet" href="polls.css?v=20261206-2">
-<link rel="stylesheet" href="messenger.css?v=20261206-1">
+<link rel="stylesheet" href="messenger.css?v=20261206-2">
 <link rel="stylesheet" href="design.css?v=role-dashboard-20261206-1">
 <link rel="stylesheet" href="support-admin.css">
 <link rel="stylesheet" href="settings.css">
@@ -88,14 +88,28 @@
   <div class="messenger-layout" id="messengerLayout">
     <aside class="panel messenger-sidebar">
       <div class="row row-space-between"><h2>Unterhaltungen</h2><button type="button" class="secondary" id="refreshMessenger" aria-label="Chat aktualisieren">↻</button></div>
-      <label for="messengerDirectorySearch">Neue Unterhaltung</label>
+      <label for="messengerDirectorySearch">Neuer Einzelchat</label>
       <input id="messengerDirectorySearch" type="search" placeholder="Nutzer suchen …" autocomplete="off">
       <div id="messengerDirectory" class="messenger-directory"></div>
       <div class="messenger-divider"></div>
+      <h3>Gruppenchat erstellen</h3>
+      <form id="messengerGroupForm" class="messenger-group-form">
+        <label for="messengerGroupTitle">Gruppenname</label>
+        <input id="messengerGroupTitle" maxlength="80" required placeholder="z. B. Jugendsprecher-Team">
+        <label>Mitglieder auswählen</label>
+        <div id="messengerGroupMembers" class="messenger-group-members"></div>
+        <button type="submit" id="messengerCreateGroupButton">Gruppe erstellen</button>
+        <p id="messengerGroupCreateStatus" class="muted tiny" aria-live="polite"></p>
+      </form>
+      <div class="messenger-divider"></div>
+      <h3>Gruppen</h3>
+      <div id="messengerGroupList" class="messenger-conversation-list"><p class="muted">Gruppen werden geladen …</p></div>
+      <div class="messenger-divider"></div>
+      <h3>Einzelchats</h3>
       <div id="messengerConversationList" class="messenger-conversation-list"><p class="muted">Unterhaltungen werden geladen …</p></div>
     </aside>
     <section class="panel messenger-chat-panel">
-      <div id="messengerEmpty" class="messenger-empty"><div class="messenger-empty-icon">▣</div><h2>JUVIS Chat</h2><p class="muted">Wähle eine Unterhaltung oder starte einen neuen Chat.</p></div>
+      <div id="messengerEmpty" class="messenger-empty"><div class="messenger-empty-icon">▣</div><h2>JUVIS Chat</h2><p class="muted">Wähle einen Einzelchat oder Gruppenchat aus.</p></div>
       <div id="messengerActiveChat" class="messenger-active-chat hidden">
         <header class="messenger-chat-header">
           <button type="button" class="secondary messenger-back" id="messengerBack">‹</button>
@@ -110,6 +124,8 @@
         <p id="messengerStatus" class="muted tiny" aria-live="polite"></p>
       </div>
     </section>
+  </div>
+</section>
   </div>
  </section>
 
@@ -1074,7 +1090,7 @@
       <label class="settings-option"><input type="checkbox" data-setting-category="tickets_reply"><span>Neue Antwort auf ein Ticket</span></label>
     </div>
     <div class="settings-group">
-      <h3>Mitteilungen und Dokumente</h3>
+      <h3>Chat</h3>\n      <label class="settings-option"><input type="checkbox" data-setting-category="chat_new"><span>Neue Chatnachrichten</span></label>\n    </div>\n    <div class="settings-group">\n      <h3>Mitteilungen und Dokumente</h3>
       <label class="settings-option"><input type="checkbox" data-setting-category="messages_new"><span>Neue Mitteilungen</span></label>
       <label class="settings-option"><input type="checkbox" data-setting-category="announcements"><span>Manuell versendete Push-Mitteilungen</span></label>
       <label class="settings-option"><input type="checkbox" data-setting-category="docs_new"><span>Neue Dokumente und Links</span></label>
@@ -1135,7 +1151,7 @@
 <script src="profile-ui.js?v=roles-20261205-2"></script>
 <script src="guardian-absence-ui.js?v=roles-20261205-2"></script>
 <script src="messages-ui.js?v=roles-20261205-1"></script>
-<script src="messenger-ui.js?v=20261206-1"></script>
+<script src="messenger-ui.js?v=20261206-2"></script>
 <script src="polls-ui.js?v=20261206-3"></script>
 <script src="dashboard-ui.js?v=role-dashboard-20261206-3"></script>
 <script src="push-ui.js?v=push-device-20261205-1"></script>
