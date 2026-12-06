@@ -37,6 +37,7 @@
     home: "Übersicht",
     memberPortal: "Mein Bereich",
     messages: "Mitteilungen",
+    polls: "Umfragen",
     members: "Mitglieder",
     events: "Dienstplan",
     serviceGroups: "Dienstgruppen",
@@ -160,6 +161,7 @@
       settings: true,
       memberPortal: true,
       messages: hasPermission("messages.receive"),
+      polls: hasPermission("polls.view"),
       members: hasPermission("members.view_list") ||
         hasPermission("profile.view_own") || hasPermission("children.view_assigned"),
       events: hasPermission("services.view") || hasPermission("events.view") ||
@@ -335,6 +337,10 @@
 
     if (page === "messages") {
       window.JUVIS_MESSAGES_UI?.load();
+    }
+
+    if (page === "polls") {
+      window.JUVIS_POLLS_UI?.load();
     }
 
     if (page === "settings") {
@@ -1030,6 +1036,16 @@ window.JUVIS_MEMBER_PORTAL_UI.init({
   getEvents: () => cache.events,
   getParticipants: () => cache.eventParticipants,
   escapeHtml: esc
+});
+
+window.JUVIS_POLLS_UI.init({
+  getSupabase: () => sb,
+  getUser: () => user,
+  getProfile: () => profile,
+  getRole: role,
+  canCreate: () => hasPermission("polls.create"),
+  canManage: () => hasPermission("polls.manage"),
+  canViewResults: () => hasPermission("polls.view_results")
 });
 
 window.JUVIS_MESSAGES_UI.init({
