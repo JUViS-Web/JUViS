@@ -278,8 +278,15 @@
         }
       });
       if (error) {
-        const detail = error.context?.json?.error || error.message;
-        throw new Error(detail || "Benutzerkonto konnte nicht erstellt werden.");
+        let detail = "";
+        try {
+          const response = error.context;
+          if (response && typeof response.clone === "function") {
+            const payload = await response.clone().json();
+            detail = payload?.error || payload?.message || "";
+          }
+        } catch (_) {}
+        throw new Error(detail || error.message || "Benutzerkonto konnte nicht erstellt werden.");
       }
       if (!data?.success) throw new Error(data?.error || "Benutzerkonto konnte nicht erstellt werden.");
       form.reset();
