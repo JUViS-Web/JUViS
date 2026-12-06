@@ -43,8 +43,9 @@
     await render();
   }
 
-  async function respond(eventId, memberId, status, button) {
+  async function respond(eventId, memberId, status, button, reason = null) {
     if (!["registered", "declined"].includes(status)) return;
+    if (status === "declined" && !reason) return;
     button.disabled = true;
     const statusNode = $("memberPortalStatus");
     if (statusNode) statusNode.textContent = "Rückmeldung wird gespeichert …";
@@ -55,6 +56,7 @@
           event_id: eventId,
           member_id: memberId,
           status,
+          reason: status === "declined" ? reason : null,
           responded_by: getUser()?.id,
           responded_at: new Date().toISOString()
         }, { onConflict: "event_id,member_id" });
@@ -64,7 +66,7 @@
       const event = getEvents().find(item => String(item.id) === String(eventId));
       if (statusNode) {
         statusNode.textContent = (status === "registered" ? "Anmeldung" : "Abmeldung") +
-          " für " + (member ? member.first_name + " " + member.last_name : "das Kind") +
+          " für " + (member ? member.first_name + " " + member.last_name : "das Mitglied") +
           " · " + (event?.title || "Veranstaltung") + " wurde gespeichert.";
       }
     } catch (error) {
@@ -91,7 +93,7 @@
 
     const { data: registrations, error } = await getSupabase()
       .from("event_registrations")
-      .select("event_id,member_id,status,responded_at");
+      .select("event_id,member_id,status,reason,responded_at");
     if (error) throw error;
 
     const participantRows = getParticipants();
@@ -122,7 +124,7 @@
         const statusLabel = status === "registered"
           ? '<span class="status-pill success">Angemeldet</span>'
           : status === "declined"
-            ? '<span class="status-pill">Abgemeldet</span>'
+            ? '<span class="status-pill">Abgemeldet · ' + escapeHtml(registration?.reason || "ohne Begründung") + '</span>'
             : '<span class="status-pill">Noch keine Rückmeldung</span>';
         const enabled = event.registration_enabled !== false;
         const buttons = enabled ? `
@@ -161,11 +163,32 @@
         button.dataset.memberRegister, button.dataset.memberId, "registered", button
       ));
     });
-    root.querySelectorAll("[data-member-decline]").forEach(button => {
-      button.addEventListener("click", () => respond(
-        button.dataset.memberDecline, button.dataset.memberId, "declined", button
-      ));
+    const declineDialog = document.createElement("dialog");
+    declineDialog.className = "juvis-dialog";
+    declineDialog.innerHTML = '<div class="juvis-dialog-content"><div class="juvis-dialog-header"><div><h2>Abmeldung</h2><p class="muted" id="memberDeclineTarget"></p></div><button type="button" class="secondary" data-decline-close>✕</button></div><label for="memberDeclineReason">Begründung auswählen</label><select id="memberDeclineReason"><option value="Krank">Krank</option><option value="Urlaub">Urlaub</option><option value="Feier">Feier</option><option value="Abwesend">Abwesend</option><option value="Unentschuldigt">Unentschuldigt</option><option value="Freitext">Sonstiger Grund</option></select><div id="memberDeclineFreeTextWrap" hidden><label for="memberDeclineFreeText">Eigene Begründung</label><textarea id="memberDeclineFreeText" rows="2" maxlength="300"></textarea></div><div class="juvis-dialog-actions"><button type="button" class="secondary" data-decline-cancel>Abbrechen</button><button type="button" data-decline-confirm>Abmelden</button></div></div>';
+    root.appendChild(declineDialog);
+    const reasonSelect = declineDialog.querySelector("#memberDeclineReason");
+    const freeTextWrap = declineDialog.querySelector("#memberDeclineFreeTextWrap");
+    const freeText = declineDialog.querySelector("#memberDeclineFreeText");
+    let pendingDecline = null;
+    const closeDeclineDialog = () => { if (declineDialog.open) declineDialog.close(); pendingDecline = null; };
+    reasonSelect.addEventListener("change", () => { freeTextWrap.hidden = reasonSelect.value !== "Freitext"; });
+    declineDialog.querySelectorAll("[data-decline-close], [data-decline-cancel]").forEach(button => button.addEventListener("click", closeDeclineDialog));
+    declineDialog.querySelector("[data-decline-confirm]").addEventListener("click", async () => {
+      if (!pendingDecline) return;
+      let reason = reasonSelect.value;
+      if (reason === "Freitext") { const custom = freeText.value.trim(); if (!custom) { freeText.focus(); return; } reason = "Freitext: " + custom; }
+      const target = pendingDecline; closeDeclineDialog();
+      await respond(target.eventId, target.memberId, "declined", target.button, reason);
     });
+    root.querySelectorAll("[data-member-decline]").forEach(button => button.addEventListener("click", () => {
+      pendingDecline = { eventId: button.dataset.memberDecline, memberId: button.dataset.memberId, button };
+      reasonSelect.value = "Krank"; freeText.value = ""; freeTextWrap.hidden = true;
+      const member = getMembers().find(item => String(item.id) === String(button.dataset.memberId));
+      const event = getEvents().find(item => String(item.id) === String(button.dataset.memberDecline));
+      declineDialog.querySelector("#memberDeclineTarget").textContent = (member ? member.first_name + " " + member.last_name : "Mitglied") + " · " + (event?.title || "Veranstaltung");
+      declineDialog.showModal();
+    }));
   }
 
   function init(options = {}) {
