@@ -55,10 +55,11 @@
     const optionsResult=await sb().from("poll_options").select("id,poll_id,label,sort_order").in("poll_id",polls.map(p=>p.id));
     if(optionsResult.error){list.textContent="Antwortmöglichkeiten konnten nicht geladen werden: "+optionsResult.error.message;return;}
     const options=optionsResult.data||[];
-    const {data:participationData,error:participationError}=await sb().from("poll_participation").select("poll_id").eq("user_id",user()?.id);
-    // Participation is intentionally not readable by clients. The RPC vote response is the source of truth;
-    // a denied read is expected and does not affect the display.
-    const participated=new Set((participationError?[]:participationData||[]).map(x=>x.poll_id));
+    const participationChecks=await Promise.all(polls.map(async p=>{
+      const result=await sb().rpc("has_poll_voted",{p_poll_id:p.id});
+      return [p.id,!result.error && result.data===true];
+    }));
+    const participated=new Set(participationChecks.filter(x=>x[1]).map(x=>x[0]));
     const active=polls.filter(p=>!isEnded(p)), ended=polls.filter(isEnded);
     list.innerHTML=active.map(p=>renderPoll(p,options.filter(o=>o.poll_id===p.id),participated.has(p.id))).join("")||'<p class="muted">Aktuell gibt es keine offenen Umfragen.</p>';
     archive.innerHTML=ended.map(p=>renderPoll(p,options.filter(o=>o.poll_id===p.id),participated.has(p.id))).join("")||'<p class="muted">Keine abgeschlossenen Umfragen.</p>';
