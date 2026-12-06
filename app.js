@@ -253,6 +253,7 @@
     more.id = "mobileMoreButton";
     more.setAttribute("aria-label", "Weitere Menüpunkte öffnen");
     more.innerHTML = '<span class="mobile-tab-icon" aria-hidden="true">···</span><span class="mobile-tab-label">Mehr</span>';
+    if (activePage && !primaryPages.some(item => item.page === activePage)) more.classList.add("active");
     more.setAttribute("aria-expanded", String($("appLayout")?.classList.contains("nav-open")));
     bar.append(more);
   }
@@ -311,6 +312,7 @@
     $("pageTitle").textContent = labels[page] || page;
     renderMobileNavigation(page);
     $("appLayout")?.classList.remove("nav-open");
+    $("mobileMoreButton")?.setAttribute("aria-expanded", "false");
     clearMsg();
 
     if (page === "scanner" && !window.Html5Qrcode) {
