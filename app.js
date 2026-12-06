@@ -37,6 +37,7 @@
     home: "Übersicht",
     memberPortal: "Mein Bereich",
     messages: "Mitteilungen",
+    messenger: "Chat",
     polls: "Umfragen",
     members: "Mitglieder",
     events: "Dienstplan",
@@ -161,6 +162,7 @@
       settings: true,
       memberPortal: true,
       messages: hasPermission("messages.receive"),
+      messenger: hasPermission("messages.receive"),
       polls: hasPermission("polls.view"),
       members: hasPermission("members.view_list") ||
         hasPermission("profile.view_own") || hasPermission("children.view_assigned"),
@@ -338,6 +340,10 @@
 
     if (page === "messages") {
       window.JUVIS_MESSAGES_UI?.load();
+    }
+
+    if (page === "messenger") {
+      window.JUVIS_MESSENGER_UI?.load();
     }
 
     if (page === "polls") {
@@ -1054,6 +1060,12 @@ window.JUVIS_MESSAGES_UI.init({
   getUser: () => user,
   canSend: () => hasPermission("messages.send_members") || hasPermission("messages.send_groups"),
   canSendBroad: () => hasPermission("messages.send_groups")
+});
+
+window.JUVIS_MESSENGER_UI.init({
+  getSupabase: () => sb,
+  getUser: () => user,
+  getRole: role
 });
 
 window.JUVIS_DASHBOARD_UI.init({
