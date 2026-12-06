@@ -45,11 +45,11 @@
       const member = getMembers().find(
         entry => entry.id === item.member_id
       );
-      const qr = item.qr_code
-        ? `<div class="qr">
-             <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(item.qr_code)}"
-               alt="QR-Code für ${escapeHtml(item.item)}" width="160" height="160">
-             <br><small>QR-Code: ${escapeHtml(item.qr_code)}</small>
+      const barcode = item.qr_code
+        ? `<div class="barcode-wrap">
+             <svg class="clothing-barcode" data-code="${escapeHtml(item.qr_code)}"
+               role="img" aria-label="Barcode für ${escapeHtml(item.item)}"></svg>
+             <small>Barcode: ${escapeHtml(item.qr_code)}</small>
            </div>`
         : "";
       return `
@@ -63,7 +63,7 @@
               · Spind ${escapeHtml(item.locker_number || "–")}
               · Code ${escapeHtml(item.qr_code || "–")}
             </small>
-            ${qr}
+            ${barcode}
           </div>
           <div class="clothing-actions">
             <button type="button" class="secondary" data-edit-clothing="${escapeHtml(item.id)}">Bearbeiten</button>
@@ -72,6 +72,17 @@
         </div>
       `;
     }).join("") || '<p class="muted">Keine Bekleidung vorhanden.</p>';
+    if (window.JsBarcode) {
+      target.querySelectorAll("svg.clothing-barcode").forEach(svg => {
+        window.JsBarcode(svg, svg.dataset.code, {
+          format: "CODE128",
+          displayValue: false,
+          height: 42,
+          margin: 2,
+          width: 1.5
+        });
+      });
+    }
     bindEditButtons();
   }
 
@@ -214,19 +225,19 @@
   function printOverview() {
     const rows = getClothing().map(item => {
       const member = getMembers().find(entry => entry.id === item.member_id);
-      const qr = item.qr_code
-        ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(item.qr_code)}" alt="QR-Code">`
-        : "<p>Kein QR-Code vorhanden</p>";
       return `
-        <article>
-          <div>
+        <article class="print-strip">
+          <div class="strip-details">
             <h2>${escapeHtml(item.item)}</h2>
-            <p>Mitglied: ${member ? escapeHtml(member.first_name + " " + member.last_name) : "Nicht zugeordnet"}</p>
-            <p>Größe: ${escapeHtml(item.size || "–")}</p>
-            <p>Spind: ${escapeHtml(item.locker_number || "–")}</p>
-            <p>Code: ${escapeHtml(item.qr_code || "–")}</p>
+            <p><strong>Mitglied:</strong> ${member ? escapeHtml(member.first_name + " " + member.last_name) : "Nicht zugeordnet"}</p>
+            <p><strong>Größe:</strong> ${escapeHtml(item.size || "–")} &nbsp; <strong>Spind:</strong> ${escapeHtml(item.locker_number || "–")}</p>
+            <p class="code-text">${escapeHtml(item.qr_code || "Kein Barcode")}</p>
           </div>
-          ${qr}
+          <div class="strip-code">
+            ${item.qr_code
+              ? `<svg class="print-barcode" data-code="${escapeHtml(item.qr_code)}"></svg>`
+              : "<p>Kein Barcode vorhanden</p>"}
+          </div>
         </article>
       `;
     }).join("");
@@ -234,19 +245,33 @@
       <html lang="de"><head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>JUVIS – Bekleidungsübersicht</title>
+        <title>JUVIS – Bekleidungs-Barcodes</title>
+        <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
         <style>
-          body{font:14px Arial,sans-serif;margin:20px;color:#111}
-          h1{font-size:22px}
-          article{display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid #aaa;padding:12px;margin-bottom:12px;break-inside:avoid}
-          article img{width:130px;height:130px}
-          p{margin:5px 0}
-          @media print{button{display:none}body{margin:10mm}}
+          *{box-sizing:border-box}
+          body{font:10pt Arial,sans-serif;margin:8mm;color:#111}
+          h1{font-size:16pt;margin:0 0 6mm}
+          .print-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5mm}
+          .print-strip{height:48mm;min-width:0;border:1px solid #777;border-radius:2mm;padding:3mm;display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid;page-break-inside:avoid;overflow:hidden}
+          .strip-details h2{font-size:11pt;margin:0 0 2mm}
+          .strip-details p{font-size:8.5pt;margin:1mm 0;overflow-wrap:anywhere}
+          .code-text{font-size:7.5pt!important;letter-spacing:.3px}
+          .strip-code{height:17mm;display:flex;align-items:center;justify-content:center}
+          .print-barcode{width:100%;height:16mm}
+          @page{size:A4 portrait;margin:8mm}
+          @media print{body{margin:0}.print-grid{gap:4mm}.print-strip{height:48mm}}
         </style>
       </head><body>
-        <h1>JUVIS – Bekleidungsübersicht</h1>
-        ${rows}
-        <button onclick="window.print()">Drucken</button>
+        <h1>JUVIS – Bekleidungskennzeichnung</h1>
+        <div class="print-grid">${rows}</div>
+        <p><button onclick="window.print()">Drucken</button></p>
+        <script>
+          document.querySelectorAll("svg.print-barcode").forEach(svg => {
+            JsBarcode(svg, svg.dataset.code, {
+              format:"CODE128", displayValue:false, height:42, margin:1, width:1.35
+            });
+          });
+        <\/script>
       </body></html>`;
     const blob = new Blob([html], { type: "text/html" });
     const url = URL.createObjectURL(blob);
