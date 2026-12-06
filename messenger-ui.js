@@ -37,6 +37,7 @@
     if(activeId)activeMeta=(activeType==="group"?groups.find(x=>x.group_id===activeId):conversations.find(x=>x.conversation_id===activeId))||activeMeta;
   }
   async function load(){
+    if(!liveChannel&&getSupabase())subscribeLive();
     const host=$("messengerConversationList"); if(host)host.innerHTML='<p class="muted">Chat wird geladen …</p>';
     try{await Promise.all([loadDirectory(),loadConversations()]);}
     catch(error){if(host)host.textContent="Chat konnte nicht geladen werden: "+error.message;}
@@ -124,7 +125,6 @@
     $("refreshMessenger")?.addEventListener("click",load);
     $("messengerRefreshChat")?.addEventListener("click",async()=>{await loadMessages();await loadConversations();});
     $("messengerBack")?.addEventListener("click",()=>{$("messengerLayout")?.classList.remove("chat-selected");});
-    subscribeLive();
   }
   window.JUVIS_MESSENGER_UI={init,load};
 })();
