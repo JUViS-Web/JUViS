@@ -487,6 +487,8 @@ window.JUVIS_ABSENCES_UI.init({
   getMembers: () => cache.members,
   getEvents: () => cache.events,
   getSupabase: () => sb,
+  getUser: () => user,
+  getRole: role,
   canManage: () => hasPermission("attendance.view_all"),
   canEdit: () => hasPermission("attendance.update"),
   escapeHtml: esc
