@@ -1,0 +1,14 @@
+.settings-intro{margin-top:-4px;margin-bottom:16px}
+.settings-group{padding:14px 0;border-top:1px solid var(--line)}
+.settings-group:first-of-type{border-top:0}
+.settings-group h3{font-size:14px;margin:0 0 8px}
+.settings-option{display:flex;align-items:center;gap:12px;padding:10px 0;color:var(--text);font-size:14px}
+.settings-option input{width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:var(--red)}
+.settings-option span{flex:1}
+.settings-option small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.settings-master{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.settings-master input{width:22px;height:22px;margin:0;accent-color:var(--red)}
+.settings-device-actions{display:flex;gap:9px;flex-wrap:wrap}
+.settings-device-actions button{flex:1;min-width:170px}
+#pushPreferencesStatus{min-height:20px}
+@media(max-width:520px){.settings-device-actions{flex-direction:column}.settings-device-actions button{width:100%}}
