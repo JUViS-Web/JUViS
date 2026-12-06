@@ -137,3 +137,49 @@ do $$ begin
   alter publication supabase_realtime add table public.chat_group_messages;
  end if;
 end $$;
+
+-- Group creator can add and remove members after creation.
+create or replace function private.chat_get_group_members(p_group_id uuid)
+returns table(user_id uuid,display_name text,role text,can_manage boolean)
+language plpgsql security definer set search_path=''
+as $$
+begin
+ if auth.uid() is null or not private.is_chat_group_member(p_group_id) then raise exception 'Kein Zugriff auf diese Gruppe.'; end if;
+ return query
+ select p.id,coalesce(nullif(p.display_name,''),nullif(p.username,''),'JUVIS-Nutzer'),p.role,(g.created_by=auth.uid())
+ from public.chat_group_members gm join public.profiles p on p.id=gm.user_id
+ join public.chat_groups g on g.id=gm.group_id where gm.group_id=p_group_id
+ order by coalesce(nullif(p.display_name,''),nullif(p.username,''),'JUVIS-Nutzer');
+end $$;
+create or replace function private.chat_set_group_members(p_group_id uuid,p_member_ids uuid[])
+returns void language plpgsql security definer set search_path=''
+as $$
+declare v_me uuid:=auth.uid(); v_ids uuid[];
+begin
+ if v_me is null then raise exception 'Anmeldung erforderlich.'; end if;
+ if not exists(select 1 from public.chat_groups g where g.id=p_group_id and g.created_by=v_me) then
+  raise exception 'Nur der Gruppenersteller darf die Mitglieder verwalten.';
+ end if;
+ select array_agg(distinct x) into v_ids from unnest(coalesce(p_member_ids,'{}'::uuid[])) x where x is not null and x<>v_me;
+ if coalesce(cardinality(v_ids),0)>49 then raise exception 'Eine Gruppe darf höchstens 50 Personen haben.'; end if;
+ if exists(select 1 from unnest(coalesce(v_ids,'{}'::uuid[])) x left join public.profiles p on p.id=x where p.id is null) then
+  raise exception 'Mindestens ein ausgewählter Nutzer wurde nicht gefunden.';
+ end if;
+ delete from public.chat_group_members gm where gm.group_id=p_group_id and gm.user_id<>v_me
+  and not (gm.user_id=any(coalesce(v_ids,'{}'::uuid[])));
+ insert into public.chat_group_members(group_id,user_id,added_by)
+ select p_group_id,x,v_me from unnest(coalesce(v_ids,'{}'::uuid[])) x on conflict(group_id,user_id) do nothing;
+end $$;
+create or replace function public.chat_get_group_members(p_group_id uuid)
+returns table(user_id uuid,display_name text,role text,can_manage boolean)
+language sql set search_path='' as $$ select * from private.chat_get_group_members(p_group_id) $$;
+create or replace function public.chat_set_group_members(p_group_id uuid,p_member_ids uuid[])
+returns void language sql set search_path='' as $$ select private.chat_set_group_members(p_group_id,p_member_ids) $$;
+revoke all on function private.chat_get_group_members(uuid) from public,anon;
+revoke all on function private.chat_set_group_members(uuid,uuid[]) from public,anon;
+grant execute on function private.chat_get_group_members(uuid) to authenticated;
+grant execute on function private.chat_set_group_members(uuid,uuid[]) to authenticated;
+revoke all on function public.chat_get_group_members(uuid) from public,anon;
+revoke all on function public.chat_set_group_members(uuid,uuid[]) from public,anon;
+grant execute on function public.chat_get_group_members(uuid) to authenticated;
+grant execute on function public.chat_set_group_members(uuid,uuid[]) to authenticated;
