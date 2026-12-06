@@ -91,10 +91,13 @@ set search_path = public
 as $$
 declare
   v_poll public.polls%rowtype;
+  v_role text;
   v_count integer;
   v_distinct integer;
 begin
   if auth.uid() is null then raise exception 'Anmeldung erforderlich.'; end if;
+  select role into v_role from public.profiles where id=auth.uid();
+  if v_role not in ('member','sonstige_funktion') then raise exception 'Du bist nicht zur Abstimmung berechtigt.'; end if;
   select * into v_poll from public.polls where id = p_poll_id for update;
   if not found then raise exception 'Umfrage nicht gefunden.'; end if;
   if v_poll.is_closed or (v_poll.closes_at is not null and v_poll.closes_at <= now()) then
