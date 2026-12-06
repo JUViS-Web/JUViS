@@ -386,25 +386,7 @@ function renderFegedienst() {
 }
 
   function render() {
-    $("countMembers").textContent = cache.members.length;
-    $("countEvents").textContent = cache.events.length;
-    $("countClothing").textContent = cache.clothing.length;
-    $("countExercises").textContent = cache.exercises.length;
-
-    $("upcoming").innerHTML =
-      cache.events.slice(0, 5).map(event => `
-        <div class="entry">
-          <div class="icon">▣</div>
-          <div class="grow">
-            <b>${esc(event.title)}</b>
-            <small>
-              ${esc(new Date(event.starts_at).toLocaleString("de-DE"))}
-              ${event.location ? " · " + esc(event.location) : ""}
-            </small>
-          </div>
-        </div>
-      `).join("") ||
-      '<p class="muted">Noch keine Dienste angelegt.</p>';
+    window.JUVIS_DASHBOARD_UI?.render().catch(error => console.error("Dashboard:", error));
 
 window.JUVIS_MEMBER_UI.renderMemberLists(
   cache.members,
@@ -1047,6 +1029,14 @@ window.JUVIS_MESSAGES_UI.init({
   getUser: () => user,
   canSend: () => hasPermission("messages.send_members") || hasPermission("messages.send_groups"),
   canSendBroad: () => hasPermission("messages.send_groups")
+});
+
+window.JUVIS_DASHBOARD_UI.init({
+  getSupabase: () => sb,
+  getRole: role,
+  getUser: () => user,
+  getCache: () => cache,
+  showPage
 });
 
 window.JUVIS_PROFILE_UI.init({
