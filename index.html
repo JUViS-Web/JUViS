@@ -114,8 +114,15 @@
         <header class="messenger-chat-header">
           <button type="button" class="secondary messenger-back" id="messengerBack">‹</button>
           <div><h2 id="messengerChatName">Unterhaltung</h2><p id="messengerChatRole" class="muted tiny"></p></div>
+          <button type="button" class="secondary hidden" id="messengerManageGroupButton">Mitglieder</button>
           <button type="button" class="secondary" id="messengerRefreshChat">↻</button>
         </header>
+        <div id="messengerGroupManage" class="messenger-group-manage hidden">
+          <p class="muted tiny">Der Gruppenersteller kann hier Mitglieder hinzufügen oder entfernen.</p>
+          <div id="messengerGroupManageMembers" class="messenger-group-members"></div>
+          <button type="button" id="messengerSaveGroupMembers">Mitglieder speichern</button>
+          <p id="messengerGroupManageStatus" class="muted tiny" aria-live="polite"></p>
+        </div>
         <div id="messengerMessageList" class="messenger-message-list" aria-live="polite"></div>
         <form id="messengerSendForm" class="messenger-send-form">
           <textarea id="messengerMessageInput" maxlength="4000" rows="2" placeholder="Nachricht schreiben …" required></textarea>
