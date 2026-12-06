@@ -17,6 +17,7 @@
     attendance_absent: true,
     attendance_late: true,
     attendance_changed: true,
+    tickets_new: true,
     tickets_assigned: true,
     tickets_status: true,
     tickets_reply: true,
