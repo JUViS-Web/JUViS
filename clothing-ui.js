@@ -230,8 +230,9 @@
           <div class="strip-details">
             <h2>${escapeHtml(item.item)}</h2>
             <p><strong>Mitglied:</strong> ${member ? escapeHtml(member.first_name + " " + member.last_name) : "Nicht zugeordnet"}</p>
-            <p><strong>Größe:</strong> ${escapeHtml(item.size || "–")} &nbsp; <strong>Spind:</strong> ${escapeHtml(item.locker_number || "–")}</p>
-            <p class="code-text">${escapeHtml(item.qr_code || "Kein Barcode")}</p>
+            <p><strong>Größe:</strong> ${escapeHtml(item.size || "–")}</p>
+            <p><strong>Spind:</strong> ${escapeHtml(item.locker_number || "–")}</p>
+            <p class="code-text"><strong>Code:</strong> ${escapeHtml(item.qr_code || "Kein Barcode")}</p>
           </div>
           <div class="strip-code">
             ${item.qr_code
@@ -245,30 +246,38 @@
       <html lang="de"><head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>JUVIS – Bekleidungs-Barcodes</title>
+        <title>JUVIS – Bekleidungskennzeichnung</title>
         <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
         <style>
           *{box-sizing:border-box}
-          body{font:10pt Arial,sans-serif;margin:8mm;color:#111}
-          h1{font-size:16pt;margin:0 0 6mm}
-          .print-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5mm}
-          .print-strip{height:48mm;min-width:0;border:1px solid #777;border-radius:2mm;padding:3mm;display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid;page-break-inside:avoid;overflow:hidden}
-          .strip-details h2{font-size:11pt;margin:0 0 2mm}
-          .strip-details p{font-size:8.5pt;margin:1mm 0;overflow-wrap:anywhere}
-          .code-text{font-size:7.5pt!important;letter-spacing:.3px}
-          .strip-code{height:17mm;display:flex;align-items:center;justify-content:center}
-          .print-barcode{width:100%;height:16mm}
+          html,body{margin:0;padding:0;color:#111;font-family:Arial,sans-serif}
+          body{font-size:9pt}
+          h1{font-size:15pt;margin:0 0 5mm}
+          .print-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4mm;align-items:start}
+          .print-strip{width:100%;min-width:0;min-height:44mm;padding:3mm;border:1px solid #777;border-radius:2mm;display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-column-break-inside:avoid!important}
+          .strip-details{min-width:0}
+          .strip-details h2{font-size:10pt;line-height:1.2;margin:0 0 2mm;overflow-wrap:anywhere}
+          .strip-details p{font-size:8pt;line-height:1.25;margin:1mm 0;overflow-wrap:anywhere}
+          .code-text{font-size:7pt!important}
+          .strip-code{height:15mm;min-height:15mm;display:flex;align-items:center;justify-content:center;overflow:hidden}
+          .print-barcode{display:block;width:100%;max-width:100%;height:14mm}
+          .print-actions{margin-top:5mm}
           @page{size:A4 portrait;margin:8mm}
-          @media print{body{margin:0}.print-grid{gap:4mm}.print-strip{height:48mm}}
+          @media print{
+            body{margin:0}
+            .print-actions{display:none}
+            .print-grid{gap:4mm}
+            .print-strip{break-inside:avoid!important;page-break-inside:avoid!important}
+          }
         </style>
       </head><body>
         <h1>JUVIS – Bekleidungskennzeichnung</h1>
         <div class="print-grid">${rows}</div>
-        <p><button onclick="window.print()">Drucken</button></p>
+        <div class="print-actions"><button onclick="window.print()">Drucken</button></div>
         <script>
           document.querySelectorAll("svg.print-barcode").forEach(svg => {
             JsBarcode(svg, svg.dataset.code, {
-              format:"CODE128", displayValue:false, height:42, margin:1, width:1.35
+              format:"CODE128", displayValue:false, height:38, margin:1, width:1.2
             });
           });
         <\/script>
