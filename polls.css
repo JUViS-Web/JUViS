@@ -13,3 +13,5 @@
 .poll-results-dialog{width:min(620px,100%);max-height:85vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .poll-results-close{float:right}
 @media(max-width:600px){.poll-card{padding:13px}.poll-actions button{flex:1 1 100%}}
+
+.poll-role-picker{display:grid;gap:8px;margin:10px 0 16px;padding:12px;border:1px solid var(--line);border-radius:12px}.poll-role-picker label{display:flex;align-items:center;gap:9px;margin:0}.poll-role-picker input{width:auto;min-width:18px;min-height:18px}
