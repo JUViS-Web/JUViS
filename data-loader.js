@@ -11,6 +11,7 @@
     const orderColumn =
       table === "events" ? "starts_at" :
       table === "exercises" ? "planned_date" :
+      table === "event_registrations" ? "responded_at" :
       "created_at";
 
     const { data, error } = await getSupabase()
