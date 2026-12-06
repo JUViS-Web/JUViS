@@ -161,3 +161,18 @@ end;
 $$;
 revoke all on function public.get_poll_results(uuid) from public;
 grant execute on function public.get_poll_results(uuid) to authenticated;
+
+create or replace function public.has_poll_voted(p_poll_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.poll_participation
+    where poll_id=p_poll_id and user_id=auth.uid()
+  );
+$$;
+revoke all on function public.has_poll_voted(uuid) from public;
+grant execute on function public.has_poll_voted(uuid) to authenticated;
