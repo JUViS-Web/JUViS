@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.json"><title>JUVIS – Jugendfeuerwehr-Verwaltung</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="locker-inspection.css">
-<link rel="stylesheet" href="polls.css?v=20261206-1">
+<link rel="stylesheet" href="polls.css?v=20261206-2">
 <link rel="stylesheet" href="design.css?v=role-dashboard-20261206-1">
 <link rel="stylesheet" href="support-admin.css">
 <link rel="stylesheet" href="settings.css">
@@ -125,6 +125,20 @@
       <select id="pollSelectionType" name="selection_type"><option value="single">Eine Antwort</option><option value="multiple">Mehrere Antworten</option></select>
       <label for="pollAnonymity">Abstimmungsart</label>
       <select id="pollAnonymity" name="anonymity_mode"><option value="anonymous">Anonym</option><option value="identified">Mit Mitgliederangabe</option></select>
+      <label for="pollAudienceMode">Wer darf abstimmen?</label>
+      <select id="pollAudienceMode" name="audience_mode"><option value="all">Alle angemeldeten Nutzer</option><option value="roles">Nur ausgewählte Rollen</option></select>
+      <div id="pollAllowedRoles" class="poll-role-picker hidden">
+        <p class="muted tiny">Wähle mindestens eine zugelassene Rolle.</p>
+        <label><input type="checkbox" name="pollAllowedRole" value="member"> Mitglieder</label>
+        <label><input type="checkbox" name="pollAllowedRole" value="jf_wart"> Jugendfeuerwehrwart</label>
+        <label><input type="checkbox" name="pollAllowedRole" value="jf_stellvertreter"> Stellvertreter Jugendfeuerwehrwart</label>
+        <label><input type="checkbox" name="pollAllowedRole" value="betreuer"> Betreuer</label>
+        <label><input type="checkbox" name="pollAllowedRole" value="jugendsprecher"> Jugendsprecher</label>
+        <label><input type="checkbox" name="pollAllowedRole" value="stv_jugendsprecher"> Stellvertreter Jugendsprecher</label>
+        <label><input type="checkbox" name="pollAllowedRole" value="erziehungsberechtigte"> Erziehungsberechtigte</label>
+        <label><input type="checkbox" name="pollAllowedRole" value="sonstige_funktion"> Sonstige Funktion</label>
+        <label><input type="checkbox" name="pollAllowedRole" value="admin"> Administratoren</label>
+      </div>
       <label for="pollClosesAt">Abstimmung endet (optional)</label>
       <input id="pollClosesAt" name="closes_at" type="datetime-local">
       <button type="submit" id="createPollButton">Umfrage veröffentlichen</button>
@@ -1090,7 +1104,7 @@
 <script src="profile-ui.js?v=roles-20261205-2"></script>
 <script src="guardian-absence-ui.js?v=roles-20261205-2"></script>
 <script src="messages-ui.js?v=roles-20261205-1"></script>
-<script src="polls-ui.js?v=20261206-2"></script>
+<script src="polls-ui.js?v=20261206-3"></script>
 <script src="dashboard-ui.js?v=role-dashboard-20261206-3"></script>
 <script src="push-ui.js?v=push-device-20261205-1"></script>
 <script src="settings-ui.js?v=notification-settings-20261206-3"></script>
