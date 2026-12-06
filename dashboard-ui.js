@@ -12,7 +12,7 @@ async function memberIds(){const r=role(),u=user();if(!u)return[];if(r==="erzieh
 async function personalDashboard(){
  const ids=await memberIds();const root=$("dashboardLatestMessages");
  if(!ids.length){stats([tile("Dienste","–","events","Keine Mitgliedszuordnung"),tile("Fehlzeiten","–","absences"),tile("Dienstbucheinträge","–","events")]);if(root)root.innerHTML='<p class="muted">Deinem Konto ist derzeit kein Mitglied zugeordnet.</p>';return;}
- const c=cache(),participants=(c.eventParticipants||[]).filter(x=>ids.some(id=>String(id)===String(x.member_id))),upcomingIds=new Set(future().map(e=>String(e.id)));
+ const c=cache(),participants=(c.eventParticipants||[]).filter(x=>ids.some(id=>String(id)===String(x.member_id))),upcomingIds=new Set((c.events||[]).filter(e=>e.starts_at&&new Date(e.starts_at).getTime()>=Date.now()).map(e=>String(e.id)));
  const [a,r,b,m]=await Promise.all([
   db().from("attendance").select("id,event_id,member_id,status").in("member_id",ids).eq("status","absent"),
   db().from("event_registrations").select("id,event_id,member_id,status").in("member_id",ids).eq("status","declined"),
