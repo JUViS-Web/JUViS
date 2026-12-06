@@ -489,7 +489,7 @@ window.JUVIS_ABSENCES_UI.init({
   getSupabase: () => sb,
   getUser: () => user,
   getRole: role,
-  canManage: () => hasPermission("attendance.view_all"),
+  canManage: () => ["admin", "jf_wart", "jf_stellvertreter", "betreuer"].includes(role()),
   canEdit: () => hasPermission("attendance.update"),
   escapeHtml: esc
 });
