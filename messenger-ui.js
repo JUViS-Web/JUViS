@@ -58,6 +58,30 @@
     const args=activeType==="group"?{p_group_id:activeId}:{p_conversation_id:activeId};
     const {error}=await getSupabase().rpc(rpc,args); if(error)console.warn("Chat-Lesestatus:",error.message);
   }
+  async function loadGroupMemberControls(){
+    const button=$("messengerManageGroupButton"), panel=$("messengerGroupManage");
+    if(!button||!panel||activeType!=="group"){button?.classList.add("hidden");panel?.classList.add("hidden");return;}
+    const {data,error}=await getSupabase().rpc("chat_get_group_members",{p_group_id:activeId});
+    if(error){$("messengerGroupManageStatus").textContent="Mitglieder konnten nicht geladen werden: "+error.message;button.classList.add("hidden");return;}
+    const current=new Set((data||[]).map(x=>x.user_id));
+    const canManage=Boolean(data?.[0]?.can_manage);
+    button.classList.toggle("hidden",!canManage);
+    const host=$("messengerGroupManageMembers");
+    if(host)host.innerHTML=directory.map(p=>'<label class="messenger-group-person"><input type="checkbox" value="'+esc(p.user_id)+'" '+(current.has(p.user_id)?"checked":"")+'><span>'+esc(p.display_name)+'</span><small>'+esc(roleNames[p.role]||p.role)+'</small></label>').join("")||'<p class="muted tiny">Keine weiteren Nutzer verfügbar.</p>';
+    $("messengerGroupManageStatus").textContent=(data||[]).length+" Gruppenmitglieder.";
+  }
+  async function saveGroupMembers(){
+    if(activeType!=="group")return;
+    const ids=[...$("messengerGroupManageMembers").querySelectorAll("input:checked")].map(x=>x.value);
+    const button=$("messengerSaveGroupMembers");button.disabled=true;
+    try{
+      const {error}=await getSupabase().rpc("chat_set_group_members",{p_group_id:activeId,p_member_ids:ids});
+      if(error)throw error;
+      $("messengerGroupManageStatus").textContent="Gruppenmitglieder wurden gespeichert.";
+      await loadGroupMemberControls();await loadConversations();
+    }catch(error){$("messengerGroupManageStatus").textContent="Änderung fehlgeschlagen: "+error.message;}
+    finally{button.disabled=false;}
+  }
   async function openConversation(id,meta,type="direct"){
     activeId=id; activeType=type;
     activeMeta=meta||(type==="group"?groups.find(x=>x.group_id===id):conversations.find(x=>x.conversation_id===id))||null;
@@ -65,8 +89,12 @@
     $("messengerLayout")?.classList.add("chat-selected");
     $("messengerChatName").textContent=type==="group"?(activeMeta?.title||"Gruppenchat"):(activeMeta?.other_user_name||"Unterhaltung");
     $("messengerChatRole").textContent=type==="group"?"Gruppenchat · "+(activeMeta?.member_count||"")+" Mitglieder":(roleNames[activeMeta?.other_user_role]||"JUVIS-Nutzer");
+    $("messengerManageGroupButton")?.classList.toggle("hidden",type!=="group");
+    $("messengerGroupManage")?.classList.add("hidden");
+    $("messengerGroupManageStatus").textContent="";
     $("messengerStatus").textContent="";
     renderConversations(); await markRead(); await loadMessages(); await loadConversations();
+    if(type==="group")await loadGroupMemberControls();
   }
   async function startConversation(userId){
     try{
@@ -121,6 +149,8 @@
     $("messengerConversationList")?.addEventListener("click",event=>{const b=event.target.closest("[data-chat-id]");if(b)openConversation(b.dataset.chatId,null,"direct");});
     $("messengerGroupList")?.addEventListener("click",event=>{const b=event.target.closest("[data-group-id]");if(b)openConversation(b.dataset.groupId,null,"group");});
     $("messengerGroupForm")?.addEventListener("submit",createGroup);
+    $("messengerManageGroupButton")?.addEventListener("click",()=>{$("messengerGroupManage")?.classList.toggle("hidden");});
+    $("messengerSaveGroupMembers")?.addEventListener("click",saveGroupMembers);
     $("messengerSendForm")?.addEventListener("submit",send);
     $("refreshMessenger")?.addEventListener("click",load);
     $("messengerRefreshChat")?.addEventListener("click",async()=>{await loadMessages();await loadConversations();});
