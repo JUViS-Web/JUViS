@@ -602,6 +602,7 @@ const allowedPages = [
   "home",
   "settings",
   "messages",
+  "messenger",
   "members",
   "events",
   "serviceGroups",
@@ -615,6 +616,11 @@ const allowedPages = [
   "admin",
   "pushAdmin"
 ];
+
+const requestedPage = new URLSearchParams(window.location.search).get("page");
+if (requestedPage && allowedPages.includes(requestedPage)) {
+  lastPage = requestedPage;
+}
 
 if (!allowedPages.includes(lastPage)) {
   lastPage = "home";
