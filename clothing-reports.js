@@ -54,7 +54,7 @@
       <div id="staffClothingReportsArea" class="hidden">
         <div class="clothing-report-divider"></div>
         <div class="row row-space-between"><h3>Eingegangene Meldungen</h3><span id="clothingReportCount" class="muted tiny"></span></div>
-        <div id="allClothingReports"><p class="muted">Meldungen werden geladen …</p></div>
+        <p id="staffClothingReportsStatus" class="muted tiny" role="status" aria-live="polite"></p>\n        <div id="allClothingReports"><p class="muted">Meldungen werden geladen …</p></div>
       </div>`;
     const listPanel = $("clothingList")?.closest(".panel");
     if (listPanel) listPanel.insertAdjacentElement("afterend", panel);
