@@ -227,7 +227,7 @@
   }
 
   function printOverview() {
-    const rows = getClothing().map(item => {
+    const labels = getClothing().map(item => {
       const member = getMembers().find(entry => entry.id === item.member_id);
       return `
         <article class="print-strip">
@@ -246,20 +246,26 @@
           </div>
         </article>
       `;
-    }).join("");
+    });
+    const rows = [];
+    for (let index = 0; index < labels.length; index += 2) {
+      rows.push(`<tr><td>${labels[index]}</td><td>${labels[index + 1] || ""}</td></tr>`);
+    }
     const html = `<!doctype html>
       <html lang="de"><head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>JUVIS – Bekleidungskennzeichnung</title>
-        <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
+        <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\\/script>
         <style>
           *{box-sizing:border-box}
           html,body{margin:0;padding:0;color:#111;font-family:Arial,sans-serif}
           body{font-size:9pt}
           h1{font-size:15pt;margin:0 0 5mm}
-          .print-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4mm;align-items:start}
-          .print-strip{width:100%;min-width:0;min-height:44mm;padding:3mm;border:1px solid #777;border-radius:2mm;display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-column-break-inside:avoid!important}
+          .print-grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4mm 4mm;margin:-4mm}
+          .print-grid td{width:50%;padding:0;vertical-align:top}
+          .print-grid tr{break-inside:avoid!important;page-break-inside:avoid!important}
+          .print-strip{width:100%;height:44mm;min-width:0;padding:3mm;border:1px solid #777;border-radius:2mm;display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere;break-inside:avoid!important;page-break-inside:avoid!important}
           .strip-details{min-width:0}
           .strip-details h2{font-size:10pt;line-height:1.2;margin:0 0 2mm;overflow-wrap:anywhere}
           .strip-details p{font-size:8pt;line-height:1.25;margin:1mm 0;overflow-wrap:anywhere}
@@ -271,13 +277,14 @@
           @media print{
             body{margin:0}
             .print-actions{display:none}
-            .print-grid{gap:4mm}
+            .print-grid{border-spacing:4mm 4mm}
+            .print-grid tr{break-inside:avoid!important;page-break-inside:avoid!important}
             .print-strip{break-inside:avoid!important;page-break-inside:avoid!important}
           }
         </style>
       </head><body>
         <h1>JUVIS – KLEIDUNG · Bekleidungskennzeichnung</h1>
-        <div class="print-grid">${rows}</div>
+        <table class="print-grid"><tbody>${rows.join("")}</tbody></table>
         <div class="print-actions"><button onclick="window.print()">Drucken</button></div>
         <script>
           document.querySelectorAll("svg.print-barcode").forEach(svg => {
@@ -285,7 +292,7 @@
               format:"CODE128", displayValue:false, height:38, margin:1, width:1.2
             });
           });
-        <\/script>
+        <\\/script>
       </body></html>`;
     const blob = new Blob([html], { type: "text/html" });
     const url = URL.createObjectURL(blob);
