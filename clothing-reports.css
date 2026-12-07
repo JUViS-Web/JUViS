@@ -1,0 +1,9 @@
+#clothingReportsPanel .clothing-report-form{display:grid;gap:8px;max-width:680px}
+#clothingReportsPanel .clothing-report-divider{height:1px;background:var(--border,#d8dce2);margin:18px 0}
+#clothingReportsPanel .clothing-report-entry{align-items:flex-start;margin:10px 0}
+#clothingReportsPanel .clothing-report-entry small{display:block;margin-top:5px}
+#clothingReportsPanel .clothing-report-entry p{margin:8px 0}
+#clothingReportsPanel .clothing-report-actions{display:grid;gap:7px;max-width:560px;margin-top:12px}
+#clothingReportsPanel .clothing-report-actions button{justify-self:start}
+#clothingReportsPanel [data-report-status]{max-width:280px}
+@media(max-width:600px){#clothingReportsPanel .clothing-report-entry{display:block}#clothingReportsPanel .clothing-report-actions button{width:100%}}
