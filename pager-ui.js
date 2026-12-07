@@ -47,11 +47,13 @@
 
   async function loadDirectory() {
     if (!canCreate()) return;
-    const { data, error } = await sb.from("profiles")
-      .select("id,display_name,role")
-      .order("display_name", { ascending: true });
+    const { data, error } = await sb.rpc("juvis_admin_list_users");
     if (error) throw error;
-    directory = (data || []).filter(item => item.id !== currentUser?.id);
+    directory = (data || []).map(item => ({
+      id: item.user_id || item.id,
+      display_name: item.display_name || item.username || item.email || "Benutzer",
+      role: item.user_role || item.role || "member"
+    })).filter(item => item.id && item.id !== currentUser?.id);
     renderDirectory();
   }
 
@@ -166,7 +168,7 @@
       const pending = recipients.length - yes - no;
       const priorityClass = alarm.priority === "critical" ? "critical" : alarm.priority === "high" ? "high" : "normal";
       const names = isCreator ? '<div class="pager-recipient-list">' + recipients.map(item => {
-        const profile = item.profiles || {};
+        const profile = directory.find(entry => entry.id === item.user_id) || {};
         return '<div class="pager-recipient"><span>' + escapeHtml(profile.display_name || "Benutzer") +
           '</span><strong class="pager-response-' + (item.response || "pending") + '">' +
           escapeHtml(responseLabel(item.response)) + '</strong></div>';
@@ -193,7 +195,7 @@
     if (list && !list.children.length) list.innerHTML = '<p class="muted">Pager wird geladen …</p>';
     try {
       const { data, error } = await sb.from("pager_alarms")
-        .select("id,title,message,priority,status,created_by,created_at,closed_at,remind_after_minutes,pager_alarm_recipients(user_id,response,response_at,profiles(display_name,role))")
+        .select("id,title,message,priority,status,created_by,created_at,closed_at,remind_after_minutes,pager_alarm_recipients(user_id,response,response_at)")
         .order("created_at", { ascending: false })
         .limit(40);
       if (error) throw error;
