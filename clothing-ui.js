@@ -227,97 +227,36 @@
   }
 
   function printOverview() {
-    const labels = getClothing().map(item => {
-      const member = getMembers().find(entry => entry.id === item.member_id);
-      return `
-        <article class="print-strip">
-          <div class="strip-details">
-            <p class="strip-brand"><strong>JUVIS – KLEIDUNG</strong></p>
-            <h2>${escapeHtml(item.item)}</h2>
-            <p><strong>Mitglied:</strong> ${member ? escapeHtml(member.first_name + " " + member.last_name) : "Nicht zugeordnet"}</p>
-            <p><strong>Größe:</strong> ${escapeHtml(item.size || "–")}</p>
-            <p><strong>Spind:</strong> ${escapeHtml(item.locker_number || "–")}</p>
-            <p class="code-text"><strong>Code:</strong> ${escapeHtml(item.qr_code || "Kein Barcode")}</p>
-          </div>
-          <div class="strip-code">
-            ${item.qr_code
-              ? `<svg class="print-barcode" data-code="${escapeHtml(item.qr_code)}"></svg>`
-              : "<p>Kein Barcode vorhanden</p>"}
-          </div>
-        </article>
-      `;
-    });
-    const rows = [];
-    for (let index = 0; index < labels.length; index += 2) {
-      rows.push(`<tr><td>${labels[index]}</td><td>${labels[index + 1] || ""}</td></tr>`);
-    }
-    const html = `<!doctype html>
-      <html lang="de"><head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>JUVIS – Bekleidungskennzeichnung</title>
-        <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"><\/script>
-        <style>
-          *{box-sizing:border-box}
-          html,body{margin:0;padding:0;color:#111;font-family:Arial,sans-serif}
-          body{font-size:9pt}
-          h1{font-size:15pt;margin:0 0 5mm}
-          .print-grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4mm 4mm;margin:-4mm}
-          .print-grid td{width:50%;padding:0;vertical-align:top}
-          .print-grid tr{break-inside:avoid!important;page-break-inside:avoid!important}
-          .print-strip{width:100%;height:44mm;min-width:0;padding:3mm;border:1px solid #777;border-radius:2mm;display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere;break-inside:avoid!important;page-break-inside:avoid!important}
-          .strip-details{min-width:0}
-          .strip-details h2{font-size:10pt;line-height:1.2;margin:0 0 2mm;overflow-wrap:anywhere}
-          .strip-details p{font-size:8pt;line-height:1.25;margin:1mm 0;overflow-wrap:anywhere}
-          .code-text{font-size:7pt!important}
-          .strip-code{height:15mm;min-height:15mm;display:flex;align-items:center;justify-content:center;overflow:hidden}
-          .print-barcode{display:block;width:100%;max-width:100%;height:14mm}
-          .print-actions{margin-top:5mm;text-align:center}
-          .print-actions button{padding:10px 18px;font-size:14px}
-          @page{size:A4 portrait;margin:8mm}
-          @media print{
-            body{margin:0}
-            .print-actions{display:none}
-            .print-grid{border-spacing:4mm 4mm}
-            .print-grid tr{break-inside:avoid!important;page-break-inside:avoid!important}
-            .print-strip{break-inside:avoid!important;page-break-inside:avoid!important}
-          }
-        </style>
-      </head><body>
-        <div id="pdf-content">
-          <h1>JUVIS – KLEIDUNG · Bekleidungskennzeichnung</h1>
-          <table class="print-grid"><tbody>${rows.join("")}</tbody></table>
-        </div>
-        <div class="print-actions"><button id="savePdfButton" type="button">Als PDF speichern</button></div>
-        <script>
-          document.querySelectorAll("svg.print-barcode").forEach(svg => {
-            JsBarcode(svg, svg.dataset.code, {
-              format:"CODE128", displayValue:false, height:38, margin:1, width:1.2
-            });
-          });
-          document.getElementById("savePdfButton").addEventListener("click", async () => {
-            const button = document.getElementById("savePdfButton");
-            button.disabled = true;
-            button.textContent = "PDF wird erstellt …";
-            try {
-              await html2pdf().set({
-                margin: 8,
-                filename: "JUVIS-Bekleidungskennzeichnung.pdf",
-                image: { type: "jpeg", quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
-                jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-                pagebreak: { mode: ["css", "legacy"], avoid: [".print-grid tr", ".print-strip"] }
-              }).from(document.getElementById("pdf-content")).save();
-            } catch (error) {
-              alert("PDF konnte nicht erstellt werden. Bitte erneut versuchen.");
-            } finally {
-              button.disabled = false;
-              button.textContent = "Als PDF speichern";
-            }
-          });
-        <\/script>
-      </body></html>`;
+    const allItems = getClothing();
+    const pageSize = 10;
+    const pages = [];
+    for (let i = 0; i < allItems.length; i += pageSize) pages.push(allItems.slice(i, i + pageSize));
+
+    const pageMarkup = pages.map((pageItems, pageIndex) => {
+      const cards = pageItems.map(item => {
+        const member = getMembers().find(entry => entry.id === item.member_id);
+        return '<article class="print-strip">' +
+          '<div class="strip-details"><p class="strip-brand"><strong>JUVIS – KLEIDUNG</strong></p>' +
+          '<h2>' + escapeHtml(item.item) + '</h2>' +
+          '<p><strong>Mitglied:</strong> ' + (member ? escapeHtml(member.first_name + " " + member.last_name) : "Nicht zugeordnet") + '</p>' +
+          '<p><strong>Größe:</strong> ' + escapeHtml(item.size || "–") + '</p>' +
+          '<p><strong>Spind:</strong> ' + escapeHtml(item.locker_number || "–") + '</p>' +
+          '<p class="code-text"><strong>Code:</strong> ' + escapeHtml(item.qr_code || "Kein Barcode") + '</p></div>' +
+          '<div class="strip-code">' + (item.qr_code ? '<svg class="print-barcode" data-code="' + escapeHtml(item.qr_code) + '"></svg>' : '<p>Kein Barcode vorhanden</p>') + '</div></article>';
+      }).join("");
+      return '<section class="pdf-page"><div class="page-heading">JUVIS – KLEIDUNG <span>Seite ' +
+        (pageIndex + 1) + ' von ' + pages.length + '</span></div><div class="label-grid">' + cards + '</div></section>';
+    }).join("");
+
+    const html = '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JUVIS – Bekleidungskennzeichnung</title>' +
+      '<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\\/script>' +
+      '<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\\/script>' +
+      '<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\\/script>' +
+      '<style>*{box-sizing:border-box}html,body{margin:0;padding:0;background:#eee;color:#111;font-family:Arial,sans-serif}.toolbar{position:sticky;top:0;z-index:5;padding:12px;background:#222;color:#fff;text-align:center}.toolbar button{padding:12px 20px;font-size:16px;font-weight:bold;border:0;border-radius:8px}.pdf-page{width:190mm;height:277mm;padding:4mm;background:#fff;margin:12px auto;overflow:hidden}.page-heading{height:9mm;display:flex;justify-content:space-between;align-items:flex-start;font-size:11pt;font-weight:bold}.page-heading span{font-size:8pt;font-weight:normal}.label-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,44mm);gap:4mm 4mm;align-content:start}.print-strip{height:44mm;min-width:0;padding:3mm;border:1px solid #777;border-radius:2mm;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}.strip-details{min-width:0}.strip-details h2{font-size:10pt;line-height:1.2;margin:0 0 2mm;overflow-wrap:anywhere}.strip-details p{font-size:8pt;line-height:1.25;margin:1mm 0;overflow-wrap:anywhere}.code-text{font-size:7pt!important}.strip-code{height:13mm;min-height:13mm;display:flex;align-items:center;justify-content:center;overflow:hidden}.print-barcode{display:block;width:100%;max-width:100%;height:12mm}.toolbar button:disabled{opacity:.6}@media print{html,body{background:#fff}.toolbar{display:none}.pdf-page{margin:0;break-after:page;page-break-after:always}}</style>' +
+      '</head><body><div class="toolbar"><button id="savePdfButton" type="button">Als PDF speichern</button><span id="pdfStatus"></span></div>' +
+      pageMarkup +
+      '<script>document.querySelectorAll("svg.print-barcode").forEach(svg=>JsBarcode(svg,svg.dataset.code,{format:"CODE128",displayValue:false,height:38,margin:1,width:1.2}));document.getElementById("savePdfButton").addEventListener("click",async()=>{const button=document.getElementById("savePdfButton");const status=document.getElementById("pdfStatus");button.disabled=true;try{const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});const pages=[...document.querySelectorAll(".pdf-page")];for(let i=0;i<pages.length;i++){status.textContent=" Seite "+(i+1)+" von "+pages.length+" wird erstellt …";const canvas=await html2canvas(pages[i],{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});const image=canvas.toDataURL("image/jpeg",0.96);if(i>0)pdf.addPage();pdf.addImage(image,"JPEG",10,10,190,277,undefined,"FAST");}pdf.save("JUVIS-Bekleidungskennzeichnung.pdf");status.textContent=" PDF gespeichert.";}catch(error){console.error(error);alert("PDF konnte nicht erstellt werden. Bitte Internetverbindung prüfen und erneut versuchen.");}finally{button.disabled=false;}});<\\/script></body></html>';
+
     const blob = new Blob([html], { type: "text/html" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
