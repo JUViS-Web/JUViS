@@ -53,6 +53,7 @@
     }
 
     lockers = lockerResult.data || [];
+    lockers.sort((a, b) => String(a.locker_number).localeCompare(String(b.locker_number), "de", { numeric: true }));
     clothing = clothingResult.data || [];
     movements = movementResult.data || [];
     render();
