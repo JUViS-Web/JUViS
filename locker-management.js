@@ -174,16 +174,20 @@
 
   function printLabels(items) {
     if (!items.length) return;
-    const rows = items.map(locker =>
+    const labels = items.map(locker =>
       '<article class="label"><strong>JUVIS – SPIND</strong><h2>Spind ' + escapeHtml(locker.locker_number) +
       '</h2><svg class="print-code" data-code="' + escapeHtml(locker.qr_code) + '"></svg><p>' +
       escapeHtml(locker.qr_code) + '</p></article>'
-    ).join("");
+    );
+    const rows = [];
+    for (let index = 0; index < labels.length; index += 2) {
+      rows.push('<tr><td>' + labels[index] + '</td><td>' + (labels[index + 1] || '') + '</td></tr>');
+    }
 
     const html = '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>JUVIS – Spindetiketten</title>' +
-      '<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>' +
-      '<style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:12mm;color:#111}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8mm}.label{border:2px solid #222;border-radius:4mm;padding:7mm;text-align:center;break-inside:avoid}.label strong{display:block;font-size:15pt;letter-spacing:.04em}.label h2{font-size:20pt;margin:5mm 0}.print-code{width:100%;height:22mm}.label p{font-size:12pt;font-weight:bold;margin:2mm 0}@page{size:A4;margin:10mm}@media print{button{display:none}}</style>' +
-      '</head><body><div class="grid">' + rows + '</div><p><button onclick="window.print()">Drucken</button></p><script>document.querySelectorAll("svg.print-code").forEach(svg=>JsBarcode(svg,svg.dataset.code,{format:"CODE128",displayValue:false,height:55,margin:2,width:1.6}));<\/script></body></html>';
+      '<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\\/script>' +
+      '<style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:12mm;color:#111}.grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:8mm 8mm;margin:-8mm}.grid td{width:50%;padding:0;vertical-align:top}.grid tr{break-inside:avoid!important;page-break-inside:avoid!important}.label{height:65mm;border:2px solid #222;border-radius:4mm;padding:7mm;text-align:center;break-inside:avoid!important;page-break-inside:avoid!important}.label strong{display:block;font-size:15pt;letter-spacing:.04em}.label h2{font-size:20pt;margin:5mm 0}.print-code{width:100%;height:22mm}.label p{font-size:12pt;font-weight:bold;margin:2mm 0}@page{size:A4;margin:10mm}@media print{button{display:none}.grid tr{break-inside:avoid!important;page-break-inside:avoid!important}}</style>' +
+      '</head><body><table class="grid"><tbody>' + rows.join('') + '</tbody></table><p><button onclick="window.print()">Drucken</button></p><script>document.querySelectorAll("svg.print-code").forEach(svg=>JsBarcode(svg,svg.dataset.code,{format:"CODE128",displayValue:false,height:55,margin:2,width:1.6}));<\\/script></body></html>';
 
     const blob = new Blob([html], { type: "text/html" });
     const url = URL.createObjectURL(blob);
