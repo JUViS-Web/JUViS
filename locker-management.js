@@ -180,9 +180,9 @@
     ).join("");
 
     const html = '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>JUVIS – Spindetiketten</title>' +
-      '<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\\/script>' +
+      '<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>' +
       '<style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:12mm;color:#111}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8mm}.label{border:2px solid #222;border-radius:4mm;padding:7mm;text-align:center;break-inside:avoid}.label strong{display:block;font-size:15pt;letter-spacing:.04em}.label h2{font-size:20pt;margin:5mm 0}.print-code{width:100%;height:22mm}.label p{font-size:12pt;font-weight:bold;margin:2mm 0}@page{size:A4;margin:10mm}@media print{button{display:none}}</style>' +
-      '</head><body><div class="grid">' + rows + '</div><p><button onclick="window.print()">Drucken</button></p><script>document.querySelectorAll("svg.print-code").forEach(svg=>JsBarcode(svg,svg.dataset.code,{format:"CODE128",displayValue:false,height:55,margin:2,width:1.6}));<\\/script></body></html>';
+      '</head><body><div class="grid">' + rows + '</div><p><button onclick="window.print()">Drucken</button></p><script>document.querySelectorAll("svg.print-code").forEach(svg=>JsBarcode(svg,svg.dataset.code,{format:"CODE128",displayValue:false,height:55,margin:2,width:1.6}));<\/script></body></html>';
 
     const blob = new Blob([html], { type: "text/html" });
     const url = URL.createObjectURL(blob);
