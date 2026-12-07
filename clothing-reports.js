@@ -86,7 +86,7 @@
   async function loadMemberContext() {
     currentMember = null;
     ownClothing = [];
-    if (!currentUser || currentRole !== "member") return;
+    if (!currentUser || !["member", "sonstige_funktion"].includes(currentRole)) return;
 
     const { data: member, error: memberError } = await db
       .from("members")
@@ -261,7 +261,7 @@
         .select("role").eq("id", currentUser.id).maybeSingle();
       if (error) throw error;
       currentRole = data?.role || "member";
-      const isMember = currentRole === "member";
+      const isMember = ["member", "sonstige_funktion"].includes(currentRole);
       $("clothingReportsPanel")?.classList.remove("hidden");
       $("clothingMemberReportArea")?.classList.toggle("hidden", !isMember);
       $("staffClothingReportsArea")?.classList.toggle("hidden", !staffRoles.includes(currentRole));
