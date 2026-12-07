@@ -1,0 +1,34 @@
+.pager-intro{max-width:760px;line-height:1.55}
+.pager-create-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pager-create-grid .full{grid-column:1/-1}
+.pager-priority{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:750;background:var(--surface);color:var(--text)}
+.pager-priority.high{background:rgba(220,145,35,.16);color:#c8871e}
+.pager-priority.critical{background:rgba(220,38,47,.15);color:#e1262f}
+.pager-target-box{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;max-height:230px;overflow:auto}
+.pager-check{display:flex;align-items:center;gap:10px;padding:8px 4px;margin:0;border-bottom:1px solid var(--line);font-weight:500}
+.pager-check:last-child{border-bottom:0}
+.pager-check input{width:auto;flex:0 0 auto}
+.pager-check span{display:flex;flex-direction:column;gap:2px}
+.pager-check small{color:var(--muted);font-size:11px}
+.pager-all-warning{padding:10px;border-radius:10px;background:rgba(220,145,35,.12);color:var(--text);font-size:13px}
+.pager-alarm-list{display:grid;gap:12px}
+.pager-alarm-card{padding:16px;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:16px;background:var(--panel)}
+.pager-alarm-card.high{border-left-color:#c8871e}
+.pager-alarm-card.critical{border-left-color:#e1262f}
+.pager-alarm-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pager-alarm-state,.pager-alarm-meta{font-size:12px;color:var(--muted)}
+.pager-alarm-card h3{margin:12px 0 6px}
+.pager-alarm-card p{white-space:pre-wrap}
+.pager-response-summary{display:flex;flex-wrap:wrap;gap:16px;padding:12px 0;font-size:13px}
+.pager-response-summary strong{font-size:19px;margin-right:4px}
+.pager-recipient-list{display:grid;gap:6px;margin:8px 0 14px}
+.pager-recipient{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:9px;background:var(--surface);font-size:13px}
+.pager-recipient strong{font-size:12px}
+.pager-response-yes{color:#27945d}
+.pager-response-no{color:#d34b4b}
+.pager-response-pending{color:var(--muted)}
+.pager-response-actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 8px}
+.pager-response-actions button{flex:1 1 160px;min-height:48px}
+.pager-yes{background:#218653}
+.pager-no{border-color:#b94a4a;color:#c94c4c}
+@media(max-width:600px){.pager-create-grid{grid-template-columns:1fr}.pager-create-grid .full{grid-column:auto}.pager-alarm-card{padding:13px}.pager-response-summary{gap:12px}}
