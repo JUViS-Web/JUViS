@@ -11,6 +11,7 @@
 <link rel="manifest" href="./manifest.json"><title>JUVIS – Jugendfeuerwehr-Verwaltung</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="locker-inspection.css">
+  <link rel="stylesheet" href="locker-management.css?v=20261207-1">
 <link rel="stylesheet" href="clothing-reports.css?v=20261207-1">
 <link rel="stylesheet" href="polls.css?v=20261206-2">
 <link rel="stylesheet" href="messenger.css?v=20261206-3">
@@ -68,6 +69,7 @@
     <button data-page="absences"><span class="nav-icon">◷</span><span class="nav-label">Fehlzeiten</span></button>
     <button data-page="fegedienst"><span class="nav-icon">☑</span><span class="nav-label">Fegedienst</span></button>
     <button data-page="clothing"><span class="nav-icon">♧</span><span class="nav-label">Bekleidung</span></button>
+    <button data-page="lockerManagement" id="lockerManagementNav"><span class="nav-icon">▣</span><span class="nav-label">Spindverwaltung</span></button>
     <button data-page="docs"><span class="nav-icon">▤</span><span class="nav-label">Dokumente & Links</span></button>
     <button data-page="scanner"><span class="nav-icon">⌗</span><span class="nav-label">QR-Scanner</span></button>
     <button data-page="supportAdmin" id="supportAdminNav" class="hidden"><span class="nav-icon">?</span><span class="nav-label">Support-Tickets</span></button>
@@ -915,6 +917,31 @@
   <div id="clothingList"></div>
 </div>
 </section>
+ <section id="lockerManagement" class="page hidden">
+  <div class="locker-management-grid">
+    <div class="panel">
+      <h2>Spind anlegen</h2>
+      <p class="muted">Jeder Spind erhält automatisch einen eigenen Code im Format JUV-S-000001.</p>
+      <form id="lockerForm">
+        <label for="lockerNumber">Spindnummer</label>
+        <input id="lockerNumber" name="locker_number" maxlength="40" required placeholder="z. B. 12">
+        <label for="lockerNotes">Notiz (optional)</label>
+        <textarea id="lockerNotes" name="notes" rows="2" maxlength="300"></textarea>
+        <button type="submit" id="saveLockerButton">Spind anlegen</button>
+      </form>
+      <p id="lockerManagementStatus" class="muted" aria-live="polite">Spinde werden geladen …</p>
+    </div>
+    <div class="panel">
+      <div class="mainhead"><h2>Spinde</h2><button type="button" class="secondary" id="refreshLockersButton" onclick="window.JUVIS_LOCKER_MANAGEMENT_UI.load()">Aktualisieren</button></div>
+      <div id="lockerList"><p class="muted">Spinde werden geladen …</p></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Bekleidungsbewegungen</h2>
+    <p class="muted">Ausgabe, Rücknahme, Ausmusterung und Spindwechsel bleiben dauerhaft nachvollziehbar.</p>
+    <div id="clothingMovementList"><p class="muted">Verlauf wird geladen …</p></div>
+  </div>
+ </section>
  <section id="docs" class="page hidden"><div class="panel"><h2>Dokument oder Link erfassen</h2><
 <form id="docForm">
   <label>Titel</label>
@@ -1181,7 +1208,31 @@
     </div>
   </div>
 </section>
-<section id="scanner" class="page hidden"><div class="panel"><h2>Barcode-Scanner</h2><p class="muted">Erlaube den Kamerazugriff, um einen Barcode zu lesen. Die App sucht danach in der Inventar-/Bekleidungsliste.</p><div id="qr-reader" class="qr-reader"></div><button id="startScan">Scanner starten</button><button id="stopScan" class="secondary">Scanner stoppen</button><label class="scanner-manual-label"><div class="row"><input id="manualCode" placeholder="Code / Inventarnummer"><button id="lookupCode">Suchen</button></div><div id="scanResult" class="status hidden"></div></div></section>
+<section id="scanner" class="page hidden">
+  <div class="panel">
+    <h2>Bekleidungs- und Spindscanner</h2>
+    <p class="muted">Der Scanner erkennt JUV-K-… als Kleidung und JUV-S-… als Spind. Bei Ausgabe und Spindwechsel bleibt der zuletzt gescannte Ziel-Spind für weitere Kleidungsstücke ausgewählt.</p>
+    <div class="scanner-actions" role="group" aria-label="Scan-Aktion">
+      <button type="button" class="secondary" data-scan-action="assign" aria-pressed="true">Kleidung zuordnen</button>
+      <button type="button" class="secondary" data-scan-action="move" aria-pressed="false">Spindwechsel</button>
+      <button type="button" class="secondary" data-scan-action="return" aria-pressed="false">Rücknahme</button>
+      <button type="button" class="secondary" data-scan-action="dispose" aria-pressed="false">Ausmustern</button>
+    </div>
+    <div class="scanner-workflow-panel">
+      <label for="scanMember">Mitglied (optional bei Zuordnung)</label>
+      <select id="scanMember"><option value="">Mitglied aus Kleidungseintrag übernehmen</option></select>
+      <p class="muted tiny">Für die Zuordnung und den Spindwechsel kannst du zuerst den Spind und danach beliebig viele Kleidungsstücke scannen – oder zuerst ein Kleidungsstück und anschließend den Spind.</p>
+    </div>
+    <div id="qr-reader" class="qr-reader"></div>
+    <div class="row scanner-actions">
+      <button type="button" id="startScan">Scanner starten</button>
+      <button type="button" id="stopScan" class="secondary">Scanner stoppen</button>
+    </div>
+    <label for="manualCode">Code manuell eingeben</label>
+    <div class="scanner-manual-row"><input id="manualCode" placeholder="JUV-K-000001 oder JUV-S-000001" autocomplete="off"><button type="button" id="lookupCode">Verarbeiten</button></div>
+    <div id="scanResult" class="scanner-status hidden" role="status" aria-live="polite"></div>
+  </div>
+</section>
  </main></div>
 <nav id="mobileTabbar" class="mobile-tabbar" aria-label="Hauptnavigation"></nav>
 <div class="foot">JUVIS · Zugang nur für autorisierte Nutzer · <a href="./support/">Support</a></div>
@@ -1209,7 +1260,8 @@
   <script src="service-book-attendance-ui.js?v=event-decline-reason-20261206-1"></script>
   <script src="service-book-actions-ui.js"></script>
 <script src="documents-ui.js?v=roles-20261205-2"></script>
-<script src="scanner-ui.js"></script>
+<script src="scanner-ui.js?v=clothing-scan-20261207-1"></script>
+<script src="locker-management.js?v=20261207-1"></script>
 <script src="awards-ui.js"></script>
 <script src="admin-ui.js?v=guardian-account-error-20261206-2"></script>
 <script src="event-actions-ui.js?v=member-portal-20261205-1"></script>
