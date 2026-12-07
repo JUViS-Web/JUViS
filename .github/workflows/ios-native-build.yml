@@ -1,0 +1,24 @@
+name: JUVIS Native iOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "native-ios/**"
+      - ".github/workflows/ios-native-build.yml"
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: native-ios
+        run: xcodegen generate
+      - name: Build for iOS Simulator
+        working-directory: native-ios
+        run: |
+          xcodebuild             -project JUVISNative.xcodeproj             -scheme JUVISNative             -sdk iphonesimulator             -destination 'generic/platform=iOS Simulator'             CODE_SIGNING_ALLOWED=NO             build
