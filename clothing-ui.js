@@ -204,7 +204,7 @@
           member_id: member.id,
           item,
           size: null,
-          locker_number: member.locker_number || null,
+          locker_number: null,
           created_by: getUserId()
         });
       });
