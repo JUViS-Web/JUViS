@@ -29,7 +29,12 @@ self.addEventListener("push", event => {
       url: payload.url || "./"
     },
     tag: payload.tag || undefined,
-    renotify: Boolean(payload.renotify)
+    renotify: Boolean(payload.renotify),
+    requireInteraction: payload.category === "pager_alarm",
+    actions: payload.category === "pager_alarm" ? [
+      { action: "pager_yes", title: "JA · Dabei" },
+      { action: "pager_no", title: "NEIN · Verhindert" }
+    ] : []
   };
 
   event.waitUntil(self.registration.showNotification(title, options));
@@ -38,10 +43,13 @@ self.addEventListener("push", event => {
 self.addEventListener("notificationclick", event => {
   event.notification.close();
 
-  const targetUrl = new URL(
-    event.notification.data?.url || "./",
-    self.registration.scope
-  ).href;
+  const target = new URL(event.notification.data?.url || "./", self.registration.scope);
+  if (event.action === "pager_yes" || event.action === "pager_no") {
+    target.searchParams.set("page", "pager");
+    target.searchParams.set("pager_alarm", event.notification.data?.alarmId || "");
+    target.searchParams.set("pager_action", event.action === "pager_yes" ? "yes" : "no");
+  }
+  const targetUrl = target.href;
 
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({
