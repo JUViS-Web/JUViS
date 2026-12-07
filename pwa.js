@@ -16,6 +16,7 @@
       });
 
       window.JUVIS_SERVICE_WORKER = registration;
+      registration.update().catch(error => console.warn("JUVIS: Service-Worker-Updateprüfung fehlgeschlagen.", error));
       console.info("JUVIS: Service Worker registriert.", registration.scope);
     } catch (error) {
       console.error("JUVIS: Service Worker konnte nicht registriert werden.", error);
