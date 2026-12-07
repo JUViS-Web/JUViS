@@ -109,7 +109,9 @@
       "youth_rep.send_messages",
 
       "guardians.manage_information",
-      "reports.view"
+      "reports.view",
+      "pager.create",
+      "pager.respond"
     ]),
 
     BETREUER: freezePermissions([
@@ -151,7 +153,8 @@
       "clothing.return",
       "equipment.manage",
       "equipment.view_stock",
-      "equipment.report_defects"
+      "equipment.report_defects",
+      "pager.respond"
     ]),
 
     // Jugendsprecher und Stellvertreter haben dieselben Rechte.
@@ -193,7 +196,8 @@
       "youth_rep.manage_suggestions",
       "youth_rep.submit_requests",
       "youth_rep.manage_requests",
-      "youth_rep.send_messages"
+      "youth_rep.send_messages",
+      "pager.respond"
     ]),
 
     MITGLIED: freezePermissions([
@@ -217,7 +221,8 @@
       "polls.view",
       "polls.vote",
 
-      "lockers.view_own"
+      "lockers.view_own",
+      "pager.respond"
     ]),
 
     ERZIEHUNGSBERECHTIGTE: freezePermissions([
@@ -237,7 +242,8 @@
       "push.receive",
 
       "documents.view_released",
-      "documents.download_released"
+      "documents.download_released",
+      "pager.respond"
     ])
   });
 
