@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="design.css?v=role-dashboard-20261206-1">
 <link rel="stylesheet" href="support-admin.css">
 <link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="pager.css?v=pager-20261207-1">
 <link rel="stylesheet" href="dienstgruppen.css?v=service-groups-20261205-5">
 </head>
 <body>
@@ -73,6 +74,7 @@
     <button data-page="settings" id="settingsNav"><span class="nav-icon">⚙</span><span class="nav-label">Einstellungen</span></button>
     <button data-page="admin" id="adminNav" class="hidden"><span class="nav-icon">⚙</span><span class="nav-label">Administration</span></button>
     <button data-page="pushAdmin" id="pushAdminNav" class="hidden"><span class="nav-icon">◉</span><span class="nav-label">Mitteilungen senden</span></button>
+    <button data-page="pager" id="pagerNav" class="hidden"><span class="nav-icon">!</span><span class="nav-label">Pager</span></button>
     <button id="logout" class="secondary"><span class="nav-icon">↪</span><span class="nav-label">Abmelden</span></button>
   </nav>
   <main>
@@ -1065,7 +1067,63 @@
   </div>
 </section>
 
- <section id="settings" class="page hidden">
+ <section id="pager" class="page hidden">
+  <div class="panel" id="pagerCreatePanel">
+    <h2>Pager-Alarm auslösen</h2>
+    <p class="muted pager-intro">Erstelle eine Alarmierung für ausgewählte Mitglieder oder Rollen. Die Empfänger können mit JA oder NEIN antworten. Push-Mitteilungen funktionieren nur auf Geräten, auf denen JUVIS-Mitteilungen aktiviert wurden.</p>
+    <form id="pagerCreateForm">
+      <div class="pager-create-grid">
+        <div class="full">
+          <label for="pagerTitle">Alarmtitel</label>
+          <input id="pagerTitle" maxlength="100" required placeholder="z. B. kurzfristige Dienstinformation">
+        </div>
+        <div class="full">
+          <label for="pagerMessage">Alarmmeldung</label>
+          <textarea id="pagerMessage" maxlength="1000" rows="3" required placeholder="Was müssen die Empfänger wissen?"></textarea>
+        </div>
+        <div>
+          <label for="pagerPriority">Priorität</label>
+          <select id="pagerPriority">
+            <option value="normal">Normal</option>
+            <option value="high">Hoch</option>
+            <option value="critical">Kritisch (nur für wichtige Meldungen)</option>
+          </select>
+        </div>
+        <div>
+          <label for="pagerReminderMinutes">Erinnerung nach</label>
+          <select id="pagerReminderMinutes">
+            <option value="3">3 Minuten</option>
+            <option value="5" selected>5 Minuten</option>
+            <option value="10">10 Minuten</option>
+            <option value="15">15 Minuten</option>
+          </select>
+        </div>
+        <div class="full">
+          <label for="pagerTargetType">Empfänger</label>
+          <select id="pagerTargetType">
+            <option value="roles" selected>Ausgewählte Rollen</option>
+            <option value="users">Einzelne Benutzer</option>
+            <option value="all">Alle Benutzer</option>
+          </select>
+          <div id="pagerRoleTargets" class="pager-target-box"></div>
+          <div id="pagerUserTargets" class="pager-target-box hidden"></div>
+          <p id="pagerAllWarning" class="pager-all-warning hidden">Achtung: Diese Alarmierung wird an alle registrierten JUVIS-Benutzer gesendet.</p>
+        </div>
+      </div>
+      <button type="submit" id="pagerSendButton">Pager-Alarm auslösen</button>
+    </form>
+  </div>
+  <div class="panel">
+    <div class="row row-space-between">
+      <div><h2>Alarmierungen</h2><p class="muted">Aktuelle und vergangene Pager-Meldungen</p></div>
+      <button type="button" class="secondary" id="pagerRefresh">Aktualisieren</button>
+    </div>
+    <p id="pagerStatus" class="muted" role="status" aria-live="polite"></p>
+    <div id="pagerAlarmList" class="pager-alarm-list"><p class="muted">Pager wird geladen …</p></div>
+  </div>
+</section>
+
+<section id="settings" class="page hidden">
   <div class="panel">
     <h2>Benachrichtigungen</h2>
     <p class="muted settings-intro">Lege fest, welche Push-Mitteilungen du von JUVIS erhalten möchtest. Diese Auswahl gilt für dein Benutzerkonto auf allen Geräten.</p>
@@ -1167,6 +1225,7 @@
 <script src="push-ui.js?v=push-device-20261205-1"></script>
 <script src="settings-ui.js?v=notification-settings-20261206-4"></script>
 <script src="push-admin-ui.js?v=roles-20261205-3"></script>
+<script src="pager-ui.js?v=pager-20261207-1"></script>
 <script src="support-admin-ui.js?v=ticket-archive-20261205-1"></script>
 <script src="app.js?v=messenger-groups-20261206-1"></script>
 <script src="locker-inspection.js?v=roles-20261205-2"></script>
