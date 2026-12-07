@@ -2,7 +2,7 @@
   "use strict";
 
   const $ = id => document.getElementById(id);
-  let supabase = null;
+  let getSupabase = () => null;
   let getUserId = () => null;
   let getMembers = () => [];
   let canManage = () => false;
@@ -31,6 +31,11 @@
     if (!canManage()) return;
     const status = $("lockerManagementStatus");
     if (status) status.textContent = "Spinde und Bewegungen werden geladen …";
+    const supabase = getSupabase();
+    if (!supabase) {
+      if (status) status.textContent = "Datenbankverbindung ist noch nicht verfügbar.";
+      return;
+    }
 
     const [lockerResult, clothingResult, movementResult] = await Promise.all([
       supabase.from("lockers").select("*").order("locker_number", { ascending: true }),
@@ -115,6 +120,8 @@
 
   async function toggleLocker(id, nextActive) {
     if (!canManage()) return;
+    const supabase = getSupabase();
+    if (!supabase) return;
     const { error } = await supabase.from("lockers")
       .update({ is_active: nextActive, updated_at: new Date().toISOString() })
       .eq("id", id);
@@ -132,6 +139,11 @@
       event.preventDefault();
       if (!canManage()) {
         showMessage("Keine Berechtigung zur Spindverwaltung.");
+        return;
+      }
+      const supabase = getSupabase();
+      if (!supabase) {
+        showMessage("Datenbankverbindung ist noch nicht verfügbar.");
         return;
       }
 
@@ -183,7 +195,7 @@
   }
 
   function init(options = {}) {
-    supabase = options.getSupabase?.() || options.supabase || supabase;
+    getSupabase = options.getSupabase || (() => options.supabase || null);
     getUserId = options.getUserId || getUserId;
     getMembers = options.getMembers || getMembers;
     canManage = options.canManage || canManage;
