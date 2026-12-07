@@ -228,43 +228,74 @@
 
   function printOverview() {
     const allItems = getClothing();
-    const pageSize = 10;
+    if (!allItems.length) {
+      alert("Es sind noch keine Kleidungsstücke zum Drucken vorhanden.");
+      return;
+    }
+
+    // Create barcode SVGs in the app page, where JsBarcode is already loaded.
+    const makeBarcode = code => {
+      if (!code || typeof JsBarcode !== "function") return '<div class="no-code">Kein Barcode verfügbar</div>';
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      JsBarcode(svg, String(code), {
+        format: "CODE128",
+        displayValue: false,
+        height: 34,
+        margin: 0,
+        width: 1
+      });
+      svg.setAttribute("class", "print-barcode");
+      return svg.outerHTML;
+    };
+
+    // Eight compact clothing labels per A4 page: two columns, four rows.
+    const pageSize = 8;
     const pages = [];
-    for (let i = 0; i < allItems.length; i += pageSize) pages.push(allItems.slice(i, i + pageSize));
+    for (let i = 0; i < allItems.length; i += pageSize) {
+      pages.push(allItems.slice(i, i + pageSize));
+    }
 
     const pageMarkup = pages.map((pageItems, pageIndex) => {
       const cards = pageItems.map(item => {
-        const member = getMembers().find(entry => entry.id === item.member_id);
+        const member = getMembers().find(entry => String(entry.id) === String(item.member_id));
         return '<article class="print-strip">' +
-          '<div class="strip-details"><p class="strip-brand"><strong>JUVIS – KLEIDUNG</strong></p>' +
-          '<h2>' + escapeHtml(item.item) + '</h2>' +
-          '<p><strong>Mitglied:</strong> ' + (member ? escapeHtml(member.first_name + " " + member.last_name) : "Nicht zugeordnet") + '</p>' +
-          '<p><strong>Größe:</strong> ' + escapeHtml(item.size || "–") + '</p>' +
-          '<p><strong>Spind:</strong> ' + escapeHtml(item.locker_number || "–") + '</p>' +
-          '<p class="code-text"><strong>Code:</strong> ' + escapeHtml(item.qr_code || "Kein Barcode") + '</p></div>' +
-          '<div class="strip-code">' + (item.qr_code ? '<svg class="print-barcode" data-code="' + escapeHtml(item.qr_code) + '"></svg>' : '<p>Kein Barcode vorhanden</p>') + '</div></article>';
+          '<div class="strip-details"><p class="strip-brand">JUVIS – KLEIDUNG</p>' +
+          '<h2>' + escapeHtml(item.item || "Bekleidungsstück") + '</h2>' +
+          '<p><b>Mitglied:</b> ' + (member ? escapeHtml(member.first_name + " " + member.last_name) : "Nicht zugeordnet") + '</p>' +
+          '<p><b>Größe:</b> ' + escapeHtml(item.size || "–") + '</p>' +
+          '<p><b>Spind:</b> ' + escapeHtml(item.locker_number || "–") + '</p>' +
+          '<p class="code-text"><b>Code:</b> ' + escapeHtml(item.qr_code || "–") + '</p></div>' +
+          '<div class="strip-code">' + makeBarcode(item.qr_code) + '</div></article>';
       }).join("");
-      return '<section class="pdf-page"><div class="page-heading">JUVIS – KLEIDUNG <span>Seite ' +
+      return '<section class="pdf-page"><div class="page-heading">JUVIS – BEKLEIDUNG <span>Seite ' +
         (pageIndex + 1) + ' von ' + pages.length + '</span></div><div class="label-grid">' + cards + '</div></section>';
     }).join("");
 
-    const html = '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JUVIS – Bekleidungskennzeichnung</title>' +
-      '<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\\/script>' +
-      '<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\\/script>' +
-      '<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\\/script>' +
-      '<style>*{box-sizing:border-box}html,body{margin:0;padding:0;background:#eee;color:#111;font-family:Arial,sans-serif}.toolbar{position:sticky;top:0;z-index:5;padding:12px;background:#222;color:#fff;text-align:center}.toolbar button{padding:12px 20px;font-size:16px;font-weight:bold;border:0;border-radius:8px}.pdf-page{width:190mm;height:277mm;padding:4mm;background:#fff;margin:12px auto;overflow:hidden}.page-heading{height:9mm;display:flex;justify-content:space-between;align-items:flex-start;font-size:11pt;font-weight:bold}.page-heading span{font-size:8pt;font-weight:normal}.label-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,44mm);gap:4mm 4mm;align-content:start}.print-strip{height:44mm;min-width:0;padding:3mm;border:1px solid #777;border-radius:2mm;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}.strip-details{min-width:0}.strip-details h2{font-size:10pt;line-height:1.2;margin:0 0 2mm;overflow-wrap:anywhere}.strip-details p{font-size:8pt;line-height:1.25;margin:1mm 0;overflow-wrap:anywhere}.code-text{font-size:7pt!important}.strip-code{height:13mm;min-height:13mm;display:flex;align-items:center;justify-content:center;overflow:hidden}.print-barcode{display:block;width:100%;max-width:100%;height:12mm}.toolbar button:disabled{opacity:.6}@media print{html,body{background:#fff}.toolbar{display:none}.pdf-page{margin:0;break-after:page;page-break-after:always}}</style>' +
-      '</head><body><div class="toolbar"><button id="savePdfButton" type="button">Als PDF speichern</button><span id="pdfStatus"></span></div>' +
+    // Build script closing tags dynamically so the browser cannot terminate
+    // this generated document's inline script prematurely.
+    const closeScript = "</scr" + "ipt>";
+    const html = '<!doctype html><html lang="de"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>JUVIS – Bekleidungskennzeichnung</title>' +
+      '<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js">' + closeScript +
+      '<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">' + closeScript +
+      '<style>*{box-sizing:border-box}html,body{margin:0;padding:0;background:#e9e9e9;color:#111;font-family:Arial,sans-serif}.toolbar{position:sticky;top:0;z-index:5;padding:12px;background:#222;color:#fff;text-align:center}.toolbar button{padding:12px 18px;margin:3px;font-size:15px;font-weight:bold;border:0;border-radius:8px}.pdf-page{width:190mm;height:277mm;padding:4mm;background:#fff;margin:12px auto;overflow:hidden}.page-heading{height:8mm;display:flex;justify-content:space-between;align-items:flex-start;font-size:10pt;font-weight:bold}.page-heading span{font-size:8pt;font-weight:normal}.label-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,62mm);gap:3mm 4mm;align-content:start}.print-strip{height:62mm;min-width:0;padding:3mm;border:1px solid #777;border-radius:2mm;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}.strip-brand{font-size:8pt;font-weight:bold;margin:0 0 1.5mm}.strip-details{min-width:0}.strip-details h2{font-size:10pt;line-height:1.15;margin:0 0 1.5mm;overflow-wrap:anywhere}.strip-details p{font-size:7.5pt;line-height:1.2;margin:0.8mm 0;overflow-wrap:anywhere}.code-text{font-size:6.5pt!important}.strip-code{height:14mm;min-height:14mm;display:flex;align-items:center;justify-content:center;overflow:hidden}.print-barcode{display:block;width:100%;max-width:100%;height:13mm}.no-code{font-size:8pt}.toolbar button:disabled{opacity:.6}@media print{html,body{background:#fff}.toolbar{display:none}.pdf-page{margin:0;break-after:page;page-break-after:always}}</style>' +
+      '</head><body><div class="toolbar"><button id="savePdfButton" type="button">Als PDF speichern</button><button id="printButton" type="button">Drucken</button><span id="pdfStatus"></span></div>' +
       pageMarkup +
-      '<script>document.querySelectorAll("svg.print-barcode").forEach(svg=>JsBarcode(svg,svg.dataset.code,{format:"CODE128",displayValue:false,height:38,margin:1,width:1.2}));document.getElementById("savePdfButton").addEventListener("click",async()=>{const button=document.getElementById("savePdfButton");const status=document.getElementById("pdfStatus");button.disabled=true;try{const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});const pages=[...document.querySelectorAll(".pdf-page")];for(let i=0;i<pages.length;i++){status.textContent=" Seite "+(i+1)+" von "+pages.length+" wird erstellt …";const canvas=await html2canvas(pages[i],{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});const image=canvas.toDataURL("image/jpeg",0.96);if(i>0)pdf.addPage();pdf.addImage(image,"JPEG",10,10,190,277,undefined,"FAST");}pdf.save("JUVIS-Bekleidungskennzeichnung.pdf");status.textContent=" PDF gespeichert.";}catch(error){console.error(error);alert("PDF konnte nicht erstellt werden. Bitte Internetverbindung prüfen und erneut versuchen.");}finally{button.disabled=false;}});<\\/script></body></html>';
+      '<script>(function(){const save=document.getElementById("savePdfButton");const status=document.getElementById("pdfStatus");save.addEventListener("click",async function(){save.disabled=true;try{if(!window.html2canvas||!window.jspdf)throw new Error("PDF-Bibliotheken konnten nicht geladen werden");const pdf=new window.jspdf.jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});const pages=Array.from(document.querySelectorAll(".pdf-page"));for(let i=0;i<pages.length;i++){status.textContent=" Seite "+(i+1)+" von "+pages.length+" wird erstellt …";const canvas=await window.html2canvas(pages[i],{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});const image=canvas.toDataURL("image/jpeg",0.96);if(i>0)pdf.addPage();pdf.addImage(image,"JPEG",10,10,190,277,undefined,"FAST");}pdf.save("JUVIS-Bekleidungskennzeichnung.pdf");status.textContent=" PDF erstellt.";}catch(error){console.error(error);status.textContent=" PDF-Export nicht möglich: "+error.message;alert("PDF konnte nicht erstellt werden. Bitte Internetverbindung prüfen oder Drucken verwenden.");}finally{save.disabled=false;}});document.getElementById("printButton").addEventListener("click",function(){window.print();});})();' + closeScript +
+      '</body></html>';
 
-    const blob = new Blob([html], { type: "text/html" });
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
     link.target = "_blank";
     link.rel = "noopener";
+    document.body.appendChild(link);
     link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    link.remove();
+    // Keep the preview URL alive long enough for iOS Safari to finish opening it.
+    setTimeout(() => URL.revokeObjectURL(url), 5 * 60 * 1000);
   }
 
   function init(options = {}) {
