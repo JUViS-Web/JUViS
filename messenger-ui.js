@@ -39,8 +39,24 @@
   async function load(){
     if(!liveChannel&&getSupabase())subscribeLive();
     const host=$("messengerConversationList"); if(host)host.innerHTML='<p class="muted">Chat wird geladen …</p>';
-    try{await Promise.all([loadDirectory(),loadConversations()]);}
-    catch(error){if(host)host.textContent="Chat konnte nicht geladen werden: "+error.message;}
+    try{
+      await Promise.all([loadDirectory(),loadConversations()]);
+      const params=new URLSearchParams(window.location.search);
+      const chatId=params.get("chat_id");
+      const chatType=params.get("chat_type")==="group"?"group":"direct";
+      if(params.get("page")==="messenger"&&chatId){
+        const exists=chatType==="group"
+          ?groups.some(item=>item.group_id===chatId)
+          :conversations.some(item=>item.conversation_id===chatId);
+        if(exists){
+          await openConversation(chatId,null,chatType);
+          params.delete("chat_id");
+          params.delete("chat_type");
+          const cleanUrl=window.location.pathname+(params.toString()?"?"+params.toString():"")+window.location.hash;
+          history.replaceState({}, "", cleanUrl);
+        }
+      }
+    }catch(error){if(host)host.textContent="Chat konnte nicht geladen werden: "+error.message;}
   }
   async function loadMessages(){
     if(!activeId)return;
