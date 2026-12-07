@@ -151,11 +151,10 @@
     const code = String(rawCode || "").trim().toUpperCase();
     if (!code) return;
 
+    if (processing) return;
     if (code === lastCode) return;
     lastCode = code;
     lastCodeAt = Date.now();
-
-    if (processing) return;
     processing = true;
     try {
       if (isLockerCode(code)) {
@@ -245,5 +244,5 @@
     }
   }
 
-  window.JUVIS_SCANNER_UI = { init, lookup: processCode, processCode, setAction };
+  window.JUVIS_SCANNER_UI = { init, lookup: processCode, processCode, setAction, updateMembers: populateMembers };
 })();
