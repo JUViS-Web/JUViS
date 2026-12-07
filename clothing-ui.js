@@ -256,7 +256,8 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>JUVIS – Bekleidungskennzeichnung</title>
-        <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\\/script>
+        <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"><\/script>
         <style>
           *{box-sizing:border-box}
           html,body{margin:0;padding:0;color:#111;font-family:Arial,sans-serif}
@@ -272,7 +273,8 @@
           .code-text{font-size:7pt!important}
           .strip-code{height:15mm;min-height:15mm;display:flex;align-items:center;justify-content:center;overflow:hidden}
           .print-barcode{display:block;width:100%;max-width:100%;height:14mm}
-          .print-actions{margin-top:5mm}
+          .print-actions{margin-top:5mm;text-align:center}
+          .print-actions button{padding:10px 18px;font-size:14px}
           @page{size:A4 portrait;margin:8mm}
           @media print{
             body{margin:0}
@@ -283,16 +285,38 @@
           }
         </style>
       </head><body>
-        <h1>JUVIS – KLEIDUNG · Bekleidungskennzeichnung</h1>
-        <table class="print-grid"><tbody>${rows.join("")}</tbody></table>
-        <div class="print-actions"><button onclick="window.print()">Drucken</button></div>
+        <div id="pdf-content">
+          <h1>JUVIS – KLEIDUNG · Bekleidungskennzeichnung</h1>
+          <table class="print-grid"><tbody>${rows.join("")}</tbody></table>
+        </div>
+        <div class="print-actions"><button id="savePdfButton" type="button">Als PDF speichern</button></div>
         <script>
           document.querySelectorAll("svg.print-barcode").forEach(svg => {
             JsBarcode(svg, svg.dataset.code, {
               format:"CODE128", displayValue:false, height:38, margin:1, width:1.2
             });
           });
-        <\\/script>
+          document.getElementById("savePdfButton").addEventListener("click", async () => {
+            const button = document.getElementById("savePdfButton");
+            button.disabled = true;
+            button.textContent = "PDF wird erstellt …";
+            try {
+              await html2pdf().set({
+                margin: 8,
+                filename: "JUVIS-Bekleidungskennzeichnung.pdf",
+                image: { type: "jpeg", quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+                jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+                pagebreak: { mode: ["css", "legacy"], avoid: [".print-grid tr", ".print-strip"] }
+              }).from(document.getElementById("pdf-content")).save();
+            } catch (error) {
+              alert("PDF konnte nicht erstellt werden. Bitte erneut versuchen.");
+            } finally {
+              button.disabled = false;
+              button.textContent = "Als PDF speichern";
+            }
+          });
+        <\/script>
       </body></html>`;
     const blob = new Blob([html], { type: "text/html" });
     const url = URL.createObjectURL(blob);
