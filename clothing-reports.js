@@ -86,7 +86,7 @@
   async function loadMemberContext() {
     currentMember = null;
     ownClothing = [];
-    if (!currentUser || !["member", "sonstige_funktion"].includes(currentRole)) return;
+    if (!currentUser) return;
 
     const { data: member, error: memberError } = await db
       .from("members")
@@ -261,11 +261,11 @@
         .select("role").eq("id", currentUser.id).maybeSingle();
       if (error) throw error;
       currentRole = data?.role || "member";
-      const isMember = ["member", "sonstige_funktion"].includes(currentRole);
       $("clothingReportsPanel")?.classList.remove("hidden");
-      $("clothingMemberReportArea")?.classList.toggle("hidden", !isMember);
-      $("staffClothingReportsArea")?.classList.toggle("hidden", !staffRoles.includes(currentRole));
       await loadAll();
+      // Staff accounts can also submit reports when they have a linked member profile.
+      $("clothingMemberReportArea")?.classList.toggle("hidden", !currentMember);
+      $("staffClothingReportsArea")?.classList.toggle("hidden", !staffRoles.includes(currentRole));
     } catch (error) {
       setStatus("Benutzerkonto konnte nicht geprüft werden: " + error.message, true);
     }
