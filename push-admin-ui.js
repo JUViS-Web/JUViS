@@ -109,7 +109,13 @@
     setStatus("Mitteilung wird versendet …");
     try {
       const { data, error } = await getSupabase().functions.invoke("juvis-send-push", {
-        body: { title, body, target }
+        body: {
+          title,
+          body,
+          target,
+          category: "general_message",
+          url: "./?page=messages"
+        }
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
