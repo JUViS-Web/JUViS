@@ -45,6 +45,8 @@
       return;
     }
     action = nextAction;
+    lastCode = "";
+    lastCodeAt = 0;
     document.querySelectorAll("[data-scan-action]").forEach(button => {
       button.setAttribute("aria-pressed", String(button.dataset.scanAction === action));
     });
@@ -149,10 +151,9 @@
     const code = String(rawCode || "").trim().toUpperCase();
     if (!code) return;
 
-    const now = Date.now();
-    if (code === lastCode && now - lastCodeAt < 1200) return;
+    if (code === lastCode) return;
     lastCode = code;
-    lastCodeAt = now;
+    lastCodeAt = Date.now();
 
     if (processing) return;
     processing = true;
@@ -175,7 +176,10 @@
     });
 
     const manualButton = $("lookupCode");
-    if (manualButton) manualButton.onclick = () => processCode($("manualCode")?.value);
+    if (manualButton) manualButton.onclick = () => {
+      lastCode = "";
+      processCode($("manualCode")?.value);
+    };
 
     const startButton = $("startScan");
     const stopButton = $("stopScan");
