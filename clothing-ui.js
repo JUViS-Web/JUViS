@@ -30,11 +30,8 @@
     const select = $("clothingMember");
     if (!select) return;
     select.onchange = () => {
-      const member = getMembers().find(
-        item => String(item.id) === select.value
-      );
       const locker = $("clothingForm")?.elements.locker_number;
-      if (member && locker) locker.value = member.locker_number || "";
+      if (locker) locker.value = "";
     };
   }
 
