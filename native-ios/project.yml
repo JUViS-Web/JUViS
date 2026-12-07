@@ -20,8 +20,10 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: JUVIS
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
+        INFOPLIST_KEY_JUVIS_KEYCHAIN_GROUP: "$(AppIdentifierPrefix)group.de.juvis.app"
         INFOPLIST_KEY_UIUserInterfaceStyle: Automatic
         CODE_SIGN_ENTITLEMENTS: JUVISNative/JUVISNative.entitlements
+        CODE_SIGN_INJECT_BASE_ENTITLEMENTS: YES
     dependencies:
       - target: JUVISLiveActivity
   JUVISLiveActivity:
@@ -36,3 +38,5 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: JUVIS Pager
         INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
         CODE_SIGN_ENTITLEMENTS: JUVISLiveActivity/JUVISLiveActivity.entitlements
+        INFOPLIST_KEY_JUVIS_KEYCHAIN_GROUP: "$(AppIdentifierPrefix)group.de.juvis.app"
+        CODE_SIGN_INJECT_BASE_ENTITLEMENTS: YES
