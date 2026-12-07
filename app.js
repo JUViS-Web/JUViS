@@ -431,6 +431,7 @@ window.JUVIS_MEMBER_UI.renderMemberLists(
     window.JUVIS_AWARDS_UI.updateMemberSelect(cache.members, esc);
     
 window.JUVIS_CLOTHING_UI.updateMemberSelect();
+    window.JUVIS_SCANNER_UI?.updateMembers();
 
     window.JUVIS_AWARDS_UI.render(cache.awards, cache.members, esc, removeButton);
 
