@@ -129,7 +129,7 @@
         member_id: data.member_id || null,
         item: form.elements.namedItem("item").value.trim(),
         size: data.size || null,
-        locker_number: data.locker_number || null
+        locker_number: editingId ? (data.locker_number || null) : null
       };
       try {
         if (!canManage()) {
@@ -138,6 +138,14 @@
         }
         const supabase = getSupabase();
         if (editingId) {
+          const existingItem = getClothing().find(item => String(item.id) === String(editingId));
+          if (existingItem && (
+            String(existingItem.member_id || "") !== String(clothingData.member_id || "") ||
+            String(existingItem.locker_number || "") !== String(clothingData.locker_number || "")
+          )) {
+            showMessage("Mitglieds- und Spindzuordnungen werden über den QR-Scanner geändert, damit der Verlauf vollständig bleibt.");
+            return;
+          }
           const { error } = await supabase.from("clothing")
             .update(clothingData).eq("id", editingId);
           if (error) throw error;
