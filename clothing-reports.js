@@ -184,7 +184,7 @@
   }
 
   async function updateReport(reportId) {
-    const status = $('[data-report-status="' + reportId + '"]')?.value;
+    const status = document.getElementById("report-status-" + reportId)?.value;
     const note = document.getElementById("report-note-" + reportId)?.value.trim() || null;
     if (!["new", "in_progress", "completed"].includes(status)) return;
     try {
