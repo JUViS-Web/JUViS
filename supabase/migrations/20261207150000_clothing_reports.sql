@@ -12,8 +12,6 @@ create table if not exists public.clothing_reports (
   reviewed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint clothing_reports_clothing_member_match
-    check (member_id is not null)
 );
 
 create index if not exists clothing_reports_member_created_idx
