@@ -202,6 +202,8 @@
     escapeHtml = options.escapeHtml || escapeHtml;
     showMessage = options.showMessage || showMessage;
     bindForm();
+    const printAllButton = $("printAllLockersButton");
+    if (printAllButton) printAllButton.onclick = () => printLabels(lockers.filter(locker => locker.is_active));
   }
 
   window.JUVIS_LOCKER_MANAGEMENT_UI = { init, load, render };
