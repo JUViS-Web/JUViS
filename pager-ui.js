@@ -54,7 +54,7 @@
       id: item.user_id || item.id,
       display_name: item.display_name || item.username || item.email || "Benutzer",
       role: item.user_role || item.role || "member"
-    })).filter(item => item.id && item.id !== currentUser?.id);
+    })).filter(item => item.id);
     renderDirectory();
   }
 
@@ -69,7 +69,7 @@
       roles.innerHTML = roleOptions;
     }
     if (users) {
-      users.innerHTML = directory.map(item =>
+      users.innerHTML = directory.filter(item => item.id !== currentUser?.id).map(item =>
         '<label class="pager-check"><input type="checkbox" name="pagerUser" value="' +
         escapeHtml(item.id) + '"><span>' + escapeHtml(item.display_name || "Unbenannt") +
         '<small>' + escapeHtml(roleLabels[item.role] || item.role || "–") + '</small></span></label>'
