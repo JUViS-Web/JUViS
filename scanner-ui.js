@@ -56,11 +56,15 @@
   function populateMembers() {
     const select = $("scanMember");
     if (!select) return;
-    select.innerHTML = '<option value="">Mitglied aus Kleidungseintrag übernehmen</option>' +
-      getMembers().filter(member => !member.leave_date).map(member =>
-        '<option value="' + String(member.id).replace(/"/g, "&quot;") + '">' +
-        String(member.first_name || "") + " " + String(member.last_name || "") + '</option>'
-      ).join("");
+    const selected = select.value;
+    select.replaceChildren(new Option("Mitglied aus Kleidungseintrag übernehmen", ""));
+    getMembers().filter(member => !member.leave_date).forEach(member => {
+      const option = document.createElement("option");
+      option.value = String(member.id);
+      option.textContent = String(member.first_name || "") + " " + String(member.last_name || "");
+      select.append(option);
+    });
+    select.value = selected;
   }
 
   function isLockerCode(code) {
