@@ -97,6 +97,7 @@
     if (pendingClothingCode) {
       const codeToProcess = pendingClothingCode;
       pendingClothingCode = null;
+      lastCode = codeToProcess;
       await processClothingCode(codeToProcess);
       return;
     }
