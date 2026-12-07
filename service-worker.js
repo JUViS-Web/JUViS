@@ -26,7 +26,15 @@ self.addEventListener("push", event => {
     icon: payload.icon || JUVIS_PUSH_ICON,
     badge: payload.badge || JUVIS_PUSH_ICON,
     data: {
-      url: payload.url || "./"
+      // Preserve the destination and record identifiers until the notification is clicked.
+      url: payload.url || "./?page=messages",
+      page: payload.page || null,
+      category: payload.category || null,
+      alarmId: payload.alarmId || null,
+      conversationId: payload.conversationId || null,
+      groupId: payload.groupId || null,
+      pollId: payload.pollId || null,
+      messageId: payload.messageId || null
     },
     tag: payload.tag || undefined,
     renotify: Boolean(payload.renotify),
@@ -43,7 +51,7 @@ self.addEventListener("push", event => {
 self.addEventListener("notificationclick", event => {
   event.notification.close();
 
-  const target = new URL(event.notification.data?.url || "./", self.registration.scope);
+  const target = new URL(event.notification.data?.url || "./?page=messages", self.registration.scope);
   if (event.action === "pager_yes" || event.action === "pager_no") {
     target.searchParams.set("page", "pager");
     target.searchParams.set("pager_alarm", event.notification.data?.alarmId || "");
