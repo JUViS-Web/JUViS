@@ -8,6 +8,7 @@
   let escapeHtml = value => String(value ?? "");
   let directory = [];
   let loading = false;
+  let realtimeChannel = null;
 
   const roleLabels = {
     admin: "Administrator",
@@ -263,6 +264,11 @@
       if (closeButton) return closeAlarm(closeButton.dataset.pagerClose);
     });
     if (canCreate()) loadDirectory().catch(error => status("Empfängerliste konnte nicht geladen werden: " + error.message, true));
+    if (realtimeChannel) sb.removeChannel(realtimeChannel);
+    realtimeChannel = sb.channel("juvis-pager-live-" + currentUser.id)
+      .on("postgres_changes", { event: "*", schema: "public", table: "pager_alarms" }, () => load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "pager_alarm_recipients" }, () => load())
+      .subscribe();
     updateTargetFields();
   }
 
