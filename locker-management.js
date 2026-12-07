@@ -174,21 +174,26 @@
 
   function printLabels(items) {
     if (!items.length) return;
-    const labels = items.map(locker =>
-      '<article class="label"><strong>JUVIS – SPIND</strong><h2>Spind ' + escapeHtml(locker.locker_number) +
-      '</h2><svg class="print-code" data-code="' + escapeHtml(locker.qr_code) + '"></svg><p>' +
-      escapeHtml(locker.qr_code) + '</p></article>'
-    );
-    const rows = [];
-    for (let index = 0; index < labels.length; index += 2) {
-      rows.push('<tr><td>' + labels[index] + '</td><td>' + (labels[index + 1] || '') + '</td></tr>');
-    }
+    const pages = [];
+    for (let i = 0; i < items.length; i += 6) pages.push(items.slice(i, i + 6));
+    const pageMarkup = pages.map((group, pageIndex) => {
+      const cards = group.map(locker =>
+        '<article class="label"><strong>JUVIS – SPIND</strong><h2>Spind ' + escapeHtml(locker.locker_number) +
+        '</h2><svg class="print-code" data-code="' + escapeHtml(locker.qr_code) + '"></svg><p>' +
+        escapeHtml(locker.qr_code) + '</p></article>'
+      ).join("");
+      return '<section class="pdf-page"><div class="page-heading">JUVIS – SPIND <span>Seite ' +
+        (pageIndex + 1) + ' von ' + pages.length + '</span></div><div class="label-grid">' + cards + '</div></section>';
+    }).join("");
 
-    const html = '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>JUVIS – Spindetiketten</title>' +
+    const html = '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JUVIS – Spindetiketten</title>' +
       '<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>' +
-      '<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"><\/script>' +
-      '<style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:12mm;color:#111}.grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:8mm 8mm;margin:-8mm}.grid td{width:50%;padding:0;vertical-align:top}.grid tr{break-inside:avoid!important;page-break-inside:avoid!important}.label{height:65mm;border:2px solid #222;border-radius:4mm;padding:7mm;text-align:center;break-inside:avoid!important;page-break-inside:avoid!important}.label strong{display:block;font-size:15pt;letter-spacing:.04em}.label h2{font-size:20pt;margin:5mm 0}.print-code{width:100%;height:22mm}.label p{font-size:12pt;font-weight:bold;margin:2mm 0}.actions{text-align:center;margin-top:8mm}.actions button{padding:10px 18px;font-size:14px}@page{size:A4;margin:10mm}@media print{button{display:none}.grid tr{break-inside:avoid!important;page-break-inside:avoid!important}}</style>' +
-      '</head><body><div id="pdf-content"><table class="grid"><tbody>' + rows.join('') + '</tbody></table></div><div class="actions"><button id="saveLockerPdf" type="button">Als PDF speichern</button></div><script>document.querySelectorAll("svg.print-code").forEach(svg=>JsBarcode(svg,svg.dataset.code,{format:"CODE128",displayValue:false,height:55,margin:2,width:1.6}));document.getElementById("saveLockerPdf").addEventListener("click",async()=>{const button=document.getElementById("saveLockerPdf");button.disabled=true;button.textContent="PDF wird erstellt …";try{await html2pdf().set({margin:10,filename:"JUVIS-Spindetiketten.pdf",image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],avoid:[".grid tr",".label"]}}).from(document.getElementById("pdf-content")).save()}catch(error){alert("PDF konnte nicht erstellt werden. Bitte erneut versuchen.")}finally{button.disabled=false;button.textContent="Als PDF speichern"}});<\/script></body></html>';
+      '<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>' +
+      '<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>' +
+      '<style>*{box-sizing:border-box}html,body{margin:0;padding:0;background:#eee;color:#111;font-family:Arial,sans-serif}.toolbar{position:sticky;top:0;z-index:5;padding:12px;background:#222;color:#fff;text-align:center}.toolbar button{padding:12px 20px;font-size:16px;font-weight:bold;border:0;border-radius:8px}.pdf-page{width:190mm;height:277mm;padding:5mm;background:#fff;margin:12px auto;overflow:hidden}.page-heading{height:10mm;display:flex;justify-content:space-between;align-items:flex-start;font-size:11pt;font-weight:bold}.page-heading span{font-size:8pt;font-weight:normal}.label-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,65mm);gap:8mm;align-content:start}.label{height:65mm;border:2px solid #222;border-radius:4mm;padding:7mm;text-align:center;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}.label strong{display:block;font-size:15pt;letter-spacing:.04em}.label h2{font-size:20pt;margin:5mm 0}.print-code{display:block;width:100%;height:22mm}.label p{font-size:12pt;font-weight:bold;margin:2mm 0}.toolbar button:disabled{opacity:.6}@media print{html,body{background:#fff}.toolbar{display:none}.pdf-page{margin:0;break-after:page;page-break-after:always}}</style>' +
+      '</head><body><div class="toolbar"><button id="saveLockerPdf" type="button">Als PDF speichern</button><span id="pdfStatus"></span></div>' +
+      pageMarkup +
+      '<script>document.querySelectorAll("svg.print-code").forEach(svg=>JsBarcode(svg,svg.dataset.code,{format:"CODE128",displayValue:false,height:55,margin:2,width:1.6}));document.getElementById("saveLockerPdf").addEventListener("click",async()=>{const button=document.getElementById("saveLockerPdf");const status=document.getElementById("pdfStatus");button.disabled=true;try{const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});const pages=[...document.querySelectorAll(".pdf-page")];for(let i=0;i<pages.length;i++){status.textContent=" Seite "+(i+1)+" von "+pages.length+" wird erstellt …";const canvas=await html2canvas(pages[i],{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});const image=canvas.toDataURL("image/jpeg",0.96);if(i>0)pdf.addPage();pdf.addImage(image,"JPEG",10,10,190,277,undefined,"FAST");}pdf.save("JUVIS-Spindetiketten.pdf");status.textContent=" PDF gespeichert.";}catch(error){console.error(error);alert("PDF konnte nicht erstellt werden. Bitte Internetverbindung prüfen und erneut versuchen.");}finally{button.disabled=false;}});<\/script></body></html>';
 
     const blob = new Blob([html], { type: "text/html" });
     const url = URL.createObjectURL(blob);
