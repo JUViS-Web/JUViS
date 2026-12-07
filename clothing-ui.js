@@ -47,9 +47,11 @@
       );
       const barcode = item.qr_code
         ? `<div class="barcode-wrap">
+             <strong>JUVIS – KLEIDUNG</strong>
              <svg class="clothing-barcode" data-code="${escapeHtml(item.qr_code)}"
                role="img" aria-label="Barcode für ${escapeHtml(item.item)}"></svg>
-             <small>Barcode: ${escapeHtml(item.qr_code)}</small>
+             <small>${escapeHtml(item.qr_code)}</small>
+             ${item.legacy_qr_code ? `<small>Altkennung: ${escapeHtml(item.legacy_qr_code)}</small>` : ""}
            </div>`
         : "";
       return `
@@ -61,13 +63,13 @@
               ${member ? escapeHtml(member.first_name + " " + member.last_name) : "Nicht zugeordnet"}
               · Größe ${escapeHtml(item.size || "–")}
               · Spind ${escapeHtml(item.locker_number || "–")}
+              · Status ${escapeHtml(item.status === "disposed" ? "Ausgemustert" : item.status === "available" ? "Im Bestand" : "Ausgegeben")}
               · Code ${escapeHtml(item.qr_code || "–")}
             </small>
             ${barcode}
           </div>
           <div class="clothing-actions">
             <button type="button" class="secondary" data-edit-clothing="${escapeHtml(item.id)}">Bearbeiten</button>
-            ${makeRemoveButton("clothing", item.id)}
           </div>
         </div>
       `;
@@ -142,10 +144,8 @@
           window.editingClothingId = null;
           showMessage("Bekleidungseintrag erfolgreich aktualisiert.");
         } else {
-          const code = "JUV-" + crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
           const { error } = await supabase.from("clothing").insert({
             ...clothingData,
-            qr_code: code,
             created_by: getUserId()
           });
           if (error) throw error;
@@ -197,7 +197,6 @@
           item,
           size: null,
           locker_number: member.locker_number || null,
-          qr_code: "JUV-" + crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase(),
           created_by: getUserId()
         });
       });
@@ -228,6 +227,7 @@
       return `
         <article class="print-strip">
           <div class="strip-details">
+            <p class="strip-brand"><strong>JUVIS – KLEIDUNG</strong></p>
             <h2>${escapeHtml(item.item)}</h2>
             <p><strong>Mitglied:</strong> ${member ? escapeHtml(member.first_name + " " + member.last_name) : "Nicht zugeordnet"}</p>
             <p><strong>Größe:</strong> ${escapeHtml(item.size || "–")}</p>
@@ -271,7 +271,7 @@
           }
         </style>
       </head><body>
-        <h1>JUVIS – Bekleidungskennzeichnung</h1>
+        <h1>JUVIS – KLEIDUNG · Bekleidungskennzeichnung</h1>
         <div class="print-grid">${rows}</div>
         <div class="print-actions"><button onclick="window.print()">Drucken</button></div>
         <script>
