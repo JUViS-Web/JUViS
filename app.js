@@ -51,6 +51,7 @@
     scanner: "Barcode-Scanner",
     admin: "Administration",
     pushAdmin: "Mitteilungen senden",
+    pager: "Pager",
     settings: "Einstellungen",
     supportAdmin: "Support-Tickets"
   };
@@ -182,6 +183,7 @@
       lockerInspection: ["admin","leader","jf_wart","jf_stellvertreter","betreuer","member","sonstige_funktion"].includes(role()),
       admin: isAdmin(),
       pushAdmin: canSendPush(),
+      pager: hasPermission("pager.respond") || hasPermission("pager.create"),
       supportAdmin: isAdmin()
     };
     return Boolean(rules[page]);
@@ -348,6 +350,10 @@
 
     if (page === "polls") {
       window.JUVIS_POLLS_UI?.load();
+    }
+
+    if (page === "pager") {
+      window.JUVIS_PAGER_UI?.load();
     }
 
     if (page === "settings") {
@@ -581,6 +587,13 @@ window.JUVIS_SERVICE_BOOK_UI.bindBackButton(showPage);
       $("appView").classList.remove("hidden");
 
       updateRoleNavigation();
+      window.JUVIS_PAGER_UI?.init({
+        getSupabase: () => sb,
+        getUser: () => user,
+        getRole: role,
+        canCreate: () => hasPermission("pager.create"),
+        escapeHtml: esc
+      });
       $("technicalMaintenancePanel").hidden = !isAdmin();
 
       $("welcome").textContent =
@@ -614,7 +627,8 @@ const allowedPages = [
   "docs",
   "scanner",
   "admin",
-  "pushAdmin"
+  "pushAdmin",
+  "pager"
 ];
 
 const requestedPage = new URLSearchParams(window.location.search).get("page");
@@ -634,6 +648,12 @@ if (lastPage === "pushAdmin" && !canSendPush()) {
 }
 
 showPage(lastPage);
+      const pagerParams = new URLSearchParams(window.location.search);
+      const pagerAlarmId = pagerParams.get("pager_alarm");
+      const pagerAction = pagerParams.get("pager_action");
+      if (pagerAlarmId && pagerAction) {
+        await window.JUVIS_PAGER_UI?.respondFromNotification(pagerAlarmId, pagerAction);
+      }
       await load();
       await window.JUVIS_GUARDIAN_ABSENCE_UI?.load();
       await window.JUVIS_ATTENDANCE_CORRECTIONS_UI?.load();
