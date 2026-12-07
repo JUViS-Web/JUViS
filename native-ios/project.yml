@@ -17,6 +17,7 @@ targets:
       - path: Shared
     settings:
       base:
+        GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: de.juvis.app
         INFOPLIST_KEY_CFBundleDisplayName: JUVIS
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
@@ -35,6 +36,7 @@ targets:
       - path: Shared
     settings:
       base:
+        GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: de.juvis.app.liveactivity
         INFOPLIST_KEY_CFBundleDisplayName: JUVIS Pager
         INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
