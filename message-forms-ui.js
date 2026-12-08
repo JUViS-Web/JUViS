@@ -403,5 +403,5 @@
     syncPushAudience();
   }
 
-  window.JUVIS_MESSAGE_FORMS_UI = { init, readDraft, readPushDraft, save, load, render, bind, reset, resetPush };
+  window.JUVIS_MESSAGE_FORMS_UI = { init, readDraft, readPushDraft, save, load, render, bind, reset, resetPush, syncPushAudience };
 })();
