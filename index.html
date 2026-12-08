@@ -10,6 +10,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./juvis-logo.png">
 <link rel="manifest" href="./manifest.json"><title>JUVIS – Jugendfeuerwehr-Verwaltung</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="message-forms.css?v=20261208-1">
   <link rel="stylesheet" href="locker-inspection.css">
   <link rel="stylesheet" href="locker-management.css?v=20261207-1">
 <link rel="stylesheet" href="clothing-reports.css?v=20261207-1">
@@ -147,12 +148,25 @@
       <select id="messageTarget" name="target" required>
         <option value="members">Mitglieder</option>
         <option value="guardians">Erziehungsberechtigte</option>
+        <option value="both">Mitglieder und Erziehungsberechtigte</option>
         <option value="all">Alle Benutzergruppen</option>
       </select>
       <label for="messageTitle">Betreff</label>
       <input id="messageTitle" name="title" maxlength="100" required>
       <label for="messageBody">Nachricht</label>
       <textarea id="messageBody" name="body" maxlength="3000" rows="5" required></textarea>
+      <div class="message-form-attach">
+        <label class="message-form-attach-label"><input type="checkbox" id="messageFormAttach"> Digitales Formular an diese Mitteilung anhängen</label>
+        <div id="messageFormOptions" class="message-form-builder" hidden>
+          <h3>Formular konfigurieren</h3>
+          <label for="messageFormAudience">Wer darf antworten?</label>
+          <select id="messageFormAudience"><option value="both">Mitglieder und Erziehungsberechtigte</option><option value="members">Nur Mitglieder</option><option value="guardians">Nur Erziehungsberechtigte</option></select>
+          <label for="messageFormDeadline">Abgabefrist (optional)</label>
+          <input type="datetime-local" id="messageFormDeadline">
+          <div class="row row-space-between"><b>Formularfelder</b><button type="button" class="secondary" id="addMessageFormField">＋ Feld hinzufügen</button></div>
+          <div id="messageFormFields"></div>
+        </div>
+      </div>
       <button type="submit" id="sendMessageButton">Mitteilung senden</button>
       <p id="messageComposeStatus" class="muted" aria-live="polite"></p>
     </form>
@@ -1271,7 +1285,8 @@
 <script src="attendance-corrections-ui.js?v=roles-20261205-3"></script>
 <script src="profile-ui.js?v=roles-20261205-2"></script>
 <script src="guardian-absence-ui.js?v=roles-20261205-2"></script>
-<script src="messages-ui.js?v=roles-20261205-1"></script>
+<script src="message-forms-ui.js?v=20261208-1"></script>
+<script src="messages-ui.js?v=digital-forms-20261208-1"></script>
 <script src="messenger-ui.js?v=20261206-3"></script>
 <script src="polls-ui.js?v=20261206-3"></script>
 <script src="dashboard-ui.js?v=role-dashboard-20261206-3"></script>
