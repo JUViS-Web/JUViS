@@ -42,10 +42,24 @@
     host.appendChild(row);
   }
 
+  function syncAudience() {
+    const target = $("messageTarget") ? $("messageTarget").value : "members";
+    const audience = $("messageFormAudience");
+    if (!audience) return;
+    const allowed = target === "members" ? ["members"]
+      : target === "guardians" ? ["guardians"]
+      : ["both", "members", "guardians"];
+    Array.from(audience.options).forEach(option => {
+      option.hidden = !allowed.includes(option.value);
+    });
+    if (!allowed.includes(audience.value)) audience.value = allowed[0];
+  }
+
   function toggleBuilder() {
     const enabled = $("messageFormAttach") && $("messageFormAttach").checked;
     if ($("messageFormOptions")) $("messageFormOptions").hidden = !enabled;
     if (enabled && $("messageFormFields") && !$("messageFormFields").children.length) addField("text");
+    syncAudience();
   }
 
   function readDraft(target) {
@@ -89,6 +103,7 @@
     if ($("messageFormAttach")) $("messageFormAttach").checked = false;
     if ($("messageFormAudience")) $("messageFormAudience").value = "both";
     if ($("messageFormDeadline")) $("messageFormDeadline").value = "";
+    syncAudience();
     if ($("messageFormFields")) $("messageFormFields").replaceChildren();
     toggleBuilder();
   }
@@ -283,6 +298,7 @@
     canManage = options.canManage || canManage;
     $("messageFormAttach")?.addEventListener("change", toggleBuilder);
     $("addMessageFormField")?.addEventListener("click", () => addField("text"));
+    $("messageTarget")?.addEventListener("change", syncAudience);
     toggleBuilder();
   }
 
