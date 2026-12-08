@@ -140,8 +140,10 @@
     if (type === "users") {
       if (attach) { attach.checked = false; attach.disabled = true; }
       if (options) options.hidden = true;
+      if ($("pushFormIndividualHint")) $("pushFormIndividualHint").classList.remove("hidden");
       return;
     }
+    if ($("pushFormIndividualHint")) $("pushFormIndividualHint").classList.add("hidden");
     if (attach) attach.disabled = false;
     const selected = type === "all"
       ? ["member", "erziehungsberechtigte"]
