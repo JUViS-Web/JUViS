@@ -1097,7 +1097,7 @@ window.JUVIS_MESSAGE_FORMS_UI.init({
   getSupabase: () => sb,
   getUser: () => user,
   getRole: role,
-  canManage: () => ["admin","jf_wart","jf_stellvertreter","betreuer","leader"].includes(role())
+  canManage: () => ["admin","jf_wart","jf_stellvertreter","betreuer","leader","jugendsprecher","stv_jugendsprecher"].includes(role())
 });
 
 window.JUVIS_MESSAGES_UI.init({
