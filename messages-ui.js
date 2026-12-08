@@ -2,6 +2,7 @@
   const $ = id => document.getElementById(id);
   let getSupabase = () => null;
   let getUser = () => null;
+  let getRole = () => "member";
   let canSend = () => false;
   let canSendBroad = () => false;
 
@@ -34,13 +35,22 @@
       inbox.textContent = "Posteingang konnte nicht geladen werden: " + error.message;
       return;
     }
-    inbox.innerHTML = (data || []).map(message => {
+    const messages = data || [];
+    let formState = { forms: [], responses: [], members: [] };
+    try {
+      formState = await window.JUVIS_MESSAGE_FORMS_UI.load(messages);
+    } catch (formError) {
+      console.error("Digitale Formulare konnten nicht geladen werden:", formError);
+    }
+    inbox.innerHTML = messages.map(message => {
       const date = new Date(message.created_at).toLocaleString("de-DE");
       const sender = message.sender_id === getUser()?.id ? "Du" : (message.sender_name || "JUVIS");
-      return '<article class="entry"><div class="grow"><b>' + esc(message.title) +
+      const formHtml = window.JUVIS_MESSAGE_FORMS_UI.render(message, formState);
+      return '<article class="entry message-entry"><div class="grow"><b>' + esc(message.title) +
         '</b><small>' + esc(sender) + ' · ' + esc(date) + '</small><p>' +
-        esc(message.body).replace(/\n/g, "<br>") + '</p></div></article>';
+        esc(message.body).replace(/\n/g, "<br>") + '</p>' + formHtml + '</div></article>';
     }).join("") || '<p class="muted">Keine Mitteilungen vorhanden.</p>';
+    window.JUVIS_MESSAGE_FORMS_UI.bind(inbox);
   }
 
   async function submit(event) {
@@ -56,6 +66,8 @@
       targetRoles = ["member","sonstige_funktion"];
     } else if (values.target === "guardians" && canSendBroad()) {
       targetRoles = ["erziehungsberechtigte"];
+    } else if (values.target === "both" && canSendBroad()) {
+      targetRoles = ["member","sonstige_funktion","erziehungsberechtigte"];
     } else if (values.target === "all" && canSendBroad()) {
       targetRoles = [
         "admin","leader","jf_wart","jf_stellvertreter","betreuer",
@@ -70,16 +82,25 @@
     button.disabled = true;
     status.textContent = "Mitteilung wird gesendet …";
     try {
-      const { error } = await getSupabase().from("messages").insert({
+      let formDraft = null;
+      try {
+        formDraft = window.JUVIS_MESSAGE_FORMS_UI.readDraft(values.target);
+      } catch (draftError) {
+        status.textContent = draftError.message;
+        return;
+      }
+      const { data: savedMessage, error } = await getSupabase().from("messages").insert({
         sender_id: getUser()?.id,
         title: String(values.title || "").trim(),
         body: String(values.body || "").trim(),
         target_roles: targetRoles
-      });
+      }).select("id").single();
       if (error) throw error;
+      await window.JUVIS_MESSAGE_FORMS_UI.save(savedMessage.id, formDraft);
       form.reset();
       if (!canSendBroad()) $("messageTarget").value = "members";
-      status.textContent = "Mitteilung wurde versendet.";
+      window.JUVIS_MESSAGE_FORMS_UI.reset();
+      status.textContent = formDraft ? "Mitteilung mit digitalem Formular wurde versendet." : "Mitteilung wurde versendet.";
       await load();
     } catch (error) {
       status.textContent = "Versand fehlgeschlagen: " + error.message;
@@ -91,6 +112,7 @@
   function init(options = {}) {
     getSupabase = options.getSupabase || getSupabase;
     getUser = options.getUser || getUser;
+    getRole = options.getRole || getRole;
     canSend = options.canSend || canSend;
     canSendBroad = options.canSendBroad || canSendBroad;
     $("messageComposeForm")?.addEventListener("submit", submit);
