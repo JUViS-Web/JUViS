@@ -1104,6 +1104,19 @@
       <p class="muted tiny">Einzelne Benutzer auswählen.</p>
       <div id="pushUserList"><p class="muted">Benutzerliste wird geladen …</p></div>
     </div>
+    <div class="message-form-attach">
+      <label class="message-form-attach-label"><input type="checkbox" id="pushFormAttach"> Digitales Formular an diese Push-Mitteilung anhängen</label>
+      <div id="pushFormOptions" class="message-form-builder" hidden>
+        <h3>Formular konfigurieren</h3>
+        <label for="pushFormAudience">Wer darf antworten?</label>
+        <select id="pushFormAudience"><option value="both">Mitglieder und Erziehungsberechtigte</option><option value="members">Nur Mitglieder</option><option value="guardians">Nur Erziehungsberechtigte</option></select>
+        <label for="pushFormDeadline">Abgabefrist (optional)</label>
+        <input type="datetime-local" id="pushFormDeadline">
+        <div class="row row-space-between"><b>Formularfelder</b><button type="button" class="secondary" id="addPushMessageFormField">＋ Feld hinzufügen</button></div>
+        <div id="pushMessageFormFields"></div>
+        <p class="muted tiny">Bei Einzelbenutzern ist die Formularfunktion nicht verfügbar. Verwende dafür die Empfängerauswahl nach Rollen.</p>
+      </div>
+    </div>
     <button type="button" id="sendPushNotification">Mitteilung versenden</button>
     <p id="pushSendStatus" class="muted" aria-live="polite"></p>
   </div>
