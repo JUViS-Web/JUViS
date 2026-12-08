@@ -33,7 +33,7 @@
     button.type = "button";
     button.dataset.page = "lockerInspection";
     button.innerHTML = `
-      <span class="nav-icon">▣</span>
+      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="juvis-nav-svg"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3v18M15 8h.01M15 13l1.5 1.5L19 12"/></svg></span>
       <span class="nav-label">Spindkontrolle</span>
     `;
     button.classList.add("hidden");
