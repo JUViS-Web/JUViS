@@ -1093,9 +1093,17 @@ window.JUVIS_POLLS_UI.init({
   canViewResults: () => hasPermission("polls.view_results")
 });
 
+window.JUVIS_MESSAGE_FORMS_UI.init({
+  getSupabase: () => sb,
+  getUser: () => user,
+  getRole: role,
+  canManage: () => ["admin","jf_wart","jf_stellvertreter","betreuer","leader"].includes(role())
+});
+
 window.JUVIS_MESSAGES_UI.init({
   getSupabase: () => sb,
   getUser: () => user,
+  getRole: role,
   canSend: () => hasPermission("messages.send_members") || hasPermission("messages.send_groups"),
   canSendBroad: () => hasPermission("messages.send_groups")
 });
