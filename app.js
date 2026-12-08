@@ -1156,6 +1156,7 @@ window.JUVIS_SETTINGS_UI?.init({
 
 window.JUVIS_PUSH_ADMIN_UI.init({
   getSupabase: () => sb,
+  getUser: () => user,
   canSend: canSendPush,
   canSendBroad: canSendPushBroad,
   canSendMembers: canSendPushMembers,
