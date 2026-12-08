@@ -108,6 +108,102 @@
     toggleBuilder();
   }
 
+  function addPushField() {
+    const host = $("pushMessageFormFields");
+    if (!host) return;
+    const row = document.createElement("div");
+    row.className = "message-form-field";
+    row.innerHTML =
+      '<div class="message-form-field-top">' +
+        '<select data-field-type aria-label="Feldtyp">' +
+          '<option value="text">Einzeiliges Textfeld</option><option value="textarea">Mehrzeiliges Textfeld</option>' +
+          '<option value="date">Datum</option><option value="select">Einfachauswahl</option>' +
+          '<option value="multiselect">Mehrfachauswahl</option><option value="yesno">Ja / Nein</option>' +
+          '<option value="checkbox">Bestätigung</option>' +
+        '</select><button type="button" class="secondary message-form-remove">Entfernen</button></div>' +
+      '<label>Frage / Feldbezeichnung</label><input type="text" data-field-label maxlength="120" placeholder="z. B. Name des Mitglieds" required>' +
+      '<label class="message-form-required"><input type="checkbox" data-field-required> Pflichtfeld</label>' +
+      '<div data-field-options-wrap hidden><label>Auswahlmöglichkeiten (eine pro Zeile)</label><textarea data-field-options rows="3"></textarea></div>';
+    const typeSelect = row.querySelector("[data-field-type]");
+    const optionsWrap = row.querySelector("[data-field-options-wrap]");
+    typeSelect.addEventListener("change", () => {
+      optionsWrap.hidden = !["select", "multiselect"].includes(typeSelect.value);
+    });
+    row.querySelector(".message-form-remove").addEventListener("click", () => row.remove());
+    host.appendChild(row);
+  }
+
+  function syncPushAudience() {
+    const type = $("pushTargetType") ? $("pushTargetType").value : "roles";
+    const attach = $("pushFormAttach");
+    const options = $("pushFormOptions");
+    if (type === "users") {
+      if (attach) { attach.checked = false; attach.disabled = true; }
+      if (options) options.hidden = true;
+      return;
+    }
+    if (attach) attach.disabled = false;
+    const selected = type === "all"
+      ? ["member", "erziehungsberechtigte"]
+      : Array.from(document.querySelectorAll('input[name="pushRole"]:checked')).map(x => x.value);
+    const allowed = [];
+    if (selected.includes("member")) allowed.push("members");
+    if (selected.includes("erziehungsberechtigte")) allowed.push("guardians");
+    const audience = $("pushFormAudience");
+    if (audience) {
+      Array.from(audience.options).forEach(option => {
+        option.hidden = !allowed.includes(option.value) && !(option.value === "both" && allowed.length === 2);
+      });
+      if (allowed.length === 2) {
+        if (!["both", "members", "guardians"].includes(audience.value)) audience.value = "both";
+      } else if (allowed.length === 1) {
+        audience.value = allowed[0];
+      }
+    }
+    if (options) options.hidden = !(attach && attach.checked);
+    if (attach && attach.checked && $("pushMessageFormFields") && !$("pushMessageFormFields").children.length) addPushField();
+  }
+
+  function readPushDraft(targetRoles) {
+    if (!$("pushFormAttach") || !$("pushFormAttach").checked) return null;
+    if (!targetRoles || targetRoles.includes("__users__")) {
+      throw new Error("Digitale Formulare können nicht an einzelne Benutzer versendet werden. Bitte wähle Rollen aus.");
+    }
+    const rows = Array.from(document.querySelectorAll("#pushMessageFormFields .message-form-field"));
+    if (!rows.length) throw new Error("Bitte mindestens ein Formularfeld hinzufügen.");
+    if (rows.length > 30) throw new Error("Ein Formular darf höchstens 30 Felder enthalten.");
+    const fields = rows.map((row, index) => {
+      const type = row.querySelector("[data-field-type]").value;
+      const label = row.querySelector("[data-field-label]").value.trim();
+      const required = row.querySelector("[data-field-required]").checked;
+      const options = ["select", "multiselect"].includes(type)
+        ? row.querySelector("[data-field-options]").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean)
+        : [];
+      if (!label) throw new Error("Bitte alle Formularfelder beschriften.");
+      if (["select", "multiselect"].includes(type) && options.length < 2) {
+        throw new Error("Für Auswahlfelder werden mindestens zwei Auswahlmöglichkeiten benötigt.");
+      }
+      return { key: "field_" + (index + 1), type, label, required, options };
+    });
+    const audience = $("pushFormAudience").value;
+    const responders = audience === "members" ? ["member"]
+      : audience === "guardians" ? ["erziehungsberechtigte"]
+      : ["member", "erziehungsberechtigte"];
+    if (!responders.every(roleName => targetRoles.includes(roleName))) {
+      throw new Error("Die Antwortberechtigung muss zu den ausgewählten Push-Empfängern passen.");
+    }
+    const rawDeadline = $("pushFormDeadline").value;
+    return { fields, allowed_responders: responders, deadline: rawDeadline ? new Date(rawDeadline).toISOString() : null };
+  }
+
+  function resetPush() {
+    if ($("pushFormAttach")) $("pushFormAttach").checked = false;
+    if ($("pushFormAudience")) $("pushFormAudience").value = "both";
+    if ($("pushFormDeadline")) $("pushFormDeadline").value = "";
+    if ($("pushMessageFormFields")) $("pushMessageFormFields").replaceChildren();
+    syncPushAudience();
+  }
+
   async function save(messageId, draft) {
     if (!draft) return;
     const result = await db().from("message_forms").insert({
@@ -299,8 +395,13 @@
     $("messageFormAttach")?.addEventListener("change", toggleBuilder);
     $("addMessageFormField")?.addEventListener("click", () => addField("text"));
     $("messageTarget")?.addEventListener("change", syncAudience);
+    $("pushFormAttach")?.addEventListener("change", syncPushAudience);
+    $("addPushMessageFormField")?.addEventListener("click", addPushField);
+    $("pushTargetType")?.addEventListener("change", syncPushAudience);
+    document.querySelectorAll('input[name="pushRole"]').forEach(input => input.addEventListener("change", syncPushAudience));
     toggleBuilder();
+    syncPushAudience();
   }
 
-  window.JUVIS_MESSAGE_FORMS_UI = { init, readDraft, save, load, render, bind, reset };
+  window.JUVIS_MESSAGE_FORMS_UI = { init, readDraft, readPushDraft, save, load, render, bind, reset, resetPush };
 })();
