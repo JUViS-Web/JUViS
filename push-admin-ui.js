@@ -1,6 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   let getSupabase = () => null;
+  let getUser = () => null;
   let canSend = () => false;
   let canSendBroad = () => false;
   let canSendMembers = () => false;
@@ -58,6 +59,7 @@
       input.checked = !broad && memberGroupRole;
     });
     if (type === "users" && broad) loadUsers();
+    window.JUVIS_MESSAGE_FORMS_UI?.syncPushAudience();
   }
 
   async function send() {
@@ -75,12 +77,14 @@
     }
 
     let target;
+    let messageTargetRoles = null;
     if (type === "all") {
       if (!canSendBroad()) {
         setStatus("Du darfst nur an Mitglieder senden.", true);
         return;
       }
       target = { type: "all" };
+      messageTargetRoles = ["admin","leader","jf_wart","jf_stellvertreter","betreuer","jugendsprecher","stv_jugendsprecher","member","sonstige_funktion","erziehungsberechtigte"];
     } else if (type === "roles") {
       const roles = [...document.querySelectorAll('input[name="pushRole"]:checked')].map(input => input.value);
       if (!canSendBroad() && (!roles.length || roles.some(role => !["member","sonstige_funktion"].includes(role)))) {
@@ -92,6 +96,7 @@
         return;
       }
       target = { type: "roles", roles };
+      messageTargetRoles = roles.slice();
     } else {
       if (!canSendBroad()) {
         setStatus("Du darfst keine einzelnen Benutzer auswählen.", true);
@@ -103,11 +108,30 @@
         return;
       }
       target = { type: "users", userIds };
+      messageTargetRoles = ["__users__"];
+    }
+
+    let formDraft;
+    try {
+      formDraft = window.JUVIS_MESSAGE_FORMS_UI?.readPushDraft(messageTargetRoles) || null;
+    } catch (draftError) {
+      setStatus(draftError.message, true);
+      return;
     }
 
     button.disabled = true;
     setStatus("Mitteilung wird versendet …");
     try {
+      if (formDraft) {
+        const { data: savedMessage, error: messageError } = await getSupabase().from("messages").insert({
+          sender_id: getUser()?.id,
+          title,
+          body,
+          target_roles: messageTargetRoles
+        }).select("id").single();
+        if (messageError) throw messageError;
+        await window.JUVIS_MESSAGE_FORMS_UI.save(savedMessage.id, formDraft);
+      }
       const { data, error } = await getSupabase().functions.invoke("juvis-send-push", {
         body: {
           title,
@@ -123,7 +147,9 @@
       const failed = Number(data?.failed || 0);
       const removed = Number(data?.removed || 0);
       setStatus("Versand abgeschlossen: " + sent + " Gerät(e) erfolgreich erreicht, " +
-        failed + " fehlgeschlagen" + (removed ? ", " + removed + " ungültige Abonnements entfernt." : "."));
+        failed + " fehlgeschlagen" + (removed ? ", " + removed + " ungültige Abonnements entfernt." : ".") +
+        (formDraft ? " Das digitale Formular wurde zusätzlich im Mitteilungsbereich veröffentlicht." : ""));
+      if (formDraft) window.JUVIS_MESSAGE_FORMS_UI?.resetPush();
     } catch (error) {
       console.error("JUVIS Push-Versand:", error);
       setStatus("Versand fehlgeschlagen: " + (error.message || String(error)), true);
@@ -134,6 +160,7 @@
 
   function init(options = {}) {
     getSupabase = options.getSupabase || getSupabase;
+    getUser = options.getUser || getUser;
     canSend = options.canSend || canSend;
     canSendBroad = options.canSendBroad || canSendBroad;
     canSendMembers = options.canSendMembers || canSendMembers;
