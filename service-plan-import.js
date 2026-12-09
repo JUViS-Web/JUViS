@@ -28,6 +28,7 @@
           row.ends_at=addMinutes(row.starts_at,120);
           card.querySelector('[data-field="ends_at"]').value=row.ends_at;
         }
+        updateCounts();
       }));
     });
     host.querySelectorAll("[data-remove-row]").forEach(btn=>btn.addEventListener("click",()=>{
@@ -37,7 +38,8 @@
   }
   function updateCounts(){
     $("serviceImportCount").textContent=rows.length+" erkannte Termine";
-    $("serviceImportReviewCount").textContent=rows.filter(r=>!r.starts_at || !r.ends_at || !r.title).length+" noch unvollständig";\n    $("serviceImportPublish").disabled=!rows.length || rows.some(r=>!r.starts_at || !r.ends_at || !r.title);
+    $("serviceImportReviewCount").textContent=rows.filter(r=>!r.starts_at || !r.ends_at || !r.title).length+" noch unvollständig";
+    $("serviceImportPublish").disabled=!rows.length || rows.some(r=>!r.starts_at || !r.ends_at || !r.title);
   }
   function setup() {
     const panel=$("serviceImportPanel"), open=$("openServiceImport");
@@ -59,7 +61,8 @@
         const parsed=await window.JUVIS_PDF_SERVICE_PARSER.parse(file);
         rows=parsed.map(r=>{
           const startsAt=localDateTime(r.startDate,r.startTime);
-          return {title:r.title,starts_at:startsAt,ends_at:startsAt?addMinutes(startsAt,120):"",location:r.location,description:r.endDate!==r.startDate?"Mehrtagestermin bis "+r.endDate:"",needsReview:r.needsReview};
+          const endsAt=r.endDate!==r.startDate?localDateTime(r.endDate,r.startTime):(startsAt?addMinutes(startsAt,120):"");
+          return {title:r.title,starts_at:startsAt,ends_at:endsAt,location:r.location,description:r.endDate!==r.startDate?"Mehrtagestermin bis "+r.endDate:"",needsReview:r.needsReview};
         });
         render(); show(rows.length+" Termine erkannt. Bitte alle Einträge prüfen und fehlende Uhrzeiten ergänzen.");
       } catch(error) { show("PDF konnte nicht gelesen werden: "+error.message,true); }
