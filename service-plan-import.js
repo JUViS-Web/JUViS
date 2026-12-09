@@ -11,7 +11,7 @@
     if(!rows.length){host.innerHTML='<p class="muted">Noch keine PDF eingelesen.</p>';return;}
     host.innerHTML = rows.map((r,i)=>`
       <article class="service-import-row" data-row="${i}">
-        <div class="row row-space-between"><strong>${i+1}. ${esc(r.title)}</strong><span class="status-pill ${r.needsReview?'warning':'success'}">${r.needsReview?'Prüfen':'Erkannt'}</span></div>
+        <div class="row row-space-between"><strong>${i+1}. ${esc(r.dateLabel || "")} · ${esc(r.title)}</strong><span class="status-pill ${r.needsReview?'warning':'success'}">${r.needsReview?'Prüfen':'Erkannt'}</span></div>
         <div class="service-import-grid">
           <label>Beginn<input type="datetime-local" data-field="starts_at" value="${esc(r.starts_at)}" required></label>
           <label>Ende<input type="datetime-local" data-field="ends_at" value="${esc(r.ends_at)}" required></label>
@@ -62,7 +62,7 @@
         rows=parsed.map(r=>{
           const startsAt=localDateTime(r.startDate,r.startTime);
           const endsAt=r.endDate!==r.startDate?localDateTime(r.endDate,r.startTime):(startsAt?addMinutes(startsAt,120):"");
-          return {title:r.title,starts_at:startsAt,ends_at:endsAt,location:r.location,description:r.endDate!==r.startDate?"Mehrtagestermin bis "+r.endDate:"",needsReview:r.needsReview};
+          return {title:r.title,dateLabel:r.startDate===r.endDate?r.startDate:r.startDate+" bis "+r.endDate,starts_at:startsAt,ends_at:endsAt,location:r.location,description:r.endDate!==r.startDate?"Mehrtagestermin bis "+r.endDate:"",needsReview:r.needsReview};
         });
         render(); show(rows.length+" Termine erkannt. Bitte alle Einträge prüfen und fehlende Uhrzeiten ergänzen.");
       } catch(error) { show("PDF konnte nicht gelesen werden: "+error.message,true); }
@@ -79,7 +79,7 @@
         if(!data?.success) throw new Error(data?.error||"Import wurde nicht bestätigt.");
         show(data.inserted+" Dienste wurden erfolgreich in den Dienstplan übernommen.");
         rows=[]; render(); $("serviceImportFile").value="";
-        window.dispatchEvent(new CustomEvent("juvis:service-import-complete"));
+        window.dispatchEvent(new CustomEvent("juvis:service-import-complete"));\n        setTimeout(()=>window.location.reload(),1400);
       } catch(error) { show("Import fehlgeschlagen: "+error.message,true); }
       finally {button.disabled=false;}
     });
