@@ -1,0 +1,85 @@
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  let db = null, user = null, rows = [], sourceName = "";
+  const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const show = (message, error=false) => { const el=$("serviceImportStatus"); if(el){el.textContent=message;el.dataset.error=String(error);} };
+  const localDateTime = (date,time) => date ? date+"T"+(time || "18:00") : "";
+  function addMinutes(value,minutes) { const d=new Date(value); d.setMinutes(d.getMinutes()+minutes); return d.toISOString().slice(0,16); }
+  function render() {
+    const host=$("serviceImportPreview"); if(!host) return;
+    if(!rows.length){host.innerHTML='<p class="muted">Noch keine PDF eingelesen.</p>';return;}
+    host.innerHTML = rows.map((r,i)=>`
+      <article class="service-import-row" data-row="${i}">
+        <div class="row row-space-between"><strong>${i+1}. ${esc(r.title)}</strong><span class="status-pill ${r.needsReview?'warning':'success'}">${r.needsReview?'Prüfen':'Erkannt'}</span></div>
+        <div class="service-import-grid">
+          <label>Beginn<input type="datetime-local" data-field="starts_at" value="${esc(r.startsAt)}" required></label>
+          <label>Ende<input type="datetime-local" data-field="ends_at" value="${esc(r.endsAt)}" required></label>
+          <label class="service-import-wide">Bezeichnung<input data-field="title" maxlength="160" value="${esc(r.title)}" required></label>
+          <label>Ort<input data-field="location" maxlength="160" value="${esc(r.location)}"></label>
+          <label class="service-import-wide">Hinweis / Beschreibung<input data-field="description" maxlength="500" value="${esc(r.description || "")}"></label>
+        </div>
+        <button type="button" class="secondary" data-remove-row="${i}">Eintrag entfernen</button>
+      </article>`).join("");
+    host.querySelectorAll("[data-row]").forEach(card=>{
+      card.querySelectorAll("[data-field]").forEach(input=>input.addEventListener("input",()=>{
+        const row=rows[Number(card.dataset.row)]; row[input.dataset.field]=input.value;
+        if(input.dataset.field==="starts_at" && row.starts_at && !row.ends_at) {
+          row.ends_at=addMinutes(row.starts_at,120);
+          card.querySelector('[data-field="ends_at"]').value=row.ends_at;
+        }
+      }));
+    });
+    host.querySelectorAll("[data-remove-row]").forEach(btn=>btn.addEventListener("click",()=>{
+      rows.splice(Number(btn.dataset.removeRow),1); render(); updateCounts();
+    }));
+    updateCounts();
+  }
+  function updateCounts(){
+    $("serviceImportCount").textContent=rows.length+" erkannte Termine";
+    $("serviceImportReviewCount").textContent=rows.filter(r=>!r.starts_at || !r.ends_at || !r.title).length+" noch unvollständig";
+  }
+  function setup() {
+    const panel=$("serviceImportPanel"), open=$("openServiceImport");
+    if(!panel || !open || !window.JUVIS_CONFIG || !window.supabase) return;
+    db=window.supabase.createClient(window.JUVIS_CONFIG.SUPABASE_URL,window.JUVIS_CONFIG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+    db.auth.getUser().then(async ({data,error})=>{
+      if(error || !data.user) return;
+      user=data.user;
+      const {data:profile}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
+      if(profile?.role==="admin") open.hidden=false;
+    });
+    open.addEventListener("click",()=>{panel.classList.toggle("hidden");});
+    $("serviceImportCancel").addEventListener("click",()=>{panel.classList.add("hidden");});
+    $("serviceImportFile").addEventListener("change",async event=>{
+      const file=event.target.files?.[0]; if(!file) return;
+      if(file.type!=="application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {show("Bitte eine PDF-Datei auswählen.",true);return;}
+      sourceName=file.name; rows=[]; render(); show("PDF wird ausgelesen …");
+      try {
+        const parsed=await window.JUVIS_PDF_SERVICE_PARSER.parse(file);
+        rows=parsed.map(r=>{
+          const startsAt=localDateTime(r.startDate,r.startTime);
+          return {title:r.title,starts_at:startsAt,ends_at:startsAt?addMinutes(startsAt,120):"",location:r.location,description:r.endDate!==r.startDate?"Mehrtagestermin bis "+r.endDate:"",needsReview:r.needsReview};
+        });
+        render(); show(rows.length+" Termine erkannt. Bitte alle Einträge prüfen und fehlende Uhrzeiten ergänzen.");
+      } catch(error) { show("PDF konnte nicht gelesen werden: "+error.message,true); }
+    });
+    $("serviceImportPublish").addEventListener("click",async()=>{
+      if(!user || !rows.length){show("Bitte zuerst eine PDF einlesen.",true);return;}
+      const invalid=rows.filter(r=>!r.title?.trim()||!r.starts_at||!r.ends_at||new Date(r.ends_at)<=new Date(r.starts_at));
+      if(invalid.length){show(invalid.length+" Einträge sind unvollständig oder haben eine ungültige Zeit. Bitte korrigieren.",true);return;}
+      const button=$("serviceImportPublish"); button.disabled=true; show("Import wird geprüft und veröffentlicht …");
+      try {
+        const payload=rows.map(r=>({title:r.title.trim(),starts_at:new Date(r.starts_at).toISOString(),ends_at:new Date(r.ends_at).toISOString(),location:r.location?.trim()||null,description:[r.description, "Import aus "+sourceName].filter(Boolean).join("\n"),color:"#c62828",registration_enabled:true,participant_scope:"all",participant_group_ids:[]}));
+        const {data,error}=await db.functions.invoke("admin-import-service-plan",{body:{events:payload,source_file:sourceName}});
+        if(error) throw error;
+        if(!data?.success) throw new Error(data?.error||"Import wurde nicht bestätigt.");
+        show(data.inserted+" Dienste wurden erfolgreich in den Dienstplan übernommen.");
+        rows=[]; render(); $("serviceImportFile").value="";
+        window.dispatchEvent(new CustomEvent("juvis:service-import-complete"));
+      } catch(error) { show("Import fehlgeschlagen: "+error.message,true); }
+      finally {button.disabled=false;}
+    });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",setup); else setup();
+})();
