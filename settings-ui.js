@@ -27,7 +27,8 @@
     docs_new: true,
     docs_changed: true,
     awards_new: true,
-    announcements: true
+    announcements: true,
+    birthdays: true
   };
 
   function setStatus(message, error = false) {
