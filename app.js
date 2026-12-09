@@ -41,6 +41,7 @@
     messenger: "Chat",
     polls: "Umfragen",
     members: "Mitglieder",
+    awards: "Auszeichnungen",
     events: "Dienstplan",
     serviceGroups: "Dienstgruppen",
     serviceBook: "Dienstbuch",
@@ -121,6 +122,10 @@
     return hasPermission("events.create") || hasPermission("events.update");
   }
 
+  function canManageAwards() {
+    return hasPermission("members.create");
+  }
+
   function canAddTable(table) {
     const permissions = {
       members: "members.create",
@@ -169,6 +174,7 @@
       polls: hasPermission("polls.view"),
       members: hasPermission("members.view_list") ||
         hasPermission("profile.view_own") || hasPermission("children.view_assigned"),
+      awards: canManageAwards(),
       events: hasPermission("services.view") || hasPermission("events.view") ||
         hasPermission("children.services.view"),
       serviceGroups: hasPermission("events.manage_participants"),
@@ -211,6 +217,7 @@
     home: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>',
     memberPortal: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     members: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    awards: '<path d="m12 3 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L12 3Z"/><path d="M8 16.5 7 22l5-2.5 5 2.5-1-5.5"/>',
     events: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h3M8 17h7"/>',
     serviceGroups: '<path d="M3 7h18M3 12h18M3 17h18"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="10" cy="17" r="2"/>',
     messages: '<path d="M21 11.5a8.5 8.5 0 0 1-9 8.5 9.5 9.5 0 0 1-4-.8L3 21l1.8-4.5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 15h5"/>',
@@ -944,7 +951,7 @@ $("navToggle").addEventListener("click", () => {
     canEditOwnProfile: () => hasPermission("profile.update_own_personal_data"),
     canDeleteMembers: () => hasPermission("members.deactivate"),
     canViewFormerMembers: () => hasPermission("members.view_former"),
-    canManageAwards: () => hasPermission("members.create"),
+    canManageAwards,
     showMessage: msg,
     getMember: memberId => cache.members.find(item => String(item.id) === String(memberId)),
     escapeHtml: esc,
