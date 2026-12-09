@@ -13,8 +13,8 @@
       <article class="service-import-row" data-row="${i}">
         <div class="row row-space-between"><strong>${i+1}. ${esc(r.title)}</strong><span class="status-pill ${r.needsReview?'warning':'success'}">${r.needsReview?'Prüfen':'Erkannt'}</span></div>
         <div class="service-import-grid">
-          <label>Beginn<input type="datetime-local" data-field="starts_at" value="${esc(r.startsAt)}" required></label>
-          <label>Ende<input type="datetime-local" data-field="ends_at" value="${esc(r.endsAt)}" required></label>
+          <label>Beginn<input type="datetime-local" data-field="starts_at" value="${esc(r.starts_at)}" required></label>
+          <label>Ende<input type="datetime-local" data-field="ends_at" value="${esc(r.ends_at)}" required></label>
           <label class="service-import-wide">Bezeichnung<input data-field="title" maxlength="160" value="${esc(r.title)}" required></label>
           <label>Ort<input data-field="location" maxlength="160" value="${esc(r.location)}"></label>
           <label class="service-import-wide">Hinweis / Beschreibung<input data-field="description" maxlength="500" value="${esc(r.description || "")}"></label>
@@ -37,7 +37,7 @@
   }
   function updateCounts(){
     $("serviceImportCount").textContent=rows.length+" erkannte Termine";
-    $("serviceImportReviewCount").textContent=rows.filter(r=>!r.starts_at || !r.ends_at || !r.title).length+" noch unvollständig";
+    $("serviceImportReviewCount").textContent=rows.filter(r=>!r.starts_at || !r.ends_at || !r.title).length+" noch unvollständig";\n    $("serviceImportPublish").disabled=!rows.length || rows.some(r=>!r.starts_at || !r.ends_at || !r.title);
   }
   function setup() {
     const panel=$("serviceImportPanel"), open=$("openServiceImport");
