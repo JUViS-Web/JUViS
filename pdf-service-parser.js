@@ -31,7 +31,7 @@
       for(const item of rawItems){
         let line=lines[lines.length-1];
         if(!line || item.y-line.lastY>8){line={y:item.y,lastY:item.y,items:[]};lines.push(line);}
-        line.lastY=item.y; line.items.push({x:item.x,text:item.text});
+        line.lastY=item.y; line.items.push({x:item.x,y:item.y,text:item.text});
       }
       const ordered = lines.sort((a,b)=>b.y-a.y).map(line=>[line.y,line.items]);
       for (const [,items] of ordered) {
@@ -44,11 +44,12 @@
           continue;
         }
         if (/^(Tag|Monat|Dienstart|Dienstbeginn|Ort)/i.test(full)) continue;
-        const dayText = clean(items.filter(x=>x.x >= .19 && x.x < .27).map(x=>x.text).join(" "));
-        const monthText = clean(items.filter(x=>x.x >= .27 && x.x < .38).map(x=>x.text).join(" "));
-        const titleText = clean(items.filter(x=>x.x >= .37 && x.x < .64).map(x=>x.text).join(" "));
-        const timeText = clean(items.filter(x=>x.x >= .64 && x.x < .74).map(x=>x.text).join(" "));
-        const locationText = clean(items.filter(x=>x.x >= .74).map(x=>x.text).join(" "));
+        const columnText = (min,max) => clean(items.filter(x=>x.x>=min && x.x<max).sort((a,b)=>b.y-a.y || a.x-b.x).map(x=>x.text).join(" "));
+        const dayText = columnText(.19,.27);
+        const monthText = columnText(.27,.36);
+        const titleText = columnText(.36,.64);
+        const timeText = columnText(.64,.74);
+        const locationText = columnText(.74,1.01);
         const detectedMonth = monthNumber(monthText);
         if (detectedMonth != null) month = detectedMonth;
         if (/^20\d{2}$/.test(full)) { year = Number(full); continue; }
