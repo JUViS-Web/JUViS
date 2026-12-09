@@ -5,7 +5,15 @@
   const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const show = (message, error=false) => { const el=$("serviceImportStatus"); if(el){el.textContent=message;el.dataset.error=String(error);} };
   const localDateTime = (date,time) => date && time ? date+"T"+time : "";
-  function addMinutes(value,minutes) { const d=new Date(value); d.setMinutes(d.getMinutes()+minutes); return d.toISOString().slice(0,16); }
+  function addMinutes(value,minutes) {
+    if(!value) return "";
+    const [date,time]=value.split("T");
+    const [year,month,day]=date.split("-").map(Number);
+    const [hour,minute]=time.split(":").map(Number);
+    const d=new Date(year,month-1,day,hour,minute+minutes);
+    const pad=n=>String(n).padStart(2,"0");
+    return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
+  }
   function render() {
     const host=$("serviceImportPreview"); if(!host) return;
     if(!rows.length){host.innerHTML='<p class="muted">Noch keine PDF eingelesen.</p>';return;}
@@ -14,7 +22,7 @@
         <div class="row row-space-between"><strong>${i+1}. ${esc(r.dateLabel || "")} · ${esc(r.title)}</strong><span class="status-pill ${r.needsReview||r.endTimeSuggested?'warning':'success'}">${r.needsReview||r.endTimeSuggested?'Prüfen':'Erkannt'}</span></div>
         <div class="service-import-grid">
           <label>Beginn<input type="datetime-local" data-field="starts_at" value="${esc(r.starts_at)}" required></label>
-          <label>Ende<input type="datetime-local" data-field="ends_at" value="${esc(r.ends_at)}" required><small class="muted">Vorschlag, da die PDF keine Endzeit enthält</small></label>
+          <label>Ende<input type="datetime-local" data-field="ends_at" value="${esc(r.ends_at)}" required><small class="muted">Automatisch 90 Minuten nach Dienstbeginn</small></label>
           <label class="service-import-wide">Bezeichnung<input data-field="title" maxlength="160" value="${esc(r.title)}" required></label>
           <label>Ort<input data-field="location" maxlength="160" value="${esc(r.location)}"></label>
           <label class="service-import-wide">Hinweis / Beschreibung<input data-field="description" maxlength="500" value="${esc(r.description || "")}"></label>
@@ -24,10 +32,11 @@
     host.querySelectorAll("[data-row]").forEach(card=>{
       card.querySelectorAll("[data-field]").forEach(input=>input.addEventListener("input",()=>{
         const row=rows[Number(card.dataset.row)]; row[input.dataset.field]=input.value;
-        if(input.dataset.field==="starts_at" && row.starts_at && !row.ends_at) {
-          row.ends_at=row.endDate && row.endDate!==row.starts_at.slice(0,10)
+        if(input.dataset.field==="starts_at" && row.starts_at) {
+          const endBase=row.endDate && row.endDate!==row.starts_at.slice(0,10)
             ? row.endDate+"T"+row.starts_at.slice(11,16)
-            : addMinutes(row.starts_at,120);
+            : row.starts_at;
+          row.ends_at=addMinutes(endBase,90);
           card.querySelector('[data-field="ends_at"]').value=row.ends_at;
         }
         updateCounts();
@@ -65,7 +74,8 @@
         const parsed=await window.JUVIS_PDF_SERVICE_PARSER.parse(file);
         rows=parsed.map(r=>{
           const startsAt=localDateTime(r.startDate,r.startTime);
-          const endsAt=r.endDate!==r.startDate?localDateTime(r.endDate,r.startTime):(startsAt?addMinutes(startsAt,120):"");
+          const endBase=r.endDate!==r.startDate?localDateTime(r.endDate,r.startTime):startsAt;
+          const endsAt=endBase?addMinutes(endBase,90):"";
           return {title:r.title,dateLabel:r.startDate===r.endDate?r.startDate:r.startDate+" bis "+r.endDate,endDate:r.endDate,starts_at:startsAt,ends_at:endsAt,location:r.location,description:r.endDate!==r.startDate?"Mehrtagestermin bis "+r.endDate:"",needsReview:r.needsReview,endTimeSuggested:true};
         });
         render(); show(rows.length+" Termine erkannt. Bitte alle Einträge prüfen und fehlende Uhrzeiten ergänzen.");
