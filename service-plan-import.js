@@ -91,10 +91,30 @@
         const {data,error}=await db.functions.invoke("admin-import-service-plan",{body:{events:payload,source_file:sourceName}});
         if(error) throw error;
         if(!data?.success) throw new Error(data?.error||"Import wurde nicht bestätigt.");
-        show(data.inserted+" Dienste übernommen"+(data.duplicates?" · "+data.duplicates+" Dubletten übersprungen":"")+".");
+        let pushNotice = "";
+        if (data.inserted > 0) {
+          try {
+            const { data: pushData, error: pushError } = await db.functions.invoke("juvis-send-push", {
+              body: {
+                title: "Neuer Dienstplan verfügbar",
+                body: "Der neue Dienstplan wurde in JUVIS eingetragen. Alle Termine sind jetzt im Kalender sichtbar.",
+                target: { type: "all" },
+                category: "general_message",
+                url: "./?page=calendar"
+              }
+            });
+            if (pushError) throw pushError;
+            if (pushData?.error) throw new Error(pushData.error);
+            pushNotice = " Eine Sammel-Push-Mitteilung wurde versendet.";
+          } catch (pushError) {
+            console.error("JUVIS Dienstplan-Push:", pushError);
+            pushNotice = " Der Dienstplan ist eingetragen, aber die Push-Mitteilung konnte nicht versendet werden.";
+          }
+        }
+        show(data.inserted+" Dienste übernommen"+(data.duplicates?" · "+data.duplicates+" Dubletten übersprungen":"")+"."+pushNotice);
         rows=[]; render(); $("serviceImportFile").value="";
         window.dispatchEvent(new CustomEvent("juvis:service-import-complete"));
-        setTimeout(()=>window.location.reload(),1400);
+        setTimeout(()=>window.location.reload(),1800);
       } catch(error) { show("Import fehlgeschlagen: "+error.message,true); }
       finally {button.disabled=false;}
     });
