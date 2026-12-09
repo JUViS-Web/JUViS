@@ -26,14 +26,14 @@
       const page = await pdf.getPage(pageNo);
       const content = await page.getTextContent();
       const width = page.getViewport({scale:1}).width;
-      const lines = new Map();
-      for (const item of content.items) {
-        if (!item.str || !item.str.trim()) continue;
-        const y = Math.round(item.transform[5] / 2) * 2;
-        if (!lines.has(y)) lines.set(y, []);
-        lines.get(y).push({x:item.transform[4] / width, text:item.str.trim()});
+      const rawItems = content.items.filter(item=>item.str && item.str.trim()).map(item=>({y:item.transform[5],x:item.transform[4]/width,text:item.str.trim()})).sort((a,b)=>a.y-b.y);
+      const lines = [];
+      for(const item of rawItems){
+        let line=lines[lines.length-1];
+        if(!line || item.y-line.lastY>8){line={y:item.y,lastY:item.y,items:[]};lines.push(line);}
+        line.lastY=item.y; line.items.push({x:item.x,text:item.text});
       }
-      const ordered = [...lines.entries()].sort((a,b)=>b[0]-a[0]);
+      const ordered = lines.sort((a,b)=>b.y-a.y).map(line=>[line.y,line.items]);
       for (const [,items] of ordered) {
         items.sort((a,b)=>a.x-b.x);
         const full = clean(items.map(x=>x.text).join(" "));
@@ -44,11 +44,11 @@
           continue;
         }
         if (/^(Tag|Monat|Dienstart|Dienstbeginn|Ort)/i.test(full)) continue;
-        const dayText = clean(items.filter(x=>x.x >= .08 && x.x < .23).map(x=>x.text).join(" "));
-        const monthText = clean(items.filter(x=>x.x >= .23 && x.x < .39).map(x=>x.text).join(" "));
-        const titleText = clean(items.filter(x=>x.x >= .39 && x.x < .70).map(x=>x.text).join(" "));
-        const timeText = clean(items.filter(x=>x.x >= .70 && x.x < .85).map(x=>x.text).join(" "));
-        const locationText = clean(items.filter(x=>x.x >= .85).map(x=>x.text).join(" "));
+        const dayText = clean(items.filter(x=>x.x >= .19 && x.x < .27).map(x=>x.text).join(" "));
+        const monthText = clean(items.filter(x=>x.x >= .27 && x.x < .38).map(x=>x.text).join(" "));
+        const titleText = clean(items.filter(x=>x.x >= .37 && x.x < .64).map(x=>x.text).join(" "));
+        const timeText = clean(items.filter(x=>x.x >= .64 && x.x < .74).map(x=>x.text).join(" "));
+        const locationText = clean(items.filter(x=>x.x >= .74).map(x=>x.text).join(" "));
         const detectedMonth = monthNumber(monthText);
         if (detectedMonth != null) month = detectedMonth;
         if (/^20\d{2}$/.test(full)) { year = Number(full); continue; }
