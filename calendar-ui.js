@@ -24,6 +24,27 @@
   const date = new Date(calendarDate);
   const title = $("calendarTitle");
 
+  const weekendKey = "juvisCalendarHideWeekends";
+  const getHideWeekends = () => {
+    try { return localStorage.getItem(weekendKey) === "true"; }
+    catch (_) { return false; }
+  };
+  if (!$("calendarWeekendToggle")) {
+    container.insertAdjacentHTML("beforebegin", `
+      <label id="calendarWeekendToggle" style="display:flex;align-items:center;gap:9px;margin:10px 0 12px;font-size:13px;color:var(--muted,#999);">
+        <input type="checkbox" id="calendarHideWeekends" style="width:18px;height:18px;margin:0;">
+        Wochenenden ausblenden
+      </label>`);
+  }
+  const weekendToggle = $("calendarHideWeekends");
+  if (weekendToggle) {
+    weekendToggle.checked = getHideWeekends();
+    weekendToggle.onchange = () => {
+      try { localStorage.setItem(weekendKey, String(weekendToggle.checked)); } catch (_) {}
+      options.render?.();
+    };
+  }
+
   const formatDate = value =>
     value.toLocaleDateString("de-DE");
 
@@ -48,7 +69,7 @@
     </details>` : "";
 
   return `
-    <div style="position:relative;height:100%;box-sizing:border-box;margin:0;padding:2px 25px 2px 4px;background:${esc(event.color || "#c62828")};color:white;border-radius:5px;font-size:11px;line-height:12px;overflow:visible;">
+    <div style="position:relative;height:100%;box-sizing:border-box;margin:0;padding:2px 16px 2px 3px;background:${esc(event.color || "#c62828")};color:white;border-radius:5px;font-size:10px;line-height:11px;overflow:hidden;">
       <b style="display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(event.title)}</b>
       <span style="display:block;font-size:10px;white-space:nowrap;">
         ${start.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
@@ -95,31 +116,32 @@
     monday.setDate(date.getDate() - ((date.getDay()+6)%7));
     monday.setHours(0,0,0,0);
 
-    const days = Array.from({length:7},(_,i)=>{
+    const allDays = Array.from({length:7},(_,i)=>{
       const day = new Date(monday);
       day.setDate(monday.getDate()+i);
       return day;
     });
+    const days = getHideWeekends() ? allDays.slice(0,5) : allDays;
 
     title.textContent =
-      `${formatDate(monday)} – ${formatDate(days[6])}`;
+      `${formatDate(monday)} – ${formatDate(days[days.length-1])}`;
 
     container.innerHTML = `
-      <div style="display:grid;grid-template-columns:55px repeat(7,minmax(110px,1fr));overflow-x:auto;">
+      <div style="display:grid;grid-template-columns:42px repeat(${days.length},minmax(0,1fr));width:100%;overflow:hidden;box-sizing:border-box;">
         <div></div>
         ${days.map(day=>`
-          <div style="text-align:center;padding:8px;border-bottom:1px solid #888;">
+          <div style="text-align:center;padding:6px 1px;border-bottom:1px solid #888;min-width:0;font-size:clamp(10px,2.7vw,14px);">
             <b>${day.toLocaleDateString("de-DE",{weekday:"short"})}</b><br>
             ${day.getDate()}.${day.getMonth()+1}.
           </div>
         `).join("")}
         <div>
           ${Array.from({length:18},(_,i)=>`
-            <div style="height:60px;font-size:12px;">${String(i+6).padStart(2,"0")}:00</div>
+            <div style="height:60px;font-size:10px;white-space:nowrap;">${String(i+6).padStart(2,"0")}:00</div>
           `).join("")}
         </div>
         ${days.map(day=>`
-          <div style="position:relative;height:1080px;border-left:1px solid #888;">
+          <div style="position:relative;height:1080px;min-width:0;overflow:hidden;border-left:1px solid #888;">
             ${Array.from({length:18},(_,i)=>`
               <div style="position:absolute;top:${i*60}px;width:100%;border-top:1px solid #ddd;"></div>
             `).join("")}
