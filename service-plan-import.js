@@ -45,12 +45,14 @@
     const panel=$("serviceImportPanel"), open=$("openServiceImport");
     if(!panel || !open || !window.JUVIS_CONFIG || !window.supabase) return;
     db=window.supabase.createClient(window.JUVIS_CONFIG.SUPABASE_URL,window.JUVIS_CONFIG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
-    db.auth.getUser().then(async ({data,error})=>{
-      if(error || !data.user) return;
-      user=data.user;
+    const refreshAdminVisibility = async sessionUser => {
+      user=sessionUser || null;
+      if(!user){open.hidden=true;return;}
       const {data:profile}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
-      if(profile?.role==="admin") open.hidden=false;
-    });
+      open.hidden=profile?.role!=="admin";
+    };
+    db.auth.getUser().then(({data,error})=>{if(!error) refreshAdminVisibility(data.user);});
+    db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>refreshAdminVisibility(session?.user||null),0);});
     open.addEventListener("click",()=>{panel.classList.toggle("hidden");});
     $("serviceImportCancel").addEventListener("click",()=>{panel.classList.add("hidden");});
     $("serviceImportFile").addEventListener("change",async event=>{
@@ -77,9 +79,10 @@
         const {data,error}=await db.functions.invoke("admin-import-service-plan",{body:{events:payload,source_file:sourceName}});
         if(error) throw error;
         if(!data?.success) throw new Error(data?.error||"Import wurde nicht bestätigt.");
-        show(data.inserted+" Dienste wurden erfolgreich in den Dienstplan übernommen.");
+        show(data.inserted+" Dienste übernommen"+(data.duplicates?" · "+data.duplicates+" Dubletten übersprungen":"")+".");
         rows=[]; render(); $("serviceImportFile").value="";
-        window.dispatchEvent(new CustomEvent("juvis:service-import-complete"));\n        setTimeout(()=>window.location.reload(),1400);
+        window.dispatchEvent(new CustomEvent("juvis:service-import-complete"));
+        setTimeout(()=>window.location.reload(),1400);
       } catch(error) { show("Import fehlgeschlagen: "+error.message,true); }
       finally {button.disabled=false;}
     });
