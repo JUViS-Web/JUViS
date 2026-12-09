@@ -256,6 +256,14 @@
     $("calendarPrevious")?.addEventListener("click", () => changeDate(-1));
     $("calendarNext")?.addEventListener("click", () => changeDate(1));
 
+    const todayButton = $("calendarToday");
+    if (todayButton) {
+      todayButton.onclick = () => {
+        options.setCalendarDate(new Date());
+        options.render();
+      };
+    }
+
     document.querySelectorAll("[data-calendar-mode]").forEach(button => {
       button.onclick = () => {
         options.setCalendarMode(button.dataset.calendarMode);
