@@ -61,6 +61,7 @@
     <button data-page="home" class="active"><span class="nav-icon">▦</span><span class="nav-label">Übersicht</span></button>
     <button data-page="memberPortal"><span class="nav-icon">♙</span><span class="nav-label">Mein Bereich</span></button>
     <button data-page="members"><span class="nav-icon">♙</span><span class="nav-label">Mitglieder</span></button>
+    <button data-page="awards"><span class="nav-icon">★</span><span class="nav-label">Auszeichnungen</span></button>
     <button data-page="events"><span class="nav-icon">▣</span><span class="nav-label">Dienstplan</span></button>
     <button data-page="serviceGroups" id="serviceGroupsNav" class="hidden"><span class="nav-icon">▤</span><span class="nav-label">Dienstgruppen</span></button>
     <button data-page="messenger"><span class="nav-icon">▣</span><span class="nav-label">Chat</span></button>
@@ -412,34 +413,31 @@
     </button>
   </div>
 
+</section>
+
+<section id="awards" class="page hidden">
   <div class="panel">
     <h2>Auszeichnung hinzufügen</h2>
-
     <form id="awardForm">
-      <label>Mitglied auswählen</label>
+      <label for="awardMember">Mitglied auswählen</label>
       <select name="member_id" id="awardMember" required>
         <option value="">Mitglied auswählen …</option>
       </select>
-
-      <label>Bezeichnung der Auszeichnung</label>
-      <input name="title" required placeholder="z. B. Jugendflamme Stufe 1">
-
-      <label>Verleihungsdatum</label>
-      <input name="awarded_on" type="date">
-
-      <label>Notiz (optional)</label>
-      <textarea name="notes" rows="2"></textarea>
-
+      <label for="awardTitle">Bezeichnung der Auszeichnung</label>
+      <input id="awardTitle" name="title" required placeholder="z. B. Jugendflamme Stufe 1">
+      <label for="awardDate">Verleihungsdatum</label>
+      <input id="awardDate" name="awarded_on" type="date">
+      <label for="awardNotes">Notiz (optional)</label>
+      <textarea id="awardNotes" name="notes" rows="2"></textarea>
       <button type="submit">Auszeichnung speichern</button>
     </form>
   </div>
-
   <div class="panel">
     <h2>Auszeichnungen der Mitglieder</h2>
     <div id="awardList"></div>
   </div>
-
 </section>
+
 <section id="serviceGroups" class="page hidden">
   <div class="panel">
     <h2>Dienstgruppen</h2>
