@@ -5,7 +5,6 @@
   let canEditOwnProfile = () => false;
   let canDeleteMembers = () => false;
   let canViewFormerMembers = () => false;
-  let canManageAwards = () => false;
   let showMessage = () => {};
   let getMember = () => null;
   let escapeHtml = value => String(value ?? "");
@@ -272,12 +271,8 @@
     const activeQuery = String(activeSearch || "").toLowerCase();
     const addButton = document.getElementById("addMemberButton");
     const formerButton = document.getElementById("showFormerMembersButton");
-    const awardsForm = document.getElementById("awardForm")?.closest(".panel");
-    const awardList = document.getElementById("awardList")?.closest(".panel");
     if (addButton) addButton.hidden = !canCreateMembers();
     if (formerButton) formerButton.hidden = !canViewFormerMembers();
-    if (awardsForm) awardsForm.hidden = !canManageAwards();
-    if (awardList) awardList.hidden = !canManageAwards();
 
     // Die Datenbank liefert bei Mitgliedern und Erziehungsberechtigten bereits
     // ausschließlich das eigene Profil bzw. verknüpfte Kinderprofile zurück.
@@ -351,7 +346,6 @@
     canEditOwnProfile = options.canEditOwnProfile || (() => false);
     canDeleteMembers = options.canDeleteMembers || (() => false);
     canViewFormerMembers = options.canViewFormerMembers || (() => false);
-    canManageAwards = options.canManageAwards || (() => false);
     showMessage = options.showMessage || (() => {});
     getMember = options.getMember || (() => null);
     escapeHtml = options.escapeHtml || (value => String(value ?? ""));
