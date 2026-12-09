@@ -41,7 +41,7 @@
     weekendToggle.checked = getHideWeekends();
     weekendToggle.onchange = () => {
       try { localStorage.setItem(weekendKey, String(weekendToggle.checked)); } catch (_) {}
-      options.render?.();
+      window.JUVIS_CALENDAR_REFRESH?.();
     };
   }
 
@@ -212,6 +212,7 @@
 
 
   function bindNavigation(options = {}) {
+    window.JUVIS_CALENDAR_REFRESH = options.render;
     const $ = id => document.getElementById(id);
 
     const addButton = $("addEventButton");
