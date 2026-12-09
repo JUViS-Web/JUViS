@@ -54,7 +54,7 @@
     ? new Date(event.ends_at)
     : new Date(start.getTime() + 2 * 60 * 60 * 1000);
 
-  const actions = showActions() ? `
+  const actions = event.type !== "birthday" && showActions() ? `
     <details style="position:absolute;right:3px;top:2px;z-index:20;">
       <summary aria-label="Weitere Aktionen" style="cursor:pointer;list-style:none;font-size:19px;font-weight:bold;line-height:18px;padding:0 3px;">…</summary>
       <div style="position:absolute;right:0;top:100%;min-width:145px;padding:6px;background:#222;border:1px solid #666;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:5px;">
@@ -72,9 +72,7 @@
     <div style="position:relative;height:100%;box-sizing:border-box;margin:0;padding:2px 16px 2px 3px;background:${esc(event.color || "#c62828")};color:white;border-radius:5px;font-size:10px;line-height:11px;overflow:hidden;">
       <b style="display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(event.title)}</b>
       <span style="display:block;font-size:10px;white-space:nowrap;">
-        ${start.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
-        –
-        ${end.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
+        ${event.type === "birthday" ? "Geburtstag" : start.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}) + " – " + end.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
       </span>
       ${canViewRegistrations() ? (() => { const rows = getRegistrations().filter(row => row.event_id === event.id); const registered = rows.filter(row => row.status === "registered").length; const declined = rows.filter(row => row.status === "declined").length; return `<span style="display:block;font-size:9px;white-space:nowrap;">${registered} angemeldet · ${declined} abgemeldet</span>`; })() : ""}
       ${actions}
@@ -194,7 +192,7 @@
               ${dayEvents.map(event=>`
                 <div style="background:${esc(event.color || "#c62828")};color:white;border-radius:3px;padding:3px;margin-top:3px;font-size:11px;">
   <b>${esc(event.title)}</b>
-  ${admin() ? `
+  ${admin() && event.type !== "birthday" ? `
     <div style="margin-top:3px;">
       <button type="button" data-edit-event="${esc(event.id)}">Bearbeiten</button>
       ${removeButton("events", event.id)}
