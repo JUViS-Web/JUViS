@@ -19,6 +19,7 @@
   
   const cache = {
   members: [],
+  birthdays: [],
   events: [],
   exercises: [],
   clothing: [],
@@ -457,9 +458,48 @@ window.JUVIS_CLOTHING_UI.updateMemberSelect();
   let calendarMode = "week";
 let calendarDate = new Date();
 
+function getCalendarBirthdays() {
+  const base = new Date(calendarDate);
+  let rangeStart, rangeEnd;
+  if (calendarMode === "day") {
+    rangeStart = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+    rangeEnd = new Date(rangeStart);
+    rangeEnd.setDate(rangeEnd.getDate() + 1);
+  } else if (calendarMode === "week") {
+    rangeStart = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+    rangeStart.setDate(rangeStart.getDate() - ((rangeStart.getDay() + 6) % 7));
+    rangeEnd = new Date(rangeStart);
+    rangeEnd.setDate(rangeEnd.getDate() + 7);
+  } else {
+    rangeStart = new Date(base.getFullYear(), base.getMonth(), 1);
+    rangeEnd = new Date(base.getFullYear(), base.getMonth() + 1, 1);
+  }
+
+  const result = [];
+  for (const member of cache.birthdays || []) {
+    const month = Number(member.birth_month);
+    const day = Number(member.birth_day);
+    if (!month || !day) continue;
+    for (let year = rangeStart.getFullYear(); year <= rangeEnd.getFullYear(); year++) {
+      const lastDay = new Date(year, month, 0).getDate();
+      const birthday = new Date(year, month - 1, Math.min(day, lastDay), 6, 0, 0);
+      if (birthday < rangeStart || birthday >= rangeEnd) continue;
+      result.push({
+        id: "birthday-" + member.member_id + "-" + year,
+        title: "🎂 " + member.first_name + " " + member.last_name,
+        starts_at: birthday.toISOString(),
+        ends_at: new Date(birthday.getTime() + 30 * 60 * 1000).toISOString(),
+        color: "#7952a8",
+        type: "birthday"
+      });
+    }
+  }
+  return result;
+}
+
 function renderCalendar() {
   window.JUVIS_CALENDAR_UI.render({
-    getEvents: () => cache.events,
+    getEvents: () => [...cache.events, ...getCalendarBirthdays()],
     calendarDate,
     calendarMode,
     canManage: canManageEvents,
