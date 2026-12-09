@@ -43,6 +43,16 @@
         db("documents")
       ]);
 
+      try {
+        const { data: birthdays, error: birthdayError } = await getSupabase()
+          .rpc("juvis_get_calendar_birthdays");
+        if (birthdayError) throw birthdayError;
+        cache.birthdays = birthdays || [];
+      } catch (birthdayError) {
+        cache.birthdays = [];
+        console.error("Geburtstage konnten nicht geladen werden:", birthdayError);
+      }
+
       cache.eventParticipants = await db("event_participants");
       cache.eventRegistrations = await db("event_registrations");
 
