@@ -25,7 +25,9 @@
       card.querySelectorAll("[data-field]").forEach(input=>input.addEventListener("input",()=>{
         const row=rows[Number(card.dataset.row)]; row[input.dataset.field]=input.value;
         if(input.dataset.field==="starts_at" && row.starts_at && !row.ends_at) {
-          row.ends_at=addMinutes(row.starts_at,120);
+          row.ends_at=row.endDate && row.endDate!==row.starts_at.slice(0,10)
+            ? row.endDate+"T"+row.starts_at.slice(11,16)
+            : addMinutes(row.starts_at,120);
           card.querySelector('[data-field="ends_at"]').value=row.ends_at;
         }
         updateCounts();
@@ -64,7 +66,7 @@
         rows=parsed.map(r=>{
           const startsAt=localDateTime(r.startDate,r.startTime);
           const endsAt=r.endDate!==r.startDate?localDateTime(r.endDate,r.startTime):(startsAt?addMinutes(startsAt,120):"");
-          return {title:r.title,dateLabel:r.startDate===r.endDate?r.startDate:r.startDate+" bis "+r.endDate,starts_at:startsAt,ends_at:endsAt,location:r.location,description:r.endDate!==r.startDate?"Mehrtagestermin bis "+r.endDate:"",needsReview:r.needsReview};
+          return {title:r.title,dateLabel:r.startDate===r.endDate?r.startDate:r.startDate+" bis "+r.endDate,endDate:r.endDate,starts_at:startsAt,ends_at:endsAt,location:r.location,description:r.endDate!==r.startDate?"Mehrtagestermin bis "+r.endDate:"",needsReview:r.needsReview};
         });
         render(); show(rows.length+" Termine erkannt. Bitte alle Einträge prüfen und fehlende Uhrzeiten ergänzen.");
       } catch(error) { show("PDF konnte nicht gelesen werden: "+error.message,true); }
