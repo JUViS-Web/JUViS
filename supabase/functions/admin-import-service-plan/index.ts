@@ -27,8 +27,14 @@ Deno.serve(async req => {
       return json({success:false,error:"Mindestens ein Termin enthält ungültige Angaben."},400);
     }
   }
-  const inserts=events.map((event:any)=>({...event,created_by:user.id}));
+  const starts=[...new Set(events.map((event:any)=>event.starts_at))];
+  const {data:existing,error:lookupError}=await adminDb.from("events").select("title,starts_at").in("starts_at",starts);
+  if(lookupError) return json({success:false,error:"Dublettenprüfung fehlgeschlagen: "+lookupError.message},400);
+  const keys=new Set((existing||[]).map((event:any)=>event.title+"|"+new Date(event.starts_at).toISOString()));
+  const unique=events.filter((event:any)=>!keys.has(event.title.trim()+"|"+new Date(event.starts_at).toISOString()));
+  if(!unique.length) return json({success:true,inserted:0,duplicates:events.length,source_file:String(body?.source_file||"").slice(0,180)});
+  const inserts=unique.map((event:any)=>({...event,created_by:user.id}));
   const {data,error}=await adminDb.from("events").insert(inserts).select("id");
   if(error) return json({success:false,error:"Dienste konnten nicht gespeichert werden: "+error.message},400);
-  return json({success:true,inserted:data?.length||0,source_file:String(body?.source_file||"").slice(0,180)});
+  return json({success:true,inserted:data?.length||0,duplicates:events.length-unique.length,source_file:String(body?.source_file||"").slice(0,180)});
 });
