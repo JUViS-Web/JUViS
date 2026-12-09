@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="settings.css">
 <link rel="stylesheet" href="pager.css?v=pager-20261207-1">
 <link rel="stylesheet" href="dienstgruppen.css?v=service-groups-20261205-5">
-</head>
+<style>\n.service-import-row{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--panel)}.service-import-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}.service-import-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.service-import-grid input{width:100%;min-width:0}.service-import-wide{grid-column:1/-1}.status-pill.warning{background:rgba(210,145,35,.18);color:#c28a24}#serviceImportStatus[data-error="true"]{color:var(--danger,#d33)}@media(max-width:520px){.service-import-grid{grid-template-columns:1fr}.service-import-wide{grid-column:auto}}\n</style></head>
 <body>
 <div id="authView" class="app auth">
  <div class="top"><img class="logo" src="juvis-logo.png" alt="JUVIS-Logo"><div><div class="brand">JUVIS</div><div class="sub">JUGENDFEUERWEHR · VERWALTUNG</div></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Darstellung wechseln">Dark Mode</button></div>
@@ -473,7 +473,7 @@
   <div class="panel">
     <div class="row calendar-heading">
   <h2>Dienstplan</h2>
-  <button type="button" id="addEventButton" aria-label="Neuen Dienst erstellen">＋</button>
+  <div class="row"><button type="button" id="openServiceImport" class="secondary" hidden>PDF importieren</button><button type="button" id="addEventButton" aria-label="Neuen Dienst erstellen">＋</button></div>
 </div>
 
 <div class="row calendar-navigation">
@@ -482,6 +482,14 @@
   <button type="button" id="calendarNext" aria-label="Nächster Zeitraum">›</button>
 </div>
 
+<div class="panel hidden" id="serviceImportPanel">
+  <div class="row row-space-between"><div><h2>Dienstplan aus PDF importieren</h2><p class="muted tiny">Nur Administratoren können einen Jahresdienstplan einlesen und veröffentlichen.</p></div><button type="button" class="secondary" id="serviceImportCancel">Schließen</button></div>
+  <label for="serviceImportFile">Jahresdienstplan (PDF)</label><input id="serviceImportFile" type="file" accept="application/pdf,.pdf">
+  <p id="serviceImportStatus" class="muted" aria-live="polite"></p>
+  <div class="row row-space-between"><strong id="serviceImportCount">0 erkannte Termine</strong><span class="muted tiny" id="serviceImportReviewCount">0 noch unvollständig</span></div>
+  <div id="serviceImportPreview"><p class="muted">Noch keine PDF eingelesen.</p></div>
+  <button type="button" id="serviceImportPublish" disabled>Alle geprüften Termine freigeben und importieren</button>
+</div>
 <div class="row calendar-modes" role="group" aria-label="Kalenderansicht">
   <button type="button" data-calendar-mode="day">Tag</button>
   <button type="button" data-calendar-mode="week" class="primary">Woche</button>
@@ -1265,7 +1273,7 @@
 <nav id="mobileTabbar" class="mobile-tabbar" aria-label="Hauptnavigation"></nav>
 <div class="foot">JUVIS · Zugang nur für autorisierte Nutzer · <a href="./support/">Support</a></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>\n<script>if(window.pdfjsLib){window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}</script>
 <script src="https://unpkg.com/html5-qrcode"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="theme.js"></script>
@@ -1281,7 +1289,7 @@
   <script src="fegedienst-ui.js"></script>
 <script src="fegedienst-actions.js"></script>
   <script src="dienstgruppen-ui.js?v=service-groups-20261205-5"></script>
-  <script src="calendar-ui.js?v=week-grid-20261209-1"></script>
+  <script src="calendar-ui.js?v=week-grid-20261209-1"></script>\n<script src="pdf-service-parser.js?v=20261209-1"></script>\n<script src="service-plan-import.js?v=20261209-1"></script>
   <script src="attendance-ui.js?v=event-decline-reason-20261206-2"></script>
   <script src="absences-ui.js?v=personal-absences-20261206-1"></script>
   <script src="service-book-ui.js?v=roles-20261205-2"></script>
