@@ -4,17 +4,17 @@
   let db = null, user = null, rows = [], sourceName = "";
   const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const show = (message, error=false) => { const el=$("serviceImportStatus"); if(el){el.textContent=message;el.dataset.error=String(error);} };
-  const localDateTime = (date,time) => date ? date+"T"+(time || "18:00") : "";
+  const localDateTime = (date,time) => date && time ? date+"T"+time : "";
   function addMinutes(value,minutes) { const d=new Date(value); d.setMinutes(d.getMinutes()+minutes); return d.toISOString().slice(0,16); }
   function render() {
     const host=$("serviceImportPreview"); if(!host) return;
     if(!rows.length){host.innerHTML='<p class="muted">Noch keine PDF eingelesen.</p>';return;}
     host.innerHTML = rows.map((r,i)=>`
       <article class="service-import-row" data-row="${i}">
-        <div class="row row-space-between"><strong>${i+1}. ${esc(r.dateLabel || "")} · ${esc(r.title)}</strong><span class="status-pill ${r.needsReview?'warning':'success'}">${r.needsReview?'Prüfen':'Erkannt'}</span></div>
+        <div class="row row-space-between"><strong>${i+1}. ${esc(r.dateLabel || "")} · ${esc(r.title)}</strong><span class="status-pill ${r.needsReview||r.endTimeSuggested?'warning':'success'}">${r.needsReview||r.endTimeSuggested?'Prüfen':'Erkannt'}</span></div>
         <div class="service-import-grid">
           <label>Beginn<input type="datetime-local" data-field="starts_at" value="${esc(r.starts_at)}" required></label>
-          <label>Ende<input type="datetime-local" data-field="ends_at" value="${esc(r.ends_at)}" required></label>
+          <label>Ende<input type="datetime-local" data-field="ends_at" value="${esc(r.ends_at)}" required><small class="muted">Vorschlag, da die PDF keine Endzeit enthält</small></label>
           <label class="service-import-wide">Bezeichnung<input data-field="title" maxlength="160" value="${esc(r.title)}" required></label>
           <label>Ort<input data-field="location" maxlength="160" value="${esc(r.location)}"></label>
           <label class="service-import-wide">Hinweis / Beschreibung<input data-field="description" maxlength="500" value="${esc(r.description || "")}"></label>
@@ -66,7 +66,7 @@
         rows=parsed.map(r=>{
           const startsAt=localDateTime(r.startDate,r.startTime);
           const endsAt=r.endDate!==r.startDate?localDateTime(r.endDate,r.startTime):(startsAt?addMinutes(startsAt,120):"");
-          return {title:r.title,dateLabel:r.startDate===r.endDate?r.startDate:r.startDate+" bis "+r.endDate,endDate:r.endDate,starts_at:startsAt,ends_at:endsAt,location:r.location,description:r.endDate!==r.startDate?"Mehrtagestermin bis "+r.endDate:"",needsReview:r.needsReview};
+          return {title:r.title,dateLabel:r.startDate===r.endDate?r.startDate:r.startDate+" bis "+r.endDate,endDate:r.endDate,starts_at:startsAt,ends_at:endsAt,location:r.location,description:r.endDate!==r.startDate?"Mehrtagestermin bis "+r.endDate:"",needsReview:r.needsReview,endTimeSuggested:true};
         });
         render(); show(rows.length+" Termine erkannt. Bitte alle Einträge prüfen und fehlende Uhrzeiten ergänzen.");
       } catch(error) { show("PDF konnte nicht gelesen werden: "+error.message,true); }
