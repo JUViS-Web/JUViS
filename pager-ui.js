@@ -224,7 +224,7 @@
   }
 
   async function closeAlarm(alarmId) {
-    if (!window.confirm("Diesen Pager-Alarm wirklich abschließen?")) return;
+    if (!await window.JF_DIALOG.confirm("Diesen Pager-Alarm wirklich abschließen?")) return;
     try {
       const { error } = await sb.rpc("juvis_close_pager_alarm", { p_alarm_id: alarmId });
       if (error) throw error;
