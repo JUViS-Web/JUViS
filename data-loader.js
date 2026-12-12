@@ -54,22 +54,16 @@
       ["Dienst-Anmeldungen", async () => { cache.eventRegistrations = await db("event_registrations"); }],
       ["Dienstgruppen", async () => {
         if (!canManageServiceGroups()) return;
-        const [groups, groupMembers] = await Promise.all([
-          db("service_groups"), db("service_group_members")
-        ]);
-        cache.serviceGroups = groups;
-        cache.serviceGroupMembers = groupMembers;
+        cache.serviceGroups = await db("service_groups");
+        cache.serviceGroupMembers = await db("service_group_members");
       }],
       ["Anwesenheit", async () => {
         if (canViewAttendance()) cache.attendance = await db("attendance");
       }],
       ["Fegedienst", async () => {
         if (!canManageFegedienst()) return;
-        const [records, members] = await Promise.all([
-          db("fegedienst_records"), db("fegedienst_members")
-        ]);
-        cache.fegedienstRecords = records;
-        cache.fegedienstMembers = members;
+        cache.fegedienstRecords = await db("fegedienst_records");
+        cache.fegedienstMembers = await db("fegedienst_members");
       }],
       ["Auszeichnungen", async () => { cache.awards = await db("member_awards"); }]
     ];
