@@ -25,6 +25,92 @@
     }
   });
 
+  // Navigation früh registrieren: optionale Modul-Initialisierungen dürfen
+  // die Menübedienung nicht durch einen vorherigen JavaScript-Fehler blockieren.
+  // Navigation
+  $("logout").onclick = async () => {
+    if (!sb) return;
+
+    const { error } = await sb.auth.signOut();
+
+    if (error) {
+      msg("Abmelden fehlgeschlagen: " + error.message);
+    }
+  };
+
+
+$("nav").onclick = event => {
+  const button = event.target.closest("[data-page]");
+
+  if (button) {
+    showPage(button.dataset.page);
+    $("appLayout").classList.remove("nav-open");
+    $("mobileMoreButton")?.setAttribute("aria-expanded", "false");
+  }
+};
+
+$("mobileTabbar")?.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+
+  if (button.id === "mobileMoreButton") {
+    const open = $("appLayout").classList.toggle("nav-open");
+    button.setAttribute("aria-expanded", String(open));
+    return;
+  }
+
+  if (button.dataset.page) showPage(button.dataset.page);
+});
+
+// Dienstbuch direkt aus dem Kalender öffnen
+const calendarView = $("calendarView");
+
+if (calendarView) {
+  calendarView.addEventListener("click", event => {
+    const button = event.target.closest("[data-open-service-book]");
+    if (!button) return;
+
+    window.currentServiceBookEventId =
+      button.dataset.openServiceBook;
+
+    showPage("serviceBook");
+    renderServiceBook();
+  });
+}
+
+
+$("mobileNavClose").addEventListener("click", () => {
+  $("appLayout").classList.remove("nav-open");
+  $("mobileMoreButton")?.setAttribute("aria-expanded", "false");
+});
+
+$("navToggle").addEventListener("click", () => {
+  const layout = $("appLayout");
+  const mobile = window.matchMedia("(max-width: 720px)").matches;
+
+  if (mobile) {
+    const open = layout.classList.toggle("nav-open");
+
+    $("navToggle").setAttribute("aria-expanded", String(open));
+    $("navToggle").setAttribute(
+      "aria-label",
+      open ? "Navigationsmenü schließen" : "Navigationsmenü öffnen"
+    );
+    $("navToggle").textContent = open ? "✕ Menü schließen" : "☰ Menü";
+  } else {
+    const collapsed = layout.classList.toggle("nav-collapsed");
+
+    $("navToggle").setAttribute("aria-expanded", String(!collapsed));
+    $("navToggle").setAttribute(
+      "aria-label",
+      collapsed ? "Navigation ausklappen" : "Navigation einklappen"
+    );
+    $("navToggle").textContent = collapsed ? "☰" : "☰ Menü";
+  }
+});
+
+
+
 
   
   let sb = null;
@@ -883,88 +969,6 @@ async function boot() {
 // Supabase wurde bereits am Anfang der App initialisiert.
 
   // Login-Handler sind am Anfang der Datei registriert.
-
-  // Navigation
-  $("logout").onclick = async () => {
-    if (!sb) return;
-
-    const { error } = await sb.auth.signOut();
-
-    if (error) {
-      msg("Abmelden fehlgeschlagen: " + error.message);
-    }
-  };
-
-
-$("nav").onclick = event => {
-  const button = event.target.closest("[data-page]");
-
-  if (button) {
-    showPage(button.dataset.page);
-    $("appLayout").classList.remove("nav-open");
-    $("mobileMoreButton")?.setAttribute("aria-expanded", "false");
-  }
-};
-
-$("mobileTabbar")?.addEventListener("click", event => {
-  const button = event.target.closest("button");
-  if (!button) return;
-
-  if (button.id === "mobileMoreButton") {
-    const open = $("appLayout").classList.toggle("nav-open");
-    button.setAttribute("aria-expanded", String(open));
-    return;
-  }
-
-  if (button.dataset.page) showPage(button.dataset.page);
-});
-
-// Dienstbuch direkt aus dem Kalender öffnen
-const calendarView = $("calendarView");
-
-if (calendarView) {
-  calendarView.addEventListener("click", event => {
-    const button = event.target.closest("[data-open-service-book]");
-    if (!button) return;
-
-    window.currentServiceBookEventId =
-      button.dataset.openServiceBook;
-
-    showPage("serviceBook");
-    renderServiceBook();
-  });
-}
-
-
-$("mobileNavClose").addEventListener("click", () => {
-  $("appLayout").classList.remove("nav-open");
-  $("mobileMoreButton")?.setAttribute("aria-expanded", "false");
-});
-
-$("navToggle").addEventListener("click", () => {
-  const layout = $("appLayout");
-  const mobile = window.matchMedia("(max-width: 720px)").matches;
-
-  if (mobile) {
-    const open = layout.classList.toggle("nav-open");
-
-    $("navToggle").setAttribute("aria-expanded", String(open));
-    $("navToggle").setAttribute(
-      "aria-label",
-      open ? "Navigationsmenü schließen" : "Navigationsmenü öffnen"
-    );
-    $("navToggle").textContent = open ? "✕ Menü schließen" : "☰ Menü";
-  } else {
-    const collapsed = layout.classList.toggle("nav-collapsed");
-
-    $("navToggle").setAttribute("aria-expanded", String(!collapsed));
-    $("navToggle").setAttribute(
-      "aria-label",
-      collapsed ? "Navigation ausklappen" : "Navigation einklappen"
-    );
-    $("navToggle").textContent = collapsed ? "☰" : "☰ Menü";
-  }
-});
 
 
 
