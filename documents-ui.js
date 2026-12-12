@@ -43,7 +43,7 @@
       if (!canUpload()) return;
       const data = Object.fromEntries(new FormData(form).entries());
       if (!getAllowedAudiences().includes(data.audience)) {
-        alert("Für diese Dokumentensichtbarkeit fehlt die Berechtigung.");
+        window.JF_DIALOG.alert("Für diese Dokumentensichtbarkeit fehlt die Berechtigung.");
         return;
       }
       let url = (data.url || "").trim();
