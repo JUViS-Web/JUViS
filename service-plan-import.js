@@ -54,8 +54,9 @@
   }
   function setup() {
     const panel=$("serviceImportPanel"), open=$("openServiceImport");
-    if(!panel || !open || !window.JUVIS_CONFIG || !window.supabase) return;
-    db=window.supabase.createClient(window.JUVIS_CONFIG.SUPABASE_URL,window.JUVIS_CONFIG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+    if(!panel || !open) return;
+    db=window.JUVIS_SUPABASE_CLIENT;
+    if(!db) return;
     const refreshAdminVisibility = async sessionUser => {
       user=sessionUser || null;
       if(!user){open.hidden=true;return;}
@@ -119,5 +120,9 @@
       finally {button.disabled=false;}
     });
   }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",setup); else setup();
+  function waitForSharedClient() {
+    if (window.JUVIS_SUPABASE_CLIENT) setup();
+    else window.addEventListener("juvis:supabase-ready", setup, { once: true });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",waitForSharedClient,{once:true}); else waitForSharedClient();
 })();
