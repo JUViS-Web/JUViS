@@ -38,14 +38,8 @@
     const cache = getCache();
     const failures = [];
 
-    // Vorhandene Werte zurücksetzen, damit fehlgeschlagene Abrufe keine
-    // veralteten Datensätze anzeigen.
-    for (const key of [
-      "members", "events", "exercises", "clothing", "docs", "birthdays",
-      "eventParticipants", "eventRegistrations", "serviceGroups",
-      "serviceGroupMembers", "attendance", "fegedienstRecords",
-      "fegedienstMembers", "awards"
-    ]) cache[key] = [];
+    // Bereits geladene Daten bleiben sichtbar, bis ein neuer Abruf erfolgreich
+    // abgeschlossen ist. Ein einzelner Timeout darf nicht alle Ansichten leeren.
 
     const tasks = [
       ["Mitglieder", async () => { cache.members = await db("members"); }],
