@@ -624,7 +624,7 @@ function getCalendarBirthdays() {
 }
 
 function renderCalendar() {
-  window.JUVIS_CALENDAR_UI.render({
+  window.JUVIS_CALENDAR_UI?.render({
     getEvents: () => [...cache.events, ...getCalendarBirthdays()],
     calendarDate,
     calendarMode,
@@ -640,7 +640,7 @@ function renderCalendar() {
 
 
   
-  window.JUVIS_CALENDAR_UI.bindNavigation({
+  window.JUVIS_CALENDAR_UI?.bindNavigation({
   getCalendarDate: () => calendarDate,
   setCalendarDate: value => { calendarDate = value; },
   getCalendarMode: () => calendarMode,
