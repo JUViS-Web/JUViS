@@ -273,8 +273,10 @@
     if (initialized) return;
     initialized = true;
     ensurePanel();
-    db.auth.onAuthStateChange((_event, session) => {
-      setTimeout(() => handleSession(session), 0);
+    db.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+        setTimeout(() => handleSession(session), 0);
+      }
     });
     db.auth.getSession().then(({ data, error }) => {
       if (error) throw error;
