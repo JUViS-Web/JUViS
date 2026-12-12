@@ -528,6 +528,17 @@ function renderCalendar() {
   getCalendarMode: () => calendarMode,
   setCalendarMode: value => { calendarMode = value; },
   canCreate: () => hasPermission("events.create"),
+  getEvents: () => [...cache.events, ...getCalendarBirthdays()],
+  canOpenServiceBook: () => hasPermission("attendance.view_all"),
+  canEdit: () => hasPermission("events.update"),
+  canDelete: () => hasPermission("events.delete"),
+  canCancel: () => hasPermission("services.cancel"),
+  getSupabase: () => sb,
+  getUserId: () => user?.id,
+  reload: load,
+  showMessage: msg,
+  showPage,
+  renderServiceBook,
   render: renderCalendar
 });
 
