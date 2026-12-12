@@ -232,7 +232,7 @@
           </div>
         </dialog>`);
       dialog = $("calendarEventDialog");
-      dialog.addEventListener("click", event => {
+      dialog.addEventListener("click", async event => {
         if (event.target === dialog || event.target.closest("[data-close-event-dialog]")) dialog.close();
         const action = event.target.closest("[data-event-action]")?.dataset.eventAction;
         if (!action) return;
