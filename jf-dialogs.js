@@ -6,7 +6,7 @@
   function ensureRoot() {
     let root = document.getElementById("jfDialogRoot");
     if (root) return root;
-    root = document.createElement("div");
+    root = document.createElement("dialog");
     root.id = "jfDialogRoot";
     root.className = "jf-dialog-root";
     root.setAttribute("aria-live", "polite");
@@ -36,6 +36,7 @@
       const finish = value => {
         if (active !== finish) return;
         active = null;
+        if (root.open) root.close();
         root.innerHTML = "";
         document.removeEventListener("keydown", onKey);
         resolve(value);
@@ -52,6 +53,7 @@
         if (event.target === event.currentTarget && (confirm || prompt)) finish(confirm ? false : null);
       });
       document.addEventListener("keydown", onKey);
+      root.showModal();
       (input || root.querySelector("[data-dialog-ok]")).focus();
     });
     const result = queue.then(run, run);
