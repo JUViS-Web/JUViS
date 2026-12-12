@@ -24,7 +24,7 @@
           showMessage("Nur Betreuer und Administratoren dürfen Einträge löschen.");
           return;
         }
-        if (!confirm("Eintrag wirklich löschen?")) return;
+        if (!await window.JF_DIALOG.confirm("Eintrag wirklich löschen?")) return;
         button.disabled = true;
         try {
           const { error } = await getSupabase()
