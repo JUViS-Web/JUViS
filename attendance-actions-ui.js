@@ -82,7 +82,7 @@
           if (!canRequestCorrection()) {
             throw new Error("Ein bestehender Eintrag darf nicht direkt geändert werden.");
           }
-          const note = prompt("Begründung für die gewünschte Korrektur (optional):", "");
+          const note = await window.JF_DIALOG.prompt("Begründung für die gewünschte Korrektur (optional):", "");
           if (note === null) continue;
           const { error } = await getSupabase().from("attendance_correction_requests").insert({
             event_id: eventId,
