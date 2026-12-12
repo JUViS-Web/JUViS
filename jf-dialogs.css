@@ -1,0 +1,18 @@
+/* Einheitliche JF-DIGITAL-Dialoge */
+.jf-dialog-root:empty{display:none}
+.jf-dialog-root{position:fixed;inset:0;z-index:100000}
+.jf-dialog-backdrop{position:absolute;inset:0;display:grid;place-items:center;padding:22px;background:rgba(0,0,0,.58);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);animation:jfDialogFade .16s ease}
+.jf-dialog{width:min(100%,420px);padding:25px;border:1px solid var(--line);border-radius:24px;background:var(--panel2);color:var(--text);box-shadow:0 24px 80px rgba(0,0,0,.34);animation:jfDialogIn .18s ease}
+.jf-dialog-mark{width:38px;height:4px;border-radius:8px;background:var(--red);margin:0 0 20px}
+.jf-dialog h2{margin:0 0 10px;font-size:19px;font-weight:800;letter-spacing:-.3px}
+.jf-dialog p{margin:0;color:var(--muted);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.jf-dialog-input{display:block;width:100%;margin:16px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--text);font:inherit;resize:vertical;min-height:84px}
+.jf-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:24px}
+.jf-dialog-actions button{min-width:100px;min-height:43px;padding:10px 16px;border-radius:13px;font-size:13px;font-weight:700}
+.jf-dialog-actions .jf-dialog-cancel{background:transparent;color:var(--text);border:1px solid var(--line)}
+.jf-dialog-actions .jf-dialog-primary{background:var(--red);color:#fff}
+.jf-dialog-actions .jf-dialog-primary:hover{filter:brightness(1.06)}
+@keyframes jfDialogFade{from{opacity:0}to{opacity:1}}
+@keyframes jfDialogIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){.jf-dialog{padding:22px;border-radius:22px}.jf-dialog-backdrop{padding:18px}.jf-dialog-actions button{flex:1}}
+@media(prefers-reduced-motion:reduce){.jf-dialog-backdrop,.jf-dialog{animation:none}}
