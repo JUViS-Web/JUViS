@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+<title id="title">JF DIGITAL</title><desc id="desc">Die digitale Jugendfeuerwehr</desc>
+<defs><linearGradient id="flame" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="#f21d18"/><stop offset=".58" stop-color="#f04416"/><stop offset="1" stop-color="#ff9d16"/></linearGradient></defs>
+<g transform="translate(30 12)">
+<path d="M168 8C174 63 139 93 111 128 83 163 75 199 92 240c12 30 39 52 69 67-19-28-25-57-14-86 10-28 34-48 54-68 3 39 35 58 31 98-2 23-15 42-31 58 54-17 94-65 93-121-1-45-24-77-50-109-20-24-34-48-36-79-17 22-27 46-29 75-8-22-12-43-11-67z" fill="url(#flame)"/>
+<path d="M170 112c-8 38-42 57-55 92-10 27-1 58 18 78-2-29 13-48 34-67 17-16 29-34 31-58 17 20 24 40 20 62-4 20-17 38-34 51 35-8 62-39 62-75 0-35-23-58-45-82-13-14-22-29-26-47-4 17-5 32-5 46z" fill="#171c24"/>
+</g>
+<path d="M355 55v250" stroke="#89919c" stroke-width="3"/>
+<text x="405" y="185" font-family="Arial, Helvetica, sans-serif" font-size="126" font-weight="800" font-style="italic" letter-spacing="-5" fill="#171c24">JF</text>
+<text x="560" y="185" font-family="Arial, Helvetica, sans-serif" font-size="126" font-weight="800" font-style="italic" letter-spacing="-5" fill="#e32620">DIGITAL</text>
+<text x="410" y="245" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="600" letter-spacing="6" fill="#343b45">DIE DIGITALE JUGENDFEUERWEHR</text>
+</svg>
