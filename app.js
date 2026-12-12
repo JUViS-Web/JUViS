@@ -28,6 +28,12 @@
 
   
   let sb = null;
+
+  // Supabase-Start unmittelbar nach den Grundvariablen ausführen.
+  // Die Funktion boot ist als Function Declaration bereits hoisted.
+  // Dadurch können Fehler in späteren UI-Initialisierungen den Login nicht blockieren.
+  boot();
+
   let user = null;
   let profile = null;
   
@@ -874,9 +880,7 @@ async function boot() {
   }
 }
 
-// Supabase sofort initialisieren, bevor optionale UI-Module gestartet werden.
-// Ein Fehler in einem nachgelagerten Modul darf die Anmeldung nicht verhindern.
-boot();
+// Supabase wurde bereits am Anfang der App initialisiert.
 
   // Login-Handler sind am Anfang der Datei registriert.
 
