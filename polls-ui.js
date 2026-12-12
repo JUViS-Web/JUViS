@@ -90,15 +90,15 @@
   async function vote(id){
     const card=document.querySelector('[data-poll-card="'+id+'"]');
     const chosen=[...card.querySelectorAll('input:checked')].map(x=>x.value);
-    if(!chosen.length){alert("Bitte wähle mindestens eine Antwort.");return;}
+    if(!chosen.length){window.JF_DIALOG.alert("Bitte wähle mindestens eine Antwort.");return;}
     const {error}=await sb().rpc("submit_poll_vote",{p_poll_id:id,p_option_ids:chosen});
-    if(error){alert("Abstimmung fehlgeschlagen: "+error.message);return;}
-    alert("Deine Stimme wurde gespeichert.");
+    if(error){window.JF_DIALOG.alert("Abstimmung fehlgeschlagen: "+error.message);return;}
+    window.JF_DIALOG.alert("Deine Stimme wurde gespeichert.");
     await load();
   }
   async function showResults(id){
     const {data,error}=await sb().rpc("get_poll_results",{p_poll_id:id});
-    if(error){alert("Ergebnisse konnten nicht geladen werden: "+error.message);return;}
+    if(error){window.JF_DIALOG.alert("Ergebnisse konnten nicht geladen werden: "+error.message);return;}
     const poll=polls.find(p=>p.id===id);
     const lines=(data.options||[]).map(o=>'<div class="poll-result"><div class="row row-space-between"><strong>'+esc(o.label)+'</strong><strong>'+o.votes+'</strong></div><div class="poll-result-track"><span style="width:'+((o.votes/Math.max(1,(data.options||[]).reduce((s,x)=>s+x.votes,0)))*100)+'%"></span></div>'+(poll?.anonymity_mode==="identified"&&o.voters?.length?'<small class="muted">Abgestimmt: '+o.voters.map(esc).join(", ")+'</small>':"")+'</div>').join("");
     const html='<div class="poll-results-overlay" role="dialog" aria-modal="true"><div class="poll-results-dialog"><button type="button" class="secondary poll-results-close">Schließen</button><h2>Ergebnisse</h2><p class="muted">'+esc(poll?.question||"Umfrage")+'</p><p>Teilnahmen: '+data.participation_count+'</p>'+lines+'</div></div>';
@@ -106,9 +106,9 @@
     document.querySelector(".poll-results-close")?.addEventListener("click",()=>document.querySelector(".poll-results-overlay")?.remove());
   }
   async function closePoll(id){
-    if(!confirm("Möchtest du diese Umfrage wirklich beenden?")) return;
+    if(!await window.JF_DIALOG.confirm("Möchtest du diese Umfrage wirklich beenden?")) return;
     const {error}=await sb().from("polls").update({is_closed:true}).eq("id",id);
-    if(error){alert("Umfrage konnte nicht beendet werden: "+error.message);return;}
+    if(error){window.JF_DIALOG.alert("Umfrage konnte nicht beendet werden: "+error.message);return;}
     await load();
   }
   function init(options={}){
