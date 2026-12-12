@@ -11,6 +11,20 @@
 
   const $ = id => document.getElementById(id);
 
+  // Login-Ereignisse sofort registrieren, bevor weitere App-Module initialisiert werden.
+  // So bleibt die Anmeldung bedienbar, falls ein nachgelagerter Bereich einen JS-Fehler auslöst.
+  $("authSubmit")?.addEventListener("click", event => {
+    event.preventDefault();
+    handleAuth();
+  });
+
+  $("password")?.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !$("authSubmit")?.disabled) {
+      event.preventDefault();
+      handleAuth();
+    }
+  });
+
 
   
   let sb = null;
@@ -860,14 +874,7 @@ async function boot() {
   }
 }
 
-  // Anmeldung und Registrierung
-$("authSubmit").addEventListener("click", () => {
-  handleAuth();
-});
-  
-$("password").addEventListener("keydown", event => {
-  if (event.key === "Enter" && !$("authSubmit").disabled) handleAuth();
-});
+  // Login-Handler sind am Anfang der Datei registriert.
 
   // Navigation
   $("logout").onclick = async () => {
