@@ -2991,3 +2991,56 @@ a { color: var(--brand-orange); }
 
 /* Orange ist Markenakzent; Statusfarben bleiben semantisch erhalten. */
 .dangertext, button.danger { color: #fff; }
+
+
+/* Dienstplan: klickbare Terminkarten und zentrale Detailansicht */
+.calendar-event-card {
+  width:100%;
+  min-width:0;
+  text-align:left;
+  transition:filter .15s ease, opacity .15s ease;
+}
+.calendar-event-card:focus-visible {
+  outline:2px solid var(--brand-orange);
+  outline-offset:2px;
+}
+.calendar-event-card.is-cancelled {
+  opacity:.62;
+  filter:grayscale(.72);
+  text-decoration:line-through;
+  text-decoration-thickness:1.5px;
+}
+.calendar-event-dialog {
+  width:min(440px, calc(100vw - 28px));
+  max-width:calc(100vw - 28px);
+  max-height:min(82vh, 720px);
+  padding:0;
+  border:1px solid var(--line);
+  border-radius:22px;
+  color:var(--text);
+  background:var(--panel);
+  box-shadow:0 24px 70px rgba(0,0,0,.28);
+}
+.calendar-event-dialog::backdrop { background:rgba(5,12,24,.56); backdrop-filter:blur(3px); }
+.calendar-event-dialog .juvis-dialog-content { padding:20px; }
+.calendar-event-dialog .juvis-dialog-header {
+  display:flex; align-items:flex-start; justify-content:space-between; gap:14px;
+}
+.calendar-event-dialog .juvis-dialog-header h2 { margin:3px 0 0; overflow-wrap:anywhere; }
+.calendar-event-dialog-info { display:grid; gap:0; margin:18px 0; }
+.calendar-event-dialog-info p {
+  display:flex; justify-content:space-between; gap:16px;
+  margin:0; padding:11px 0; border-bottom:1px solid var(--line);
+}
+.calendar-event-dialog-info p strong { color:var(--muted); font-weight:600; }
+.calendar-event-dialog-info p span { text-align:right; overflow-wrap:anywhere; }
+.calendar-event-dialog-info .calendar-event-description { display:block; }
+.calendar-event-dialog-info .calendar-event-description span { display:block; margin-top:5px; text-align:left; }
+.calendar-event-dialog-info .calendar-cancelled-label { display:block; color:var(--danger,#c33); font-weight:700; }
+.calendar-event-dialog-actions { display:grid; grid-template-columns:1fr; gap:9px; }
+.calendar-event-dialog-actions button { width:100%; min-height:44px; border-radius:12px; }
+.calendar-event-dialog-actions button.danger { background:var(--danger,#b3261e); border-color:var(--danger,#b3261e); color:white; }
+@media (max-width:520px) {
+  .calendar-event-dialog { margin:auto 14px; }
+  .calendar-event-dialog .juvis-dialog-content { padding:17px; }
+}
