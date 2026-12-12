@@ -75,7 +75,7 @@
       return;
     }
 
-    const updated = prompt("Dienstbucheintrag bearbeiten:", data.entry);
+    const updated = await window.JF_DIALOG.prompt("Dienstbucheintrag bearbeiten:", data.entry);
 
     if (updated === null) return;
 
@@ -99,7 +99,7 @@
 
     message.textContent = "Eintrag erfolgreich geändert.";
   } else {
-    if (!confirm("Dienstbucheintrag wirklich löschen?")) return;
+    if (!await window.JF_DIALOG.confirm("Dienstbucheintrag wirklich löschen?")) return;
 
     const { error } = await getSupabase()
       .from("service_book_entries")
