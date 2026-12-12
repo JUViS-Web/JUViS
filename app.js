@@ -933,6 +933,7 @@ async function boot() {
       cfg.SUPABASE_ANON_KEY
     );
     window.JUVIS_SUPABASE_CLIENT = sb;
+    window.dispatchEvent(new Event("juvis:supabase-ready"));
 
     const { data, error } = await sb.auth.getSession();
 
