@@ -32,7 +32,7 @@
       $("adminMessage").textContent = "Bitte ein Mitglied auswählen.";
       return;
     }
-    if (!confirm("Dieses Benutzerkonto dem ausgewählten Mitglied zuordnen?")) return;
+    if (!await window.JF_DIALOG.confirm("Dieses Benutzerkonto dem ausgewählten Mitglied zuordnen?")) return;
 
     button.disabled = true;
     try {
@@ -146,7 +146,7 @@
     }
     const id = button.dataset.deleteUser;
     const label = button.dataset.deleteLabel || "dieses Benutzerkonto";
-    if (!confirm("Benutzerkonto von " + label + " wirklich dauerhaft löschen? Der Mitgliederdatensatz bleibt erhalten.")) return;
+    if (!await window.JF_DIALOG.confirm("Benutzerkonto von " + label + " wirklich dauerhaft löschen? Der Mitgliederdatensatz bleibt erhalten.")) return;
     button.disabled = true;
     try {
       const { data, error } = await getSupabase().functions.invoke("juvis-admin-delete-user", { body: { user_id: id } });
@@ -179,7 +179,7 @@
       await loadUsers();
       return;
     }
-    if (!confirm("Benutzerrolle wirklich ändern?")) {
+    if (!await window.JF_DIALOG.confirm("Benutzerrolle wirklich ändern?")) {
       await loadUsers();
       return;
     }
