@@ -1055,10 +1055,12 @@ if (!data) {
     }
   });
 
-  db.auth.onAuthStateChange((_event, session) => {
-    setTimeout(() => {
-      checkUser(session?.user || null);
-    }, 0);
+  db.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+      setTimeout(() => {
+        checkUser(session?.user || null);
+      }, 0);
+    }
   });
 
   async function initialize() {
