@@ -299,7 +299,7 @@
         <p><strong>Datum</strong><span>${dateText}</span></p>
         <p><strong>Uhrzeit</strong><span>${timeText} Uhr</span></p>
         ${service.location ? `<p><strong>Ort</strong><span>${esc(service.location)}</span></p>` : ""}
-        ${service.description ? `<p class="calendar-event-description"><strong>Beschreibung</strong><span>${esc(service.description).replace(/\\n/g,"<br>")}</span></p>` : ""}
+        ${service.description ? `<p class="calendar-event-description"><strong>Beschreibung</strong><span>${esc(service.description).replace(/\n/g,"<br>")}</span></p>` : ""}
         ${service.cancelled_at ? '<p class="calendar-cancelled-label">Dieser Termin wurde abgesagt.</p>' : ""}`;
       const actions = [];
       if (service.type !== "birthday" && options.canOpenServiceBook?.()) actions.push('<button type="button" class="secondary" data-event-action="book">Dienstbuch öffnen</button>');
