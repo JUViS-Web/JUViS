@@ -8,17 +8,11 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#111315",
-  "theme_color": "#111315",
+  "background_color": "#0B2450",
+  "theme_color": "#0B2450",
   "icons": [
     {
-      "src": "./assets/jf-digital-dark.svg?v=20261212-11",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "./assets/jf-digital-light.svg?v=20261212-11",
+      "src": "./assets/jf-digital-app-icon.svg?v=20261212-12",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
