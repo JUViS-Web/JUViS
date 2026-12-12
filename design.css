@@ -2840,3 +2840,154 @@ html[data-theme="dark"] .top .logo-light{display:none}
 #appView>.top>div:not(.pill),#authView>.top>div:not(.pill){flex:1 1 0;width:0;min-width:0}
 #appView>.top .theme-toggle,#authView>.top .theme-toggle{flex:0 0 auto;width:auto;max-width:100%;margin-left:auto;padding-inline:10px;font-size:12px}
 }
+
+/* JF DIGITAL – Markenfarbsystem (Marineblau / Orange / Weiß) */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F2F5FA;
+  --panel: rgba(255,255,255,.94);
+  --panel2: #EAF0F8;
+  --surface: #DFE8F3;
+  --line: rgba(11,36,80,.13);
+  --border: rgba(11,36,80,.16);
+  --text: #102443;
+  --muted: #64748B;
+  --red: #F28C28;
+  --red2: #D97716;
+  --brand-navy: #0B2450;
+  --brand-orange: #F28C28;
+  --brand-orange-soft: rgba(242,140,40,.13);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #08172E;
+  --panel: rgba(15,35,66,.96);
+  --panel2: #142D50;
+  --surface: #1B3A63;
+  --line: rgba(220,232,248,.14);
+  --border: rgba(220,232,248,.16);
+  --text: #F4F7FC;
+  --muted: #A9B9CF;
+  --red: #F28C28;
+  --red2: #FF9D43;
+  --brand-navy: #0B2450;
+  --brand-orange: #F28C28;
+  --brand-orange-soft: rgba(242,140,40,.16);
+}
+html, body {
+  background: var(--bg);
+  color: var(--text);
+}
+body {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(242,140,40,.055), transparent 58%),
+    var(--bg);
+}
+.top {
+  background: var(--panel);
+  border-color: var(--line);
+}
+.brand { color: var(--brand-navy); }
+:root[data-theme="dark"] .brand { color: #FFFFFF; }
+.sub { color: var(--muted); }
+.panel, .card, .stat, .auth,
+.juvis-dialog, dialog {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--text);
+}
+.stat, .entry, .member-card,
+#serviceBookAttendanceList .sb-attendance-card {
+  background: var(--panel2);
+  border-color: var(--line);
+}
+button,
+button.primary,
+.auth-submit-button,
+#addMemberButton,
+#addEventButton,
+.calendar-modes button.primary {
+  background: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: #102443;
+}
+button:active,
+button:hover,
+button.primary:hover,
+.auth-submit-button:hover {
+  background: var(--red2);
+  border-color: var(--red2);
+  color: #102443;
+}
+button.secondary, .theme-toggle {
+  background: var(--panel2);
+  color: var(--text);
+  border-color: var(--line);
+}
+button.secondary:hover, .theme-toggle:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.nav button { color: var(--muted); }
+.nav button.active,
+.nav button[aria-current="page"] {
+  background: var(--brand-orange-soft);
+  color: var(--brand-orange);
+  border-color: rgba(242,140,40,.30);
+}
+:root[data-theme="dark"] .nav button.active,
+:root[data-theme="dark"] .nav button[aria-current="page"] {
+  background: rgba(242,140,40,.17);
+  color: #FFB15F;
+  border-color: rgba(242,140,40,.34);
+}
+.icon, .role, .member-card-arrow {
+  color: var(--brand-orange);
+}
+.member-card-icon {
+  background: var(--brand-orange-soft);
+  color: var(--brand-orange);
+}
+input, select, textarea {
+  background: var(--panel2);
+  color: var(--text);
+  border-color: var(--line);
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--brand-orange);
+  box-shadow: 0 0 0 2px rgba(242,140,40,.18);
+}
+input::placeholder, textarea::placeholder { color: var(--muted); opacity:.78; }
+a { color: var(--brand-orange); }
+.pill {
+  background: var(--panel2);
+  color: var(--muted);
+  border-color: var(--line);
+}
+.status {
+  background: var(--panel2);
+  color: var(--text);
+  border-color: var(--line);
+}
+.maintenance-notice {
+  background: var(--panel);
+  border-color: var(--line);
+  border-left-color: var(--brand-orange);
+}
+.maintenance-icon {
+  background: var(--brand-orange-soft);
+  color: var(--brand-orange);
+}
+.calendar-modes {
+  background: var(--panel2);
+  border-color: var(--line);
+}
+.calendar-modes button { color: var(--muted); }
+.calendar-modes button.primary { color: #102443; }
+.theme-toggle { color: var(--text); }
+:root[data-theme="light"] .top .brand { color: #0B2450; }
+:root[data-theme="dark"] .top .brand { color: #FFFFFF; }
+
+/* Orange ist Markenakzent; Statusfarben bleiben semantisch erhalten. */
+.dangertext, button.danger { color: #fff; }
