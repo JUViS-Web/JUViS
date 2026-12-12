@@ -874,6 +874,10 @@ async function boot() {
   }
 }
 
+// Supabase sofort initialisieren, bevor optionale UI-Module gestartet werden.
+// Ein Fehler in einem nachgelagerten Modul darf die Anmeldung nicht verhindern.
+boot();
+
   // Login-Handler sind am Anfang der Datei registriert.
 
   // Navigation
@@ -1285,5 +1289,4 @@ window.JUVIS_CLOTHING_UI.init({
 });
 
   window.setupClothingSizes();
-  boot();
 })();
