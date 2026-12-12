@@ -12,6 +12,12 @@
   "theme_color": "#111315",
   "icons": [
     {
+      "src": "./assets/jf-digital-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "./assets/jf-digital-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
