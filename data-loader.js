@@ -6,6 +6,7 @@
   let canManageServiceGroups = () => false;
   let render = () => {};
   let showMessage = () => {};
+  let activeLoad = null;
 
   async function db(table) {
     const orderColumn =
@@ -27,6 +28,13 @@
   }
 
   async function load() {
+    if (activeLoad) return activeLoad;
+    activeLoad = loadInternal();
+    try { return await activeLoad; }
+    finally { activeLoad = null; }
+  }
+
+  async function loadInternal() {
     const cache = getCache();
     const failures = [];
 
@@ -68,27 +76,40 @@
       ["Auszeichnungen", async () => { cache.awards = await db("member_awards"); }]
     ];
 
-    // Maximal zwei gleichzeitige Datenbankabrufe. Die vorherige Variante
-    // startete fünf Hauptabfragen parallel und brach beim ersten Fehler
-    // den gesamten Ladevorgang ab.
+    // Ein Datenbankabruf zur Zeit. Gleichzeitige Modulstarts hatten den
+    // Supabase-Verbindungspool mit PGRST003/57014-Timeouts erschoepft.
     let nextTask = 0;
     async function worker() {
       while (nextTask < tasks.length) {
         const index = nextTask++;
         const [label, run] = tasks[index];
-        try {
-          await run();
-        } catch (error) {
-          failures.push(label + ": " + (error?.message || String(error)));
-          console.error("JF DIGITAL – " + label + " konnten nicht geladen werden:", error);
+        let lastError = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            await run();
+            lastError = null;
+            break;
+          } catch (error) {
+            lastError = error;
+            const code = String(error?.code || "");
+            const status = Number(error?.status || error?.statusCode || 0);
+            const message = String(error?.message || error || "").toLowerCase();
+            const transient = code === "PGRST003" || code === "57014" ||
+              status === 502 || status === 503 || status === 504 ||
+              message.includes("timeout") || message.includes("fetch failed") ||
+              message.includes("network");
+            if (!transient || attempt === 2) break;
+            await new Promise(resolve => setTimeout(resolve, 350 * (attempt + 1)));
+          }
+        }
+        if (lastError) {
+          failures.push(label + ": " + (lastError?.message || String(lastError)));
+          console.error("JF DIGITAL – " + label + " konnten nicht geladen werden:", lastError);
         }
       }
     }
 
-    await Promise.all([
-      worker(),
-      worker()
-    ]);
+    await worker();
 
     try {
       render();
