@@ -961,7 +961,7 @@ async function completeInspection() {
     return;
   }
 
-  const confirmed = window.confirm(
+  const confirmed = await window.JF_DIALOG.confirm(
     "Möchtest du diesen Kontrollgang wirklich abschließen? " +
     "Danach können keine weiteren Befunde hinzugefügt werden."
   );
