@@ -372,6 +372,7 @@
 
     if (page === "settings") {
       window.JUVIS_SETTINGS_UI?.load();
+      window.JUVIS_CALENDAR_SUBSCRIPTION_UI?.load();
     }
 
     if (page === "lockerManagement") {
@@ -1197,6 +1198,11 @@ window.JUVIS_ADMIN_UI.init({
 });
 
 window.JUVIS_SETTINGS_UI?.init({
+  getSupabase: () => sb,
+  getUser: () => user
+});
+
+window.JUVIS_CALENDAR_SUBSCRIPTION_UI?.init({
   getSupabase: () => sb,
   getUser: () => user
 });
