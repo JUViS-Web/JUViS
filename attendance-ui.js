@@ -274,7 +274,7 @@
       if (!record || canEditExisting()) return;
 
       const labels = { present: "anwesend", late: "verspätet", absent: "abwesend" };
-      const choice = prompt(
+      const choice = await window.JF_DIALOG.prompt(
         "Gewünschter Status: anwesend, verspätet oder abwesend",
         labels[record.status] || "anwesend"
       );
@@ -284,21 +284,21 @@
         : normalized === "verspätet" || normalized === "verspaetet" || normalized === "late" ? "late"
         : normalized === "abwesend" || normalized === "absent" ? "absent" : null;
       if (!status) {
-        alert("Bitte anwesend, verspätet oder abwesend eingeben.");
+        window.JF_DIALOG.alert("Bitte anwesend, verspätet oder abwesend eingeben.");
         return;
       }
 
       let lateMinutes = 0;
       let excuseReason = "";
       if (status === "late") {
-        lateMinutes = Number(prompt("Wie viele Minuten Verspätung?", String(record.late_minutes || 5)));
+        lateMinutes = Number(await window.JF_DIALOG.prompt("Wie viele Minuten Verspätung?", String(record.late_minutes || 5)));
         if (!Number.isInteger(lateMinutes) || lateMinutes < 1) return;
       }
       if (status === "absent") {
-        excuseReason = prompt("Abwesenheitsgrund:", record.excuse_reason || "Unentschuldigt");
+        excuseReason = await window.JF_DIALOG.prompt("Abwesenheitsgrund:", record.excuse_reason || "Unentschuldigt");
         if (excuseReason === null) return;
       }
-      const note = prompt("Begründung für die gewünschte Korrektur (optional):", "");
+      const note = await window.JF_DIALOG.prompt("Begründung für die gewünschte Korrektur (optional):", "");
       if (note === null) return;
 
       button.disabled = true;
@@ -312,7 +312,7 @@
         });
         button.textContent = "Antrag eingereicht";
       } catch (error) {
-        alert("Korrekturantrag fehlgeschlagen: " + error.message);
+        window.JF_DIALOG.alert("Korrekturantrag fehlgeschlagen: " + error.message);
         button.disabled = false;
       }
     };
