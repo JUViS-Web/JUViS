@@ -7,7 +7,7 @@
     end: "2026-12-18T19:00:00",
 
     message:
-      "JUVIS wird aufgrund von geplanten Update- und Wartungsarbeiten vorübergehed nicht erreichbar sein. Eitragungen die vorgenommen werden sollen, am den Administrator senden."
+      "JF DIGITAL wird aufgrund von geplanten Update- und Wartungsarbeiten vorübergehed nicht erreichbar sein. Eitragungen die vorgenommen werden sollen, am den Administrator senden."
   };
 
   function updateMaintenanceNotice() {
