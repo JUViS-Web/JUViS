@@ -179,7 +179,7 @@
         $("serviceGroupForm").scrollIntoView({behavior:"smooth",block:"start"});
       }
       if (del) {
-        if (!confirm("Dienstgruppe archivieren? Bereits erstellte Veranstaltungsteilnehmer bleiben unverändert.")) return;
+        if (!await window.JF_DIALOG.confirm("Dienstgruppe archivieren? Bereits erstellte Veranstaltungsteilnehmer bleiben unverändert.")) return;
         const result = await getSupabase().from("service_groups").update({is_active:false, updated_at:new Date().toISOString()}).eq("id", del.dataset.deleteServiceGroup);
         if (result.error) showMessage("Dienstgruppe konnte nicht archiviert werden: " + result.error.message);
         else { showMessage("Dienstgruppe archiviert."); await reload(); }
