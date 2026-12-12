@@ -252,7 +252,7 @@
           dialog.close();
           window.JUVIS_EVENT_ACTIONS?.openEdit(id);
         } else if (action === "delete") {
-          if (!confirm("Diesen Termin wirklich endgültig löschen?")) return;
+          if (!await window.JF_DIALOG.confirm("Diesen Termin wirklich endgültig löschen?")) return;
           const button = event.target.closest("button");
           button.disabled = true;
           options.getSupabase?.().from("events").delete().eq("id", id).then(async ({error}) => {
@@ -266,7 +266,7 @@
         } else if (action === "cancel" || action === "restore") {
           const cancelled = action === "cancel";
           const promptText = cancelled ? "Diesen Termin absagen? Er bleibt im Kalender sichtbar und wird durchgestrichen." : "Die Absage dieses Termins zurücknehmen?";
-          if (!confirm(promptText)) return;
+          if (!await window.JF_DIALOG.confirm(promptText)) return;
           const button = event.target.closest("button");
           button.disabled = true;
           options.getSupabase?.().from("events").update({
@@ -390,7 +390,7 @@
       const endsAt = new Date(data.ends_at);
 
       if (endsAt <= startsAt) {
-        alert("Die Endzeit muss nach der Anfangszeit liegen.");
+        window.JF_DIALOG.alert("Die Endzeit muss nach der Anfangszeit liegen.");
         return;
       }
 
