@@ -64,7 +64,7 @@
       open.hidden=profile?.role!=="admin";
     };
     db.auth.getUser().then(({data,error})=>{if(!error) refreshAdminVisibility(data.user);});
-    db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>refreshAdminVisibility(session?.user||null),0);});
+    db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"||event==="SIGNED_OUT")setTimeout(()=>refreshAdminVisibility(session?.user||null),0);});
     open.addEventListener("click",()=>{panel.classList.toggle("hidden");});
     $("serviceImportCancel").addEventListener("click",()=>{panel.classList.add("hidden");});
     $("serviceImportFile").addEventListener("change",async event=>{
