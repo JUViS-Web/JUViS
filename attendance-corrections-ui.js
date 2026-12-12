@@ -84,7 +84,7 @@
 
   async function review(id, approve) {
     if (!canReview()) return;
-    const note = prompt(approve
+    const note = await window.JF_DIALOG.prompt(approve
       ? "Hinweis zur Freigabe (optional):"
       : "Grund für die Ablehnung (optional):", "");
     if (note === null) return;
