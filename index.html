@@ -5,10 +5,10 @@
 <meta name="theme-color" content="#111315">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="JUVIS">
+<meta name="apple-mobile-web-app-title" content="JF DIGITAL">
 <link rel="apple-touch-icon" sizes="512x512" href="./juvis-logo.png">
-<link rel="icon" type="image/png" sizes="512x512" href="./juvis-logo.png">
-<link rel="manifest" href="./manifest.json"><title>JUVIS – Jugendfeuerwehr-Verwaltung</title>
+<link rel="icon" type="image/svg+xml" href="./assets/jf-digital-icon.svg">
+<link rel="manifest" href="./manifest.json"><title>JF DIGITAL – Die digitale Jugendfeuerwehr</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="message-forms.css?v=20261208-1">
   <link rel="stylesheet" href="locker-inspection.css">
@@ -24,7 +24,7 @@
 <style>\n.service-import-row{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--panel)}.service-import-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}.service-import-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.service-import-grid input{width:100%;min-width:0}.service-import-wide{grid-column:1/-1}.status-pill.warning{background:rgba(210,145,35,.18);color:#c28a24}#serviceImportStatus[data-error="true"]{color:var(--danger,#d33)}@media(max-width:520px){.service-import-grid{grid-template-columns:1fr}.service-import-wide{grid-column:auto}}\n</style></head>
 <body>
 <div id="authView" class="app auth">
- <div class="top"><img class="logo" src="juvis-logo.png" alt="JUVIS-Logo"><div><div class="brand">JUVIS</div><div class="sub">JUGENDFEUERWEHR · VERWALTUNG</div></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Darstellung wechseln">Dark Mode</button></div>
+ <div class="top"><img class="logo" src="assets/jf-digital-icon.svg" alt="JF DIGITAL"><div><div class="brand">JF DIGITAL</div><div class="sub">DIE DIGITALE JUGENDFEUERWEHR</div></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Darstellung wechseln">Dark Mode</button></div>
  <div class="panel"><h1 id="authTitle">Anmelden</h1><p class="muted">Melde dich mit deinem persönlichen Konto an.</p><div id="authMessage" class="status hidden"></div>
   <label>E-Mail</label>
   <input id="username" type="email" autocomplete="username" placeholder="name@example.com">
@@ -54,7 +54,7 @@
   </div>
 </div>
 <div id="appView" class="app hidden">
- <header class="top"><img class="logo" src="juvis-logo.png" alt="JUVIS-Logo"><div><div class="brand">JUVIS</div><div class="sub">JUGENDFEUERWEHR · VERWALTUNG</div></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Darstellung wechseln">Dark Mode</button><div class="pill" id="connection">Verbunden</div></header>
+ <header class="top"><img class="logo" src="assets/jf-digital-icon.svg" alt="JF DIGITAL"><div><div class="brand">JF DIGITAL</div><div class="sub">DIE DIGITALE JUGENDFEUERWEHR</div></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Darstellung wechseln">Dark Mode</button><div class="pill" id="connection">Verbunden</div></header>
 <div class="layout" id="appLayout">
   <nav class="nav" id="nav">
     <button type="button" id="mobileNavClose" class="secondary nav-close" aria-label="Menü schließen">✕ Menü schließen</button>
@@ -116,7 +116,7 @@
       <div id="messengerConversationList" class="messenger-conversation-list"><p class="muted">Unterhaltungen werden geladen …</p></div>
     </aside>
     <section class="panel messenger-chat-panel">
-      <div id="messengerEmpty" class="messenger-empty"><div class="messenger-empty-icon">▣</div><h2>JUVIS Chat</h2><p class="muted">Wähle einen Einzelchat oder Gruppenchat aus.</p></div>
+      <div id="messengerEmpty" class="messenger-empty"><div class="messenger-empty-icon">▣</div><h2>JF DIGITAL Chat</h2><p class="muted">Wähle einen Einzelchat oder Gruppenchat aus.</p></div>
       <div id="messengerActiveChat" class="messenger-active-chat hidden">
         <header class="messenger-chat-header">
           <button type="button" class="secondary messenger-back" id="messengerBack">‹</button>
@@ -1133,7 +1133,7 @@
  <section id="pager" class="page hidden">
   <div class="panel" id="pagerCreatePanel">
     <h2>Pager-Alarm auslösen</h2>
-    <p class="muted pager-intro">Erstelle eine Alarmierung für ausgewählte Mitglieder oder Rollen. Die Empfänger können mit JA oder NEIN antworten. Push-Mitteilungen funktionieren nur auf Geräten, auf denen JUVIS-Mitteilungen aktiviert wurden. Die Priorität ändert nicht den iOS-Stummmodus. JA-/NEIN-Aktionen direkt auf dem Sperrbildschirm hängen vom Betriebssystem ab; falls sie nicht angezeigt werden, öffne den Alarm und antworte hier.</p>
+    <p class="muted pager-intro">Erstelle eine Alarmierung für ausgewählte Mitglieder oder Rollen. Die Empfänger können mit JA oder NEIN antworten. Push-Mitteilungen funktionieren nur auf Geräten, auf denen JF DIGITAL-Mitteilungen aktiviert wurden. Die Priorität ändert nicht den iOS-Stummmodus. JA-/NEIN-Aktionen direkt auf dem Sperrbildschirm hängen vom Betriebssystem ab; falls sie nicht angezeigt werden, öffne den Alarm und antworte hier.</p>
     <form id="pagerCreateForm">
       <div class="pager-create-grid">
         <div class="full">
@@ -1189,9 +1189,9 @@
 <section id="settings" class="page hidden">
   <div class="panel">
     <h2>Benachrichtigungen</h2>
-    <p class="muted settings-intro">Lege fest, welche Push-Mitteilungen du von JUVIS erhalten möchtest. Diese Auswahl gilt für dein Benutzerkonto auf allen Geräten.</p>
+    <p class="muted settings-intro">Lege fest, welche Push-Mitteilungen du von JF DIGITAL erhalten möchtest. Diese Auswahl gilt für dein Benutzerkonto auf allen Geräten.</p>
     <label class="settings-master" for="pushPreferencesEnabled">
-      <span><strong>Push-Benachrichtigungen insgesamt</strong><small class="muted">Schaltet alle JUVIS-Push-Mitteilungen für dein Konto ein oder aus.</small></span>
+      <span><strong>Push-Benachrichtigungen insgesamt</strong><small class="muted">Schaltet alle JF DIGITAL-Push-Mitteilungen für dein Konto ein oder aus.</small></span>
       <input type="checkbox" id="pushPreferencesEnabled" checked>
     </label>
     <div class="settings-group">
@@ -1245,7 +1245,7 @@
   </div>
   <div class="panel" id="calendarSubscriptionPanel">
     <h2>Kalender synchronisieren</h2>
-    <p class="muted">Abonniere deinen persönlichen JUVIS-Kalender in Apple Kalender, Microsoft Outlook oder Google Kalender. Es werden nur Termine angezeigt, die für dein Konto in JUVIS sichtbar sind.</p>
+    <p class="muted">Abonniere deinen persönlichen JF DIGITAL-Kalender in Apple Kalender, Microsoft Outlook oder Google Kalender. Es werden nur Termine angezeigt, die für dein Konto in JUVIS sichtbar sind.</p>
     <p class="muted tiny">Der Kalender enthält Dienste, Veranstaltungen und Geburtstage. Änderungen werden von den Kalenderdiensten in regelmäßigen Abständen abgerufen.</p>
     <button type="button" id="createCalendarSubscription">Persönlichen Kalenderlink erstellen / erneuern</button>
     <div id="calendarSubscriptionLinks" class="hidden" style="margin-top:12px;">
@@ -1289,7 +1289,7 @@
 </section>
  </main></div>
 <nav id="mobileTabbar" class="mobile-tabbar" aria-label="Hauptnavigation"></nav>
-<div class="foot">JUVIS · Zugang nur für autorisierte Nutzer · <a href="./support/">Support</a></div>
+<div class="foot">JF DIGITAL · Zugang nur für autorisierte Nutzer · <a href="./support/">Support</a></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>\n<script>if(window.pdfjsLib){window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}</script>
 <script src="https://unpkg.com/html5-qrcode"></script>
