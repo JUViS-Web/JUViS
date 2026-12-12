@@ -54,22 +54,10 @@
     ? new Date(event.ends_at)
     : new Date(start.getTime() + 2 * 60 * 60 * 1000);
 
-  const actions = event.type !== "birthday" && showActions() ? `
-    <details style="position:absolute;right:3px;top:2px;z-index:20;">
-      <summary aria-label="Weitere Aktionen" style="cursor:pointer;list-style:none;font-size:19px;font-weight:bold;line-height:18px;padding:0 3px;">…</summary>
-      <div style="position:absolute;right:0;top:100%;min-width:145px;padding:6px;background:#222;border:1px solid #666;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:5px;">
-        ${canOpenServiceBook() ? `
-          <button type="button" data-open-service-book="${esc(event.id)}">Dienstbuch öffnen</button>
-        ` : ""}
-        ${admin() ? `
-          <button type="button" data-edit-event="${esc(event.id)}">Bearbeiten</button>
-          ${removeButton("events", event.id)}
-        ` : ""}
-      </div>
-    </details>` : "";
+  const actions = "";
 
   return `
-    <div style="position:relative;height:100%;box-sizing:border-box;margin:0;padding:2px 16px 2px 3px;background:${esc(event.color || "#c62828")};color:white;border-radius:5px;font-size:10px;line-height:11px;overflow:hidden;">
+    <div class="calendar-event-card${event.cancelled_at ? " is-cancelled" : ""}" data-event-card="${esc(event.id)}" role="button" tabindex="0" aria-label="Termin ${esc(event.title)} öffnen" style="position:relative;height:100%;box-sizing:border-box;margin:0;padding:2px 5px 2px 3px;background:${esc(event.color || "#c62828")};color:white;border-radius:5px;font-size:10px;line-height:11px;overflow:hidden;cursor:pointer;">
       <b style="display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(event.title)}</b>
       <span style="display:block;font-size:10px;white-space:nowrap;">
         ${event.type === "birthday" ? "Geburtstag" : start.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}) + " – " + end.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
@@ -190,15 +178,7 @@
             <div style="min-height:90px;border:1px solid #ddd;border-radius:5px;padding:4px;">
               <b>${i+1}</b>
               ${dayEvents.map(event=>`
-                <div style="background:${esc(event.color || "#c62828")};color:white;border-radius:3px;padding:3px;margin-top:3px;font-size:11px;">
-  <b>${esc(event.title)}</b>
-  ${admin() && event.type !== "birthday" ? `
-    <div style="margin-top:3px;">
-      <button type="button" data-edit-event="${esc(event.id)}">Bearbeiten</button>
-      ${removeButton("events", event.id)}
-    </div>
-  ` : ""}
-</div>
+                <div style="height:25px;margin-top:3px;font-size:11px;">${eventBlock(event)}</div>
               `).join("")}
             </div>
           `;
@@ -235,6 +215,116 @@
       closeButton.onclick = () => {
         $("eventFormPanel")?.classList.add("hidden");
       };
+    }
+
+    const ensureEventDialog = () => {
+      let dialog = $("calendarEventDialog");
+      if (dialog) return dialog;
+      document.body.insertAdjacentHTML("beforeend", `
+        <dialog id="calendarEventDialog" class="juvis-dialog calendar-event-dialog">
+          <div class="juvis-dialog-content">
+            <div class="juvis-dialog-header">
+              <div><p class="muted tiny">DIENSTPLAN · TERMINDETAILS</p><h2 id="calendarEventDialogTitle"></h2></div>
+              <button type="button" class="secondary" data-close-event-dialog aria-label="Schließen">✕</button>
+            </div>
+            <div id="calendarEventDialogInfo" class="calendar-event-dialog-info"></div>
+            <div id="calendarEventDialogActions" class="calendar-event-dialog-actions"></div>
+          </div>
+        </dialog>`);
+      dialog = $("calendarEventDialog");
+      dialog.addEventListener("click", event => {
+        if (event.target === dialog || event.target.closest("[data-close-event-dialog]")) dialog.close();
+        const action = event.target.closest("[data-event-action]")?.dataset.eventAction;
+        if (!action) return;
+        const id = dialog.dataset.eventId;
+        const service = options.getEvents?.().find(item => String(item.id) === String(id));
+        if (!service) return;
+        const finish = async () => {
+          dialog.close();
+          await options.reload?.();
+        };
+        if (action === "book") {
+          window.currentServiceBookEventId = id;
+          dialog.close();
+          options.showPage?.("serviceBook");
+          options.renderServiceBook?.();
+        } else if (action === "edit") {
+          dialog.close();
+          window.JUVIS_EVENT_ACTIONS?.openEdit(id);
+        } else if (action === "delete") {
+          if (!confirm("Diesen Termin wirklich endgültig löschen?")) return;
+          const button = event.target.closest("button");
+          button.disabled = true;
+          options.getSupabase?.().from("events").delete().eq("id", id).then(async ({error}) => {
+            if (error) throw error;
+            options.showMessage?.("Termin wurde gelöscht.");
+            await finish();
+          }).catch(error => {
+            options.showMessage?.("Termin konnte nicht gelöscht werden: " + error.message);
+            button.disabled = false;
+          });
+        } else if (action === "cancel" || action === "restore") {
+          const cancelled = action === "cancel";
+          const promptText = cancelled ? "Diesen Termin absagen? Er bleibt im Kalender sichtbar und wird durchgestrichen." : "Die Absage dieses Termins zurücknehmen?";
+          if (!confirm(promptText)) return;
+          const button = event.target.closest("button");
+          button.disabled = true;
+          options.getSupabase?.().from("events").update({
+            cancelled_at: cancelled ? new Date().toISOString() : null,
+            cancelled_by: cancelled ? (options.getUserId?.() || null) : null
+          }).eq("id", id).then(async ({error}) => {
+            if (error) throw error;
+            options.showMessage?.(cancelled ? "Termin wurde abgesagt." : "Termin ist wieder aktiv.");
+            await finish();
+          }).catch(error => {
+            options.showMessage?.("Terminstatus konnte nicht geändert werden: " + error.message);
+            button.disabled = false;
+          });
+        }
+      });
+      return dialog;
+    };
+
+    const openEventDialog = id => {
+      const service = options.getEvents?.().find(item => String(item.id) === String(id));
+      if (!service) return;
+      const dialog = ensureEventDialog();
+      dialog.dataset.eventId = id;
+      $("calendarEventDialogTitle").textContent = service.title || "Termin";
+      const start = new Date(service.starts_at);
+      const end = service.ends_at ? new Date(service.ends_at) : null;
+      const dateText = start.toLocaleDateString("de-DE", {weekday:"long", day:"2-digit", month:"long", year:"numeric"});
+      const timeText = start.toLocaleTimeString("de-DE", {hour:"2-digit",minute:"2-digit"}) + (end ? " – " + end.toLocaleTimeString("de-DE", {hour:"2-digit",minute:"2-digit"}) : "");
+      $("calendarEventDialogInfo").innerHTML = `
+        <p><strong>Datum</strong><span>${dateText}</span></p>
+        <p><strong>Uhrzeit</strong><span>${timeText} Uhr</span></p>
+        ${service.location ? `<p><strong>Ort</strong><span>${esc(service.location)}</span></p>` : ""}
+        ${service.description ? `<p class="calendar-event-description"><strong>Beschreibung</strong><span>${esc(service.description).replace(/\\n/g,"<br>")}</span></p>` : ""}
+        ${service.cancelled_at ? '<p class="calendar-cancelled-label">Dieser Termin wurde abgesagt.</p>' : ""}`;
+      const actions = [];
+      if (service.type !== "birthday" && options.canOpenServiceBook?.()) actions.push('<button type="button" class="secondary" data-event-action="book">Dienstbuch öffnen</button>');
+      if (service.type !== "birthday" && options.canEdit?.()) actions.push('<button type="button" class="secondary" data-event-action="edit">Termin bearbeiten</button>');
+      if (service.type !== "birthday" && options.canDelete?.()) actions.push('<button type="button" class="danger" data-event-action="delete">Termin löschen</button>');
+      if (service.type !== "birthday" && options.canCancel?.()) actions.push(service.cancelled_at
+        ? '<button type="button" class="secondary" data-event-action="restore">Absage zurücknehmen</button>'
+        : '<button type="button" class="danger" data-event-action="cancel">Termin absagen</button>');
+      $("calendarEventDialogActions").innerHTML = actions.join("");
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    };
+
+    if (!calendarView.dataset.eventDialogBound) {
+      calendarView.dataset.eventDialogBound = "true";
+      calendarView.addEventListener("click", event => {
+        const card = event.target.closest("[data-event-card]");
+        if (card) openEventDialog(card.dataset.eventCard);
+      });
+      calendarView.addEventListener("keydown", event => {
+        if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-event-card]")) {
+          event.preventDefault();
+          openEventDialog(event.target.dataset.eventCard);
+        }
+      });
     }
 
     const changeDate = direction => {
