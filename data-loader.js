@@ -28,75 +28,86 @@
 
   async function load() {
     const cache = getCache();
-    try {
-      [
-        cache.members,
-        cache.events,
-        cache.exercises,
-        cache.clothing,
-        cache.docs
-      ] = await Promise.all([
-        db("members"),
-        db("events"),
-        db("exercises"),
-        db("clothing"),
-        db("documents")
-      ]);
+    const failures = [];
 
-      try {
-        const { data: birthdays, error: birthdayError } = await getSupabase()
-          .rpc("juvis_get_calendar_birthdays");
-        if (birthdayError) throw birthdayError;
-        cache.birthdays = birthdays || [];
-      } catch (birthdayError) {
-        cache.birthdays = [];
-        console.error("Geburtstage konnten nicht geladen werden:", birthdayError);
-      }
+    // Vorhandene Werte zurücksetzen, damit fehlgeschlagene Abrufe keine
+    // veralteten Datensätze anzeigen.
+    for (const key of [
+      "members", "events", "exercises", "clothing", "docs", "birthdays",
+      "eventParticipants", "eventRegistrations", "serviceGroups",
+      "serviceGroupMembers", "attendance", "fegedienstRecords",
+      "fegedienstMembers", "awards"
+    ]) cache[key] = [];
 
-      cache.eventParticipants = await db("event_participants");
-      cache.eventRegistrations = await db("event_registrations");
-
-      if (canManageServiceGroups()) {
+    const tasks = [
+      ["Mitglieder", async () => { cache.members = await db("members"); }],
+      ["Dienstplan", async () => { cache.events = await db("events"); }],
+      ["Übungsdaten", async () => { cache.exercises = await db("exercises"); }],
+      ["Bekleidung", async () => { cache.clothing = await db("clothing"); }],
+      ["Dokumente und Links", async () => { cache.docs = await db("documents"); }],
+      ["Geburtstage", async () => {
+        const { data, error } = await getSupabase().rpc("juvis_get_calendar_birthdays");
+        if (error) throw error;
+        cache.birthdays = data || [];
+      }],
+      ["Teilnehmerzuordnungen", async () => { cache.eventParticipants = await db("event_participants"); }],
+      ["Dienst-Anmeldungen", async () => { cache.eventRegistrations = await db("event_registrations"); }],
+      ["Dienstgruppen", async () => {
+        if (!canManageServiceGroups()) return;
         const [groups, groupMembers] = await Promise.all([
-          db("service_groups"),
-          db("service_group_members")
+          db("service_groups"), db("service_group_members")
         ]);
         cache.serviceGroups = groups;
         cache.serviceGroupMembers = groupMembers;
-      } else {
-        cache.serviceGroups = [];
-        cache.serviceGroupMembers = [];
-      }
-
-      if (canViewAttendance()) {
-        cache.attendance = await db("attendance");
-      } else {
-        cache.attendance = [];
-      }
-
-      if (canManageFegedienst()) {
+      }],
+      ["Anwesenheit", async () => {
+        if (canViewAttendance()) cache.attendance = await db("attendance");
+      }],
+      ["Fegedienst", async () => {
+        if (!canManageFegedienst()) return;
         const [records, members] = await Promise.all([
-          db("fegedienst_records"),
-          db("fegedienst_members")
+          db("fegedienst_records"), db("fegedienst_members")
         ]);
         cache.fegedienstRecords = records;
         cache.fegedienstMembers = members;
-      } else {
-        cache.fegedienstRecords = [];
-        cache.fegedienstMembers = [];
-      }
+      }],
+      ["Auszeichnungen", async () => { cache.awards = await db("member_awards"); }]
+    ];
 
-      try {
-        cache.awards = await db("member_awards");
-      } catch (error) {
-        cache.awards = [];
-        console.error("Auszeichnungen konnten nicht geladen werden:", error);
+    // Maximal zwei gleichzeitige Datenbankabrufe. Die vorherige Variante
+    // startete fünf Hauptabfragen parallel und brach beim ersten Fehler
+    // den gesamten Ladevorgang ab.
+    let nextTask = 0;
+    async function worker() {
+      while (nextTask < tasks.length) {
+        const index = nextTask++;
+        const [label, run] = tasks[index];
+        try {
+          await run();
+        } catch (error) {
+          failures.push(label + ": " + (error?.message || String(error)));
+          console.error("JF DIGITAL – " + label + " konnten nicht geladen werden:", error);
+        }
       }
+    }
 
+    await Promise.all([
+      worker(),
+      worker()
+    ]);
+
+    try {
       render();
     } catch (error) {
-      showMessage("Daten konnten nicht geladen werden: " + error.message);
+      failures.push("Darstellung: " + (error?.message || String(error)));
+      console.error("JF DIGITAL – Daten konnten nicht dargestellt werden:", error);
     }
+
+    if (failures.length) {
+      showMessage("Einige Daten konnten nicht geladen werden. Andere Bereiche bleiben weiterhin nutzbar. " + failures.join(" · "));
+    }
+
+    return { success: failures.length === 0, failures };
   }
 
   function init(options = {}) {
