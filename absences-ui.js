@@ -241,7 +241,7 @@
       const reason = select.value;
 
       if (!reason) {
-        alert("Bitte zuerst einen Abwesenheitsgrund auswählen.");
+        window.JF_DIALOG.alert("Bitte zuerst einen Abwesenheitsgrund auswählen.");
         return;
       }
 
@@ -260,7 +260,7 @@
 
         await render();
       } catch (error) {
-        alert("Fehler beim Speichern: " + error.message);
+        window.JF_DIALOG.alert("Fehler beim Speichern: " + error.message);
         button.disabled = false;
         button.textContent = "Grund speichern";
       }
