@@ -97,7 +97,7 @@
           .eq("id", button.dataset.processAbsence);
         if (updateError) {
           button.disabled = false;
-          alert("Meldung konnte nicht bearbeitet werden: " + updateError.message);
+          window.JF_DIALOG.alert("Meldung konnte nicht bearbeitet werden: " + updateError.message);
           return;
         }
         await loadAdmin();
