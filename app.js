@@ -838,14 +838,19 @@ if (lastPage === "pushAdmin" && !canSendPush()) {
   lastPage = "home";
 }
 
-showPage(lastPage);
+// Zuerst die zentralen Stammdaten laden. Seitenmodule dürfen erst danach
+      // eigene Abfragen starten, damit sie den Start-Ladevorgang nicht überholen.
       const pagerParams = new URLSearchParams(window.location.search);
       const pagerAlarmId = pagerParams.get("pager_alarm");
       const pagerAction = pagerParams.get("pager_action");
       if (pagerAlarmId && pagerAction) {
         await window.JUVIS_PAGER_UI?.respondFromNotification(pagerAlarmId, pagerAction);
       }
-      await load();
+      const loadResult = await load();
+      if (!loadResult?.success) {
+        console.warn("JF DIGITAL: Zentrale Datenladung mit Fehlern abgeschlossen.", loadResult?.failures || []);
+      }
+      showPage(lastPage);
       await window.JUVIS_GUARDIAN_ABSENCE_UI?.load();
       await window.JUVIS_ATTENDANCE_CORRECTIONS_UI?.load();
 
