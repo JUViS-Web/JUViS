@@ -12,6 +12,12 @@
   "theme_color": "#0B2450",
   "icons": [
     {
+      "src": "./assets/apple-touch-icon.png?v=20261212-13",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "./assets/jf-digital-app-icon.svg?v=20261212-12",
       "sizes": "any",
       "type": "image/svg+xml",
