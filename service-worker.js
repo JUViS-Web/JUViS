@@ -1,4 +1,4 @@
-const JUVIS_PUSH_ICON = "./assets/IMG_5565.png?v=20261212-3";
+const JUVIS_PUSH_ICON = "./assets/IMG_5566.png?v=20261212-4";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
