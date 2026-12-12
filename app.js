@@ -851,6 +851,9 @@ if (lastPage === "pushAdmin" && !canSendPush()) {
         console.warn("JF DIGITAL: Zentrale Datenladung mit Fehlern abgeschlossen.", loadResult?.failures || []);
       }
       showPage(lastPage);
+      if (loadResult?.failures?.length) {
+        msg("Datenabruf unvollständig: " + loadResult.failures.join(" · "));
+      }
       await window.JUVIS_GUARDIAN_ABSENCE_UI?.load();
       await window.JUVIS_ATTENDANCE_CORRECTIONS_UI?.load();
 
