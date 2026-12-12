@@ -313,13 +313,14 @@
       else dialog.setAttribute("open", "");
     };
 
-    if (!calendarView.dataset.eventDialogBound) {
-      calendarView.dataset.eventDialogBound = "true";
-      calendarView.addEventListener("click", event => {
+    const calendarContainer = $("calendarView");
+    if (calendarContainer && !calendarContainer.dataset.eventDialogBound) {
+      calendarContainer.dataset.eventDialogBound = "true";
+      calendarContainer.addEventListener("click", event => {
         const card = event.target.closest("[data-event-card]");
         if (card) openEventDialog(card.dataset.eventCard);
       });
-      calendarView.addEventListener("keydown", event => {
+      calendarContainer.addEventListener("keydown", event => {
         if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-event-card]")) {
           event.preventDefault();
           openEventDialog(event.target.dataset.eventCard);
