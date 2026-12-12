@@ -122,6 +122,8 @@ $("navToggle").addEventListener("click", () => {
 
   let user = null;
   let profile = null;
+  let signingInUserId = null;
+  let signedInUserId = null;
   
   const cache = {
   members: [],
@@ -537,36 +539,46 @@ function renderFegedienst() {
 }
 
   function render() {
-    window.JUVIS_DASHBOARD_UI?.render().catch(error => console.error("Dashboard:", error));
+    const safe = (label, callback) => {
+      try {
+        const result = callback();
+        if (result && typeof result.catch === "function") {
+          result.catch(error => {
+            console.error("JF DIGITAL – " + label + ":", error);
+            msg(label + " konnten nicht dargestellt werden: " + (error?.message || String(error)));
+          });
+        }
+      } catch (error) {
+        console.error("JF DIGITAL – " + label + ":", error);
+        msg(label + " konnten nicht dargestellt werden: " + (error?.message || String(error)));
+      }
+    };
 
-window.JUVIS_MEMBER_UI.renderMemberLists(
-  cache.members,
-  $("memberSearch").value,
-  $("formerMemberSearch").value
-);
-
-    window.JUVIS_AWARDS_UI.updateMemberSelect(cache.members, esc);
-    
-window.JUVIS_CLOTHING_UI.updateMemberSelect();
-    window.JUVIS_SCANNER_UI?.updateMembers();
-
-    window.JUVIS_AWARDS_UI.render(cache.awards, cache.members, esc, removeButton);
-
-    renderCalendar();
-    window.JUVIS_SERVICE_GROUPS_UI?.render();
+    // Jeder Bereich wird unabhängig dargestellt. Ein Fehler in einem Modul
+    // darf die übrigen Listen und Ansichten nicht mehr abbrechen.
+    safe("Dashboard", () => window.JUVIS_DASHBOARD_UI?.render());
+    safe("Mitglieder", () => window.JUVIS_MEMBER_UI.renderMemberLists(
+      cache.members,
+      $("memberSearch")?.value || "",
+      $("formerMemberSearch")?.value || ""
+    ));
+    safe("Auswahlfelder", () => {
+      window.JUVIS_AWARDS_UI.updateMemberSelect(cache.members, esc);
+      window.JUVIS_CLOTHING_UI.updateMemberSelect();
+      window.JUVIS_SCANNER_UI?.updateMembers();
+    });
+    safe("Auszeichnungen", () => window.JUVIS_AWARDS_UI.render(cache.awards, cache.members, esc, removeButton));
+    safe("Kalender", renderCalendar);
+    safe("Dienstgruppen", () => window.JUVIS_SERVICE_GROUPS_UI?.render());
     if (!document.getElementById("memberPortal")?.classList.contains("hidden")) {
-      window.JUVIS_MEMBER_PORTAL_UI?.render().catch(error => console.error("Mitgliederbereich:", error));
+      safe("Mitgliederbereich", () => window.JUVIS_MEMBER_PORTAL_UI?.render());
     }
-
-    window.JUVIS_CLOTHING_UI.renderList();
-
-    window.JUVIS_DOCUMENTS_UI.render();
-
-    renderAttendance();
-    bindDeleteButtons();
-    window.JUVIS_EVENT_ACTIONS.bindEditButtons();
-
-    renderFegedienst();
+    safe("Bekleidung", () => window.JUVIS_CLOTHING_UI.renderList());
+    safe("Dokumente und Links", () => window.JUVIS_DOCUMENTS_UI.render());
+    safe("Anwesenheit", renderAttendance);
+    safe("Löschfunktionen", bindDeleteButtons);
+    safe("Dienstplanaktionen", () => window.JUVIS_EVENT_ACTIONS.bindEditButtons());
+    safe("Fegedienst", renderFegedienst);
   }
 
   let calendarMode = "week";
@@ -740,7 +752,9 @@ window.JUVIS_SERVICE_BOOK_UI.bindBackButton(showPage);
 
   async function signedIn(authUser) {
     if (!sb || !authUser) return;
+    if (signedInUserId === authUser.id || signingInUserId === authUser.id) return;
 
+    signingInUserId = authUser.id;
     user = authUser;
 
     try {
@@ -841,12 +855,17 @@ showPage(lastPage);
       if (canManageUsers()) {
         await window.JUVIS_ADMIN_UI.loadUsers();
       }
+      signedInUserId = authUser.id;
     } catch (error) {
       msg("Benutzerdaten konnten nicht geladen werden: " + error.message);
+    } finally {
+      if (signingInUserId === authUser.id) signingInUserId = null;
     }
   }
 
   function signedOut() {
+    signingInUserId = null;
+    signedInUserId = null;
     user = null;
     profile = null;
     cache.members = [];
@@ -945,11 +964,13 @@ async function boot() {
       await signedIn(data.session.user);
     }
 
-    sb.auth.onAuthStateChange((_event, session) => {
-      if (session) {
-        setTimeout(() => signedIn(session.user), 0);
-      } else {
+    sb.auth.onAuthStateChange((event, session) => {
+      // Token-Refreshes sind kein neuer Login und dürfen keinen kompletten
+      // Daten- und Modulstart auslösen.
+      if (event === "SIGNED_OUT") {
         signedOut();
+      } else if (event === "SIGNED_IN" && session?.user && user?.id !== session.user.id) {
+        setTimeout(() => signedIn(session.user), 0);
       }
     });
   } catch (error) {
