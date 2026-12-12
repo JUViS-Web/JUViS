@@ -1243,6 +1243,24 @@
       <button type="button" id="disablePushNotifications" class="secondary" disabled>Auf diesem Gerät ausschalten</button>
     </div>
   </div>
+  <div class="panel" id="calendarSubscriptionPanel">
+    <h2>Kalender synchronisieren</h2>
+    <p class="muted">Abonniere deinen persönlichen JUVIS-Kalender in Apple Kalender, Microsoft Outlook oder Google Kalender. Es werden nur Termine angezeigt, die für dein Konto in JUVIS sichtbar sind.</p>
+    <p class="muted tiny">Der Kalender enthält Dienste, Veranstaltungen und Geburtstage. Änderungen werden von den Kalenderdiensten in regelmäßigen Abständen abgerufen.</p>
+    <button type="button" id="createCalendarSubscription">Persönlichen Kalenderlink erstellen / erneuern</button>
+    <div id="calendarSubscriptionLinks" class="hidden" style="margin-top:12px;">
+      <label for="calendarSubscriptionUrl">Persönlicher iCal-Abonnementlink</label>
+      <input id="calendarSubscriptionUrl" type="url" readonly>
+      <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px;">
+        <button type="button" class="secondary" id="copyCalendarSubscription">Link kopieren</button>
+        <button type="button" class="secondary" id="appleCalendarSubscribe">Apple Kalender</button>
+        <button type="button" class="secondary" id="outlookCalendarSubscribe">Outlook</button>
+        <button type="button" class="secondary" id="googleCalendarSubscribe">Google Kalender</button>
+      </div>
+    </div>
+    <button type="button" class="secondary" id="revokeCalendarSubscription" style="margin-top:10px;">Kalenderlink widerrufen</button>
+    <p id="calendarSubscriptionStatus" class="muted" role="status" aria-live="polite"></p>
+  </div>
 </section>
 <section id="scanner" class="page hidden">
   <div class="panel">
@@ -1314,6 +1332,7 @@
 <script src="dashboard-ui.js?v=role-dashboard-20261206-3"></script>
 <script src="push-ui.js?v=push-device-20261205-1"></script>
 <script src="settings-ui.js?v=birthdays-20261209-1"></script>
+<script src="calendar-subscription.js?v=20261212-1"></script>
 <script src="push-admin-ui.js?v=digital-forms-20261208-1"></script>
 <script src="pager-ui.js?v=pager-20261207-1"></script>
 <script src="support-admin-ui.js?v=ticket-archive-20261205-1"></script>
