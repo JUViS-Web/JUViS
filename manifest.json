@@ -12,13 +12,13 @@
   "theme_color": "#111315",
   "icons": [
     {
-      "src": "./assets/jf-digital-icon-dark.svg?v=20261212-8",
+      "src": "./assets/jf-digital-icon-dark.svg?v=20261212-9",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "./assets/jf-digital-icon-light.svg?v=20261212-8",
+      "src": "./assets/jf-digital-icon-light.svg?v=20261212-9",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
