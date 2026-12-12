@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="navy" x2="1" y2="1"><stop stop-color="#061735"/><stop offset="1" stop-color="#123D79"/></linearGradient><linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFD43B"/><stop offset=".48" stop-color="#FF8A00"/><stop offset="1" stop-color="#F04B18"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#navy)"/>
+<path d="M206 60c18 31 17 58-4 86 31-10 46-31 50-55 27 38 17 75-16 101-26 20-55 34-73 61-19 29-19 58-8 80-42-21-66-60-59-105 6-40 37-69 72-93 24-17 35-41 38-75z" fill="url(#orange)"/>
+<path d="M86 350h53c34 0 51-16 59-53l20-92h-51l13-42h118l-13 42h-34l-24 103c-13 58-42 84-100 84H74z" fill="#F8FAFC"/>
+<path d="M257 163h184l-14 43H315l-11 30h104l-14 42h-102l-18 68h-52l26-100z" fill="url(#orange)"/>
+<g fill="#FF9700"><rect x="425" y="286" width="22" height="22" rx="2"/><rect x="397" y="321" width="20" height="20" rx="2"/><rect x="440" y="347" width="18" height="18" rx="2"/></g><g fill="#F8FAFC"><rect x="456" y="315" width="18" height="18" rx="2"/><rect x="421" y="366" width="18" height="18" rx="2"/></g>
+<path d="M85 405c65 67 246 82 345 6" fill="none" stroke="url(#orange)" stroke-width="8" stroke-linecap="round"/>
+<text x="256" y="464" text-anchor="middle" fill="#F8FAFC" font-family="Arial,Helvetica,sans-serif" font-size="48" font-weight="800" letter-spacing="7">DIGITAL</text>
+</svg>
