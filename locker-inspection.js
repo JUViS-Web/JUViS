@@ -2,16 +2,11 @@
 (() => {
   "use strict";
 
-  const cfg = window.JUVIS_CONFIG || {};
-  if (!window.supabase || !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) {
-    console.error("JUVIS Spindkontrolle: Supabase-Konfiguration fehlt.");
+  const db = window.JUVIS_SUPABASE_CLIENT;
+  if (!db) {
+    console.error("JF DIGITAL Spindkontrolle: gemeinsamer Supabase-Client ist nicht verfügbar.");
     return;
   }
-
-  const db = window.supabase.createClient(
-    cfg.SUPABASE_URL,
-    cfg.SUPABASE_ANON_KEY
-  );
 
   const BUCKET = "juvis-locker-evidence";
   const nav = document.getElementById("nav");
