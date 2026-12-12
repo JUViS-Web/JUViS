@@ -1,4 +1,4 @@
-const JUVIS_PUSH_ICON = "./juvis-logo.png";
+const JUVIS_PUSH_ICON = "./assets/jf-digital-icon.svg";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
@@ -20,7 +20,7 @@ self.addEventListener("push", event => {
     }
   }
 
-  const title = payload.title || "JUVIS";
+  const title = payload.title || "JF DIGITAL";
   const options = {
     body: payload.body || "Du hast eine neue Mitteilung.",
     icon: payload.icon || JUVIS_PUSH_ICON,
