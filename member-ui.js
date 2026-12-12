@@ -240,7 +240,7 @@
     }
 
     const fullName = `${member.first_name} ${member.last_name}`;
-    const confirmed = confirm(
+    const confirmed = await window.JF_DIALOG.confirm(
       `Möchtest du das Mitglied ${fullName} wirklich endgültig löschen?\n\n` +
       "Dieser Vorgang kann nicht rückgängig gemacht werden."
     );
