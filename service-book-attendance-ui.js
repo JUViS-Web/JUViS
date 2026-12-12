@@ -260,7 +260,7 @@ ${canManage() ? `
     lateValue !== "" &&
     (!Number.isInteger(lateMinutes) || lateMinutes < 1)
   ) {
-    alert("Bitte gib eine gültige Verspätung in Minuten ein.");
+    window.JF_DIALOG.alert("Bitte gib eine gültige Verspätung in Minuten ein.");
     return;
   }
 
