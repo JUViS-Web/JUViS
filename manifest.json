@@ -12,15 +12,15 @@
   "theme_color": "#111315",
   "icons": [
     {
-      "src": "./assets/IMG_5566.png?v=20261212-4",
-      "sizes": "384x384",
-      "type": "image/png",
+      "src": "./assets/jf-digital-icon-dark.svg?v=20261212-8",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "./assets/IMG_5565.png?v=20261212-4",
-      "sizes": "384x384",
-      "type": "image/png",
+      "src": "./assets/jf-digital-icon-light.svg?v=20261212-8",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
