@@ -1,13 +1,11 @@
 (() => {
   "use strict";
 
-  const cfg = window.JUVIS_CONFIG || {};
-  if (!window.supabase || !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) {
-    console.error("JUVIS Bekleidungsmeldungen: Supabase-Konfiguration fehlt.");
+  const db = window.JUVIS_SUPABASE_CLIENT;
+  if (!db) {
+    console.error("JF DIGITAL Bekleidungsmeldungen: gemeinsamer Supabase-Client ist nicht verfügbar.");
     return;
   }
-
-  const db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
   const $ = id => document.getElementById(id);
   const staffRoles = ["admin", "jf_wart", "jf_stellvertreter", "betreuer"];
   let currentUser = null;
